@@ -1948,9 +1948,19 @@ function leyPeriodo(ymdDesde, ymdHasta, proys) {
 }
 
 
+/* Qué hizo el servidor con las filas de la versión reemplazada. */
+const notaLimpieza = l => !l ? null : h('p', { class: l.motivo ? 'nota error' : 'nota', style: { marginTop: '.4rem' } },
+  l.motivo ? 'Se conservaron las ' + n(l.conservadas) + ' filas anteriores porque ' + l.motivo + '. Revisa que el archivo esté completo.'
+    : 'Se borraron ' + n(l.borradas) + ' filas de la versión anterior; su resumen se conserva.');
+
+/* Pestaña que vale en cada archivo. Las demás no se leen ni se pueden elegir. */
+const HOJA_CCM = 'EXTRACCION_DIARIA';
+const HOJA_RDP = { SHP: 'RDP SHP NUEVO', SGMC: 'Reporte diario' };
+const buscarHoja = (nombres, buscada) => nombres.find(x => normalizarEncabezado(x) === normalizarEncabezado(buscada));
+
 /* ---------- Importar el CCM (hoja EXTRACCION_DIARIA) ----------
    El libro del CCM trae el histórico completo, no un acumulado del mes: un archivo nuevo reemplaza
-   al anterior entero. El anterior no se borra, queda marcado como reemplazado.                    */
+   al anterior entero. Del anterior queda el resumen; sus filas se borran si la carga está completa.                  */
 let impC = { paso: 0 };
 function vCCM(z) {
   const cuerpo = h('div');
@@ -1965,7 +1975,10 @@ function vCCM(z) {
       impC.libro = await abrirXlsx(buf);
       impC.hojas = impC.libro.hojas.filter(x => x.estado === 'visible').map(x => x.nombre);
       impC.leyendo = false;
-      await cambiarHoja(impC.hojas.find(x => /extraccion/i.test(x)) || impC.hojas[0]);
+      const unica = buscarHoja(impC.hojas, HOJA_CCM);
+      if (!unica) throw new Error('El archivo no tiene visible la pestaña ' + HOJA_CCM + '. No se leyó ninguna otra.');
+      impC.hojas = [unica];
+      await cambiarHoja(unica);
     } catch (e) { impC = { paso: 1, error: mensajeError(e) }; }
     pintar();
   }
@@ -2023,6 +2036,7 @@ function vCCM(z) {
             h('p', { class: 'nota', style: { marginTop: '.8rem' } },
               `Periodo ${x.periodo_desde || ''} a ${x.periodo_hasta || ''} · ${n(x.rechazadas || 0)} filas rechazadas · drycobbing +${x.dc_fe} de Fe y +${x.dc_feo} de FeO.`
               + (x.reemplazo_de ? ` Reemplazó a ${x.reemplazo_de}.` : '')),
+            notaLimpieza(x.limpieza),
             (x.leyes_que_no_cuadran || 0) > 0 ? h('p', { class: 'nota error', style: { marginTop: '.4rem' } },
               'Hay filas donde el Fe o el FeO del archivo no sale de la fórmula del drycobbing. Quedaron marcadas como observadas: revísalas en el Excel.') : null,
             h('div', { class: 'pasos-pie' }, h('span'), h('button', { class: 'btn', onclick: () => { impC = { paso: 0 }; pintar(); } }, 'Cargar otro')));
@@ -2040,7 +2054,7 @@ function vCCM(z) {
                 h('div', { class: 'panel-cab' }, h('h3', {}, 'Se va a reemplazar')),
                 h('ul', { class: 'info-lista' }, CCM.reportes.filter(x => x.estado === 'importado').slice(0, 1).map(x =>
                   h('li', {}, ico('archivo'), h('div', {}, h('b', {}, x.archivo), h('div', { class: 'nota' }, `${x.desde} – ${x.hasta} · ${n(x.filas)} filas · ${t(Number(x.ton || 0))} t`))))),
-                h('p', { class: 'nota', style: { marginTop: '.6rem' } }, 'El CCM trae el histórico completo, así que el archivo nuevo reemplaza al anterior entero. No se borra: queda marcado como reemplazado.'))
+                h('p', { class: 'nota', style: { marginTop: '.6rem' } }, 'El CCM trae el histórico completo y el archivo nuevo reemplaza al anterior. Si la carga está completa, las filas anteriores se borran y queda su resumen. Guarda el Excel original.'))
             : h('section', { class: 'panel' }, h('div', { class: 'panel-cab' }, h('h3', {}, 'Nada que reemplazar')), h('p', { class: 'nota' }, 'Es el primer CCM que se carga.'))),
         !conectado() ? h('p', { class: 'nota error', style: { marginTop: '.8rem' } }, 'Entra con tu usuario para guardar en Supabase.') : null,
         pie('Importar a Supabase', subir, !conectado()));
@@ -2055,7 +2069,7 @@ function vCCM(z) {
           impC.leyendo ? h('div', { class: 'panel vacio' }, 'Leyendo ' + impC.nombre + '…')
           : impC.error ? h('div', { class: 'panel', style: { borderColor: 'var(--mal)' } },
               h('b', { style: { color: 'var(--mal)' } }, 'No se pudo leer'), h('p', { class: 'nota' }, impC.error))
-          : !impC.enc ? h('div', { class: 'panel vacio' }, 'En esta hoja no encontré la tabla del CCM (FECHA, POBL Mina, POAL MINA, TOTAL). Elige otra.')
+          : !impC.enc ? h('div', { class: 'panel vacio' }, 'En la pestaña EXTRACCION_DIARIA no encontré la tabla del CCM (FECHA, POBL Mina, POAL MINA, TOTAL). Revisa el archivo.')
           : [h('div', { class: 'panel', style: { boxShadow: 'none' } },
               h('h3', { style: { marginBottom: '.8rem' } }, 'Lo que trae el archivo'),
               h('ul', { class: 'info-lista' },
@@ -2077,7 +2091,7 @@ function vCCM(z) {
           ondragleave: e => e.currentTarget.classList.remove('encima'),
           ondrop: e => { e.preventDefault(); e.currentTarget.classList.remove('encima'); const f = e.dataTransfer.files[0]; if (f) leer(f); } },
           ico('archivo'), h('b', {}, 'Arrastra aquí el Dashboard del CCM'),
-          h('span', { class: 'nota' }, 'Excel .xlsm o .xlsx, hoja EXTRACCION_DIARIA. Se lee en tu navegador; nada se guarda hasta que confirmes.'),
+          h('span', { class: 'nota' }, 'Excel .xlsm o .xlsx. Solo se lee la pestaña EXTRACCION_DIARIA. Nada se guarda hasta que confirmes.'),
           h('button', { class: 'btn btn-pri', onclick: () => entrada.click() }, 'Elegir archivo'), entrada),
         CCM.resumen && CCM.resumen.filas ? h('section', { class: 'panel', style: { marginTop: '1rem' } },
           h('div', { class: 'panel-cab' }, h('h3', {}, 'Lo que ya está cargado')),
@@ -2770,6 +2784,14 @@ function vImportar(z) {
       if (esRdpZonaAntigua(imp.nombre)) {
         imp.hojas = imp.hojas.filter(x => /^RDP(?:[\s_-]|$)/i.test(x));
         if (!imp.hojas.length) throw new Error('Para Zona Antigua se requiere la hoja RDP conciliada.');
+      } else {
+        /* Con la serie reconocida vale solo su pestaña; si el nombre no la dice, se busca cuál de las dos trae. */
+        const esperadas = HOJA_RDP[imp.serie] ? [HOJA_RDP[imp.serie]] : Object.values(HOJA_RDP);
+        const halladas = esperadas.map(e => buscarHoja(imp.hojas, e)).filter(Boolean);
+        if (halladas.length !== 1) throw new Error(halladas.length
+          ? 'El archivo trae las pestañas ' + halladas.join(' y ') + ' y su nombre no indica cuál RDP es. Incluye SHP o SGMC en el nombre.'
+          : 'El archivo no tiene visible la pestaña ' + esperadas.join(' ni ') + '. No se leyó ninguna otra.');
+        imp.hojas = halladas;
       }
       const pref = imp.hojas.find(x => /RDP/i.test(x)) || imp.hojas[0];
       imp.leyendo = false;
@@ -2828,7 +2850,7 @@ function vImportar(z) {
           ondragleave: e => e.currentTarget.classList.remove('encima'),
           ondrop: e => { e.preventDefault(); e.currentTarget.classList.remove('encima'); const f = e.dataTransfer.files[0]; if (f) leerArchivo(f); } },
           ico('archivo'), h('b', {}, 'Arrastra aquí el RDP de la contrata'),
-          h('span', { class: 'nota' }, 'Excel .xlsx. Se lee en tu navegador; nada se envía hasta que confirmes.'),
+          h('span', { class: 'nota' }, 'Excel .xlsx. San Martín (SHP): solo RDP SHP NUEVO. Beijing (SGMC): solo Reporte diario. Nada se envía hasta que confirmes.'),
           h('button', { class: 'btn btn-pri', onclick: () => entrada.click() }, 'Elegir archivo'), entrada),
         imp.hojas && imp.hojas.length > 1 ? h('div', { class: 'panel', style: { marginTop: '1rem', boxShadow: 'none' } },
           h('label', { class: 'campo' }, 'Hoja de datos',
@@ -2848,7 +2870,7 @@ function vImportar(z) {
         imp.leyendo ? h('div', { class: 'panel vacio' }, 'Leyendo ' + imp.nombre + '…') :
         imp.error ? h('div', { class: 'panel', style: { borderColor: 'var(--mal)' } },
             h('b', { style: { color: 'var(--mal)' } }, 'No se pudo leer el archivo'), h('p', { class: 'nota' }, imp.error)) :
-        !imp.prep ? h('div', { class: 'panel vacio' }, imp.hoja ? 'No encontré la fila de encabezados en esta hoja. Elige otra.' : 'Elige un archivo para ver su resumen.') :
+        !imp.prep ? h('div', { class: 'panel vacio' }, imp.hoja ? 'No encontré la fila de encabezados en la pestaña ' + imp.hoja + '. Revisa el archivo.' : 'Elige un archivo para ver su resumen.') :
         [h('div', { class: 'panel', style: { boxShadow: 'none' } }, h('h3', { style: { marginBottom: '.8rem' } }, 'Lo que trae el archivo'),
           h('ul', { class: 'info-lista' },
             h('li', {}, ico('archivo'), h('div', {}, h('b', {}, imp.nombre), h('div', { class: 'nota' }, nf1.format(imp.tamano / 1024) + ' KB · huella ' + imp.sha.slice(0, 12) + '…'))),
@@ -2944,7 +2966,7 @@ function vImportar(z) {
           h('div', { class: 'panel-cab' }, h('h3', {}, rem.length === 1 ? 'Se va a reemplazar' : `Se van a reemplazar ${rem.length} reportes`)),
           h('ul', { class: 'info-lista' }, ...rem.map(x => h('li', {}, ico('archivo'), h('span', {},
             h('b', {}, x.m.archivo), h('div', { class: 'nota' }, `${ymdTxt(x.desde)} – ${ymdTxt(x.hasta)} · ${n(x.filas)} filas · ${t(x.ton)} t`))))),
-          h('p', { class: 'nota', style: { marginTop: '.6rem' } }, 'No se borran: quedan marcados como reemplazados y sus filas dejan de contar como vigentes. Se conservan en Reportes.'))
+          h('p', { class: 'nota', style: { marginTop: '.6rem' } }, 'Quedan como reemplazados y su resumen se conserva en Reportes. Si la carga nueva está completa, sus filas anteriores se borran. Guarda los Excel originales.'))
           : h('section', { class: 'panel' }, h('div', { class: 'panel-cab' }, h('h3', {}, 'Nada que reemplazar')),
             h('p', { class: 'nota' }, 'Ningún reporte vigente de ' + (imp.serie ? 'la serie ' + imp.serie : 'esta serie') + ' cubre estas fechas: entra como periodo nuevo.'),
             otrasSeries().length ? h('p', { class: 'nota', style: { marginTop: '.4rem' } },
@@ -2952,8 +2974,8 @@ function vImportar(z) {
       h('p', { class: 'nota', style: { marginTop: '.8rem' } },
         `Diferencia contra lo vigente: ${rem.length ? (r.tonelaje - remTon >= 0 ? '+' : '') + t(r.tonelaje - remTon) + ' t y ' + (r.validas - remFilas >= 0 ? '+' : '') + n(r.validas - remFilas) + ' filas' : 'suma completa, no hay comparación'}.`),
       rem.length ? h('label', { class: 'confirmo' }, chk, h('span', {}, rem.length === 1
-        ? `Entiendo que ${rem[0].m.archivo} quedará como reemplazado y sus filas dejarán de contar como vigentes.`
-        : `Entiendo que los ${rem.length} reportes listados quedarán como reemplazados y sus filas dejarán de contar como vigentes.`)) : null,
+        ? `Entiendo que ${rem[0].m.archivo} quedará como reemplazado y sus filas dejarán de contar como vigentes; si la carga está completa, se borrarán.`
+        : `Entiendo que los ${rem.length} reportes listados quedarán como reemplazados y sus filas dejarán de contar como vigentes; si la carga está completa, se borrarán.`)) : null,
       !conectado() ? h('p', { class: 'nota error', style: { marginTop: '.8rem' } }, 'Entra con tu usuario (botón "Entrar", arriba a la derecha) para guardar en Supabase.') : null,
       avanzar('Importar a Supabase', 'btn-pri', subir, !conectado() || (rem.length > 0 && !imp.confirmado)));
   }
@@ -2981,6 +3003,7 @@ function vImportar(z) {
       h('p', { class: 'nota', style: { marginTop: '.8rem' } },
         `Periodo ${x.periodo_desde || ''} a ${x.periodo_hasta || ''} · serie ${x.serie || 'sin serie'} · ${n(x.rechazadas || 0)} filas rechazadas por el servidor.` +
         (x.reemplazo_de ? ` Reemplazó a ${x.reemplazo_de} (misma serie).` : ' No reemplazó a ningún reporte.')),
+      notaLimpieza(x.limpieza),
       (x.destinos_nuevos && x.destinos_nuevos.length)
         ? h('section', { class: 'panel', style: { marginTop: '.8rem', borderColor: 'var(--amb)' } },
             h('div', { class: 'panel-cab' }, h('h3', {}, 'Destinos nuevos clasificados automáticamente'),
@@ -3296,7 +3319,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 118, APP_ETIQUETA = '11.8';
+const APP_VERSION = 119, APP_ETIQUETA = '11.9';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
