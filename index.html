@@ -208,6 +208,8 @@ tr.cmp-mal > td { background: color-mix(in srgb, #e05252 11%, transparent); }
 .cmp-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .55rem 1rem; padding: .3rem .2rem .4rem 1.1rem; font-size: .84rem; white-space: normal; }
 .cmp-pie { margin-top: .6rem; }
 .cmp-fecha { padding-left: 1.1rem; }
+.cmp table.cmp-acum tr.cmp-dia > td { font-size: .82rem; }
+.cmp table.cmp-acum td.cmp-fecha { padding-left: 1.6rem; }
 .cmp table.cmp-ancha th, .cmp table.cmp-ancha td { padding-left: .5rem; padding-right: .5rem; border-bottom: 1px solid var(--borde); }
 .cmp table.cmp-ancha .cmp-ini { border-left: 2px solid var(--borde); }
 .cmp table.cmp-ancha th.cmp-grupo { text-align: center; }
@@ -761,11 +763,11 @@ function adAportes(cuadro, porProyecto, mina){
    const identificado=banco&&proyecto&&!['SIN BLOQUE','-'].includes(proyecto);
    const sufijo=porProyecto&&!['C101','STOCKP4'].includes(origen)?(identificado?' · '+banco+'-'+proyecto.padStart(2,'0'):' · sin proyecto identificado'):'';
    const etiqueta=nombre+sufijo;
-   if(!grupos.has(etiqueta))grupos.set(etiqueta,{etiqueta,planta:['5','STOCKP4'].includes(origen)?'Planta 4':'Planta 3',rdp:null,ccm:null,leyes:[]});
+   if(!grupos.has(etiqueta))grupos.set(etiqueta,{etiqueta,planta:['5','STOCKP4'].includes(origen)?'Planta 4':'Planta 3',rdp:null,ccm:null,leyes:[],filas:[],origen});
    const aporte=grupos.get(etiqueta);
    if(fila.rt!=null)aporte.rdp=(aporte.rdp??0)+fila.rt;
    if(fila.ct!=null)aporte.ccm=(aporte.ccm??0)+fila.ct;
-   aporte.leyes.push(...fila.ccmFilas);
+   aporte.leyes.push(...fila.ccmFilas);aporte.filas.push(fila);
  }
  return [...grupos.values()].sort((a,b)=>(b.ccm??b.rdp??0)-(a.ccm??a.rdp??0)||a.etiqueta.localeCompare(b.etiqueta));
 }
@@ -1026,7 +1028,7 @@ function vProduccionDiariaSemanal(z) {
 function vAnalisisDiario(z,periodo){
  let fecha=ymdIso(YMAX),desde=periodo?.desde||periodoAnalisis.desde||fecha,hasta=periodo?.hasta||periodoAnalisis.hasta||fecha,datos=null,res=null,solicitud=0;
  let agrupacionInforme='mina',origenInforme='';
- let cmpVista='resumen',cmpSoloRevisar=false,cmpOrigen='';
+ let cmpVista='resumen',cmpSoloRevisar=false,cmpOrigen='',cmpModo='acumulado',cmpOrigenProy='';
  const fechaDesde=h('input',{type:'date',value:desde,'aria-label':'Fecha desde',onchange:e=>{desde=e.target.value;}}),fechaHasta=h('input',{type:'date',value:hasta,'aria-label':'Fecha hasta',onchange:e=>{hasta=e.target.value;}});
  const cuerpo=h('div',{class:'ad-contenido'}),estado=h('p',{class:'nota',role:'status'});
  const num=v=>v==null?'—':t(Number(v)),ley=v=>v==null?'—':Number(v).toFixed(2);
@@ -1036,24 +1038,6 @@ function vAnalisisDiario(z,periodo){
  const valores=r=>[r.fecha||fecha,r.origen,r.tipo_origen,r.banco,r.proyecto,r.bloque,r.destino,r.ton,r.fe,r.feo,r.estado,r.filas];
  function tabla(cols,rows,sinCorrespondencia=[]){return h('div',{class:'tabla-caja'},h('table',{},h('thead',{},h('tr',{},cols.map(c=>h('th',{},c)))),h('tbody',{},rows.length?rows.map((row,i)=>h('tr',{},row.map(v=>h('td',sinCorrespondencia[i]?{style:{background:'#ffe2e2',color:'#7d1515'}}:{},String(v??'—'))))):h('tr',{},h('td',{colspan:cols.length},'Sin registros para esta fecha.')))));}
  function panel(titulo,...contenido){return h('section',{class:'panel'},h('h3',{},titulo),...contenido);}
- function panelAportes(cuadro){
-   const grafico=h('div'), resumen=h('div');
-   const nivel=h('select',{'aria-label':'Agrupar aportes por',onchange:dibujar},h('option',{value:'mina',selected:agrupacionInforme==='mina'},'Por mina'),h('option',{value:'proyecto',selected:agrupacionInforme==='proyecto'},'Por proyecto'));
-   const origen=h('select',{'aria-label':'Filtrar aportes por origen',onchange:dibujar},h('option',{value:'',selected:!origenInforme},'Todos los orígenes'),['14','14A','5','C101','STOCKP4'].map(m=>h('option',{value:m,selected:origenInforme===m},m==='C101'?'C-101 (cancha)':m==='STOCKP4'?'Stock P4 (cancha)':'Mina '+m)));
-   function dibujar(){
-     agrupacionInforme=nivel.value;origenInforme=origen.value;
-     const aportes=adAportes(cuadro,nivel.value==='proyecto',origen.value);
-     const maximo=aportes.reduce((max,a)=>Math.max(max,a.rdp??0,a.ccm??0),1);
-     const barra=(valor,fuente,color)=>h('div',{style:{display:'grid',gridTemplateColumns:'2.6rem minmax(0,1fr) auto',gap:'.5rem',alignItems:'center'}},
-       h('span',{},fuente),h('div',{style:{background:'var(--rejilla)',height:'.7rem',borderRadius:'.25rem',overflow:'hidden'},'aria-hidden':'true'},
-         valor==null?null:h('div',{style:{width:Math.max(0,valor/maximo*100)+'%',height:'100%',background:color}})),h('span',{},valor==null?'—':num(valor)+' t'));
-     reemplazar(grafico,aportes.length?h('div',{style:{maxHeight:'26rem',overflowY:'auto',display:'grid',gap:'.65rem'}},aportes.map(a=>h('div',{},h('strong',{},a.etiqueta+' · '+a.planta),barra(a.rdp,'RDP','#2675bb'),barra(a.ccm,'CCM','#25805c')))):h('p',{class:'nota'},'Sin aportes para la selección.'));
-     reemplazar(resumen,tabla(['Aporte','Destino','RDP (t)','CCM (t)','Fe in situ CCM (%)','FeO in situ CCM (%)'],aportes.map(a=>[a.etiqueta,a.planta,num(a.rdp),num(a.ccm),ley(adInSitu(a.leyes,'fe').valor),ley(adInSitu(a.leyes,'feo').valor)])));
-   }
-   dibujar();
-   return panel('Aportes al chancado',h('div',{class:'filtros'},h('label',{},'Agrupar ',nivel),h('label',{},'Origen ',origen)),
-     h('p',{class:'nota'},'Las barras usan el mismo rango de fechas y comparan toneladas RDP y CCM. C-101 y Stock P4 se muestran como salidas de cancha. Las leyes CCM se ponderan por tonelaje y los guiones indican datos ausentes o incompletos.'),grafico,resumen);
- }
  function panelComparacion(){
    const varios=datos.desde!==datos.hasta;
    const revisar=r=>r.rt==null||r.ct==null||Math.abs(r.ct-r.rt)>=0.05;
@@ -1068,27 +1052,90 @@ function vAnalisisDiario(z,periodo){
    function vistaResumen(){
      const con=res.comparativo.filter(r=>r.rdp!=null||r.ccm!=null),sin=res.comparativo.filter(r=>r.rdp==null&&r.ccm==null);
      const ambas=con.filter(r=>r.rdp!=null&&r.ccm!=null),suma=k=>ambas.reduce((a,r)=>a+r[k],0);
+     const leyesRuta=rutas=>{const filas=res.cuadro.filter(x=>rutas.some(r=>adNorm(x.origen)===r.origen)).flatMap(x=>x.ccmFilas);
+       return ['fe','feo'].map(k=>h(rutas.length>1?'th':'td',{class:'num'},ley(adInSitu(filas,k).valor)));};
      const filaRuta=r=>{
        const detalle=res.cuadro.filter(x=>adNorm(x.origen)===r.origen),malas=detalle.filter(revisar).length;
        const falta=r.rdp==null||r.ccm==null,dif=falta?null:r.ccm-r.rdp;
        const estado=falta?chip('mal','Sin pareja'):Math.abs(dif)>=0.05?chip('mal','Revisar'):malas?chip('mal','Total igual · '+malas+' por revisar'):chip('bien','Cuadra');
        return h('tr',{},h('td',{},r.nombre,varios?h('div',{class:'nota'},r.estado):null),h('td',{class:'num'},num(r.rdp)),h('td',{class:'num'},num(r.ccm)),
-         h('td',{class:'num'},falta?'—':num(dif)),h('td',{class:'num'},!falta&&r.rdp>0?ley(dif/r.rdp*100)+' %':'—'),h('td',{},estado));
+         h('td',{class:'num'},falta?'—':num(dif)),h('td',{class:'num'},!falta&&r.rdp>0?ley(dif/r.rdp*100)+' %':'—'),h('td',{},estado),...leyesRuta([r]));
      };
-     return [h('div',{class:'tabla-caja'},h('table',{},cabeza(['Ruta','RDP (t)','CCM (t)','CCM − RDP (t)','Dif. (%)','Estado'],[1,2,3,4]),
-         h('tbody',{},con.length?con.map(filaRuta):h('tr',{},h('td',{colspan:6},'Sin registros para este período.'))),
-         ambas.length?h('tfoot',{},h('tr',{},h('th',{},'Total de rutas con ambas fuentes'),h('th',{class:'num'},num(suma('rdp'))),h('th',{class:'num'},num(suma('ccm'))),h('th',{class:'num'},num(suma('ccm')-suma('rdp'))),h('th',{}),h('th',{}))):null)),
+     return [h('div',{class:'tabla-caja'},h('table',{},cabeza(['Ruta','RDP (t)','CCM (t)','CCM − RDP (t)','Dif. (%)','Estado','Fe in situ CCM (%)','FeO in situ CCM (%)'],[1,2,3,4,6,7]),
+         h('tbody',{},con.length?con.map(filaRuta):h('tr',{},h('td',{colspan:8},'Sin registros para este período.'))),
+         ambas.length?h('tfoot',{},h('tr',{},h('th',{},'Total de rutas con ambas fuentes'),h('th',{class:'num'},num(suma('rdp'))),h('th',{class:'num'},num(suma('ccm'))),h('th',{class:'num'},num(suma('ccm')-suma('rdp'))),h('th',{}),h('th',{}),...leyesRuta(ambas))):null)),
        sin.length?h('p',{class:'nota cmp-pie'},'Sin datos en el período: '+sin.map(r=>r.nombre).join(' · ')):null];
    }
 
    function vistaProyecto(){
+     const caja=h('div'),barra=h('div',{class:'filtros cmp-barra'});
+     const origen=h('select',{'aria-label':'Filtrar proyectos por origen',onchange:e=>{cmpOrigenProy=e.target.value;pintarProyecto();}},h('option',{value:''},'Todos los orígenes'),
+       ['14','14A','5','C101','STOCKP4'].map(m=>h('option',{value:m,selected:cmpOrigenProy===m},m==='C101'?'C-101 (cancha)':m==='STOCKP4'?'Stock P4 (cancha)':'Mina '+m)));
+     function pintarProyecto(){
+       const acumulado=varios&&cmpModo==='acumulado';
+       const modo=(id,texto)=>h('button',{class:'btn'+((acumulado?'acumulado':'dia')===id?' btn-pri':''),'aria-pressed':String((acumulado?'acumulado':'dia')===id),onclick:()=>{cmpModo=id;pintarProyecto();}},texto);
+       const [controles,...resto]=acumulado?vistaAcumulada():vistaDiaria();
+       reemplazar(barra,varios?[modo('acumulado','Acumulado del período'),modo('dia','Por día')]:null,h('label',{},'Origen ',origen),controles);
+       reemplazar(caja,...resto);
+     }
+     pintarProyecto();
+     return [barra,caja];
+   }
+
+   const delOrigen=()=>res.cuadro.filter(r=>!cmpOrigenProy||adNorm(r.origen)===cmpOrigenProy);
+
+   function vistaAcumulada(){
+     const caja=h('div'),abiertos=new Set();
+     const grupos=adAportes(delOrigen(),true,'').map(g=>{
+       const dias=g.filas.slice().sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha)));
+       return {...g,dias,malos:new Set(dias.filter(revisar).map(r=>r.fecha)).size,
+         difiere:g.rdp==null||g.ccm==null||Math.abs(g.ccm-g.rdp)>=0.05};
+     });
+     const conProblema=g=>g.difiere||g.malos>0;
+     const solo=h('input',{type:'checkbox',checked:cmpSoloRevisar||null,onchange:e=>{cmpSoloRevisar=e.target.checked;dibujar();}});
+     const hayOtras=res.cuadro.some(r=>r.zn!=null||r.sfes!=null);
+     const claves=['fe','feo','cu',...(hayOtras?['zn','sfes']:[])];
+     const leyes=filas=>claves.map(k=>{if(k==='fe'||k==='feo')return ley(adInSitu(filas,k).valor);const p=adPonderar(filas,k);return p.valor==null||p.cobertura!==p.total?'—':p.valor.toFixed(3);});
+     const columnas=6+claves.length;
+     const celdasLey=(filas,etiqueta='td')=>leyes(filas).map((v,i)=>h(etiqueta,{class:(i?'':'cmp-ini ')+'num'},v));
+     const estadoGrupo=g=>g.rdp==null||g.ccm==null?chip('mal','Sin pareja'):g.difiere?chip('mal','Revisar'+(g.malos?' · '+g.malos+(g.malos===1?' día':' días'):'')):g.malos?chip('mal','Total igual · '+g.malos+(g.malos===1?' día':' días')+' por revisar'):chip('bien','Cuadra');
+     const bloques=r=>[r.rt==null?null:'RDP '+[r.rb,r.rp,r.rl].filter(Boolean).join(' · '),r.ct==null?null:'CCM '+[r.cb,r.cp,r.cl].filter(Boolean).join(' · ')].filter(Boolean).join('  |  ');
+     const filaDia=r=>h('tr',{class:'cmp-dia'+(revisar(r)?' cmp-mal':'')},
+       h('td',{class:'cmp-fecha'},r.fecha||fecha,h('div',{class:'nota'},bloques(r))),h('td',{}),
+       h('td',{class:'cmp-ini num'},num(r.rt)),h('td',{class:'num'},num(r.ct)),h('td',{class:'num'},r.rt==null||r.ct==null?'—':num(r.ct-r.rt)),
+       h('td',{},estadoDe(r)),celdasLey(r.ccmFilas));
+     function dibujar(){
+       const lista=grupos.filter(g=>!cmpSoloRevisar||conProblema(g)).sort((a,b)=>Number(conProblema(b))-Number(conProblema(a)));
+       const ambas=lista.filter(g=>g.rdp!=null&&g.ccm!=null),suma=k=>ambas.reduce((a,g)=>a+g[k],0);
+       const cuerpoTabla=lista.flatMap(g=>{
+         const abierto=abiertos.has(g.etiqueta);
+         const abrir=h('button',{class:'cmp-abrir','aria-expanded':String(abierto),onclick:()=>{abierto?abiertos.delete(g.etiqueta):abiertos.add(g.etiqueta);dibujar();}},
+           h('span',{class:'cmp-flecha','aria-hidden':'true'},abierto?'▾':'▸'),h('strong',{},g.etiqueta));
+         return [h('tr',{class:conProblema(g)?'cmp-mal':''},h('td',{},abrir),h('td',{},g.planta),
+           h('td',{class:'cmp-ini num'},num(g.rdp)),h('td',{class:'num'},num(g.ccm)),h('td',{class:'num'},g.rdp==null||g.ccm==null?'—':num(g.ccm-g.rdp)),
+           h('td',{},estadoGrupo(g)),celdasLey(g.leyes)),...(abierto?g.dias.map(filaDia):[])];
+       });
+       const nombres={fe:'Fe',feo:'FeO',cu:'Cu',zn:'Zn',sfes:'S/FeS'};
+       reemplazar(caja,h('div',{class:'tabla-caja'},h('table',{class:'cmp-ancha cmp-acum'},
+         h('thead',{},
+           h('tr',{},h('th',{rowspan:2},'Origen y proyecto'),h('th',{rowspan:2},'Planta'),h('th',{colspan:3,class:'cmp-grupo cmp-ini'},'Toneladas'),h('th',{rowspan:2},'Estado'),h('th',{colspan:claves.length,class:'cmp-grupo cmp-ini'},'Leyes CCM (%)')),
+           h('tr',{},h('th',{class:'cmp-ini num'},'RDP'),h('th',{class:'num'},'CCM'),h('th',{class:'num'},'CCM − RDP'),claves.map((k,i)=>h('th',{class:(i?'':'cmp-ini ')+'num'},nombres[k])))),
+         h('tbody',{},lista.length?cuerpoTabla:h('tr',{},h('td',{colspan:columnas},cmpSoloRevisar?'No hay proyectos por revisar.':'Sin registros para esta selección.'))),
+         ambas.length?h('tfoot',{},h('tr',{},h('th',{colspan:2},'Total de proyectos con ambas fuentes'),h('th',{class:'cmp-ini num'},num(suma('rdp'))),h('th',{class:'num'},num(suma('ccm'))),h('th',{class:'num'},num(suma('ccm')-suma('rdp'))),h('th',{}),celdasLey(ambas.flatMap(g=>g.leyes),'th'))):null)));
+     }
+     dibujar();
+     return [[h('label',{},solo,'Solo por revisar ('+grupos.filter(conProblema).length+')')],
+       h('p',{class:'nota'},'Leyes ponderadas por tonelaje CCM del período. Toca un proyecto para ver sus días y bloques.'+(hayOtras?'':' Zn y S/FeS sin datos en el período: columnas ocultas.')),caja];
+   }
+
+   function vistaDiaria(){
      const caja=h('div');let extra=false;
      const solo=h('input',{type:'checkbox',checked:cmpSoloRevisar||null,onchange:e=>{cmpSoloRevisar=e.target.checked;dibujar();}});
      const ver=h('input',{type:'checkbox',onchange:e=>{extra=e.target.checked;dibujar();}});
      const fija=(v,d)=>v==null?'—':Number(v).toFixed(d);
      const txt=v=>v==null||v===''?'—':String(v);
      function dibujar(){
-       const lista=res.cuadro.filter(r=>!cmpSoloRevisar||revisar(r)).sort((a,b)=>Number(revisar(b))-Number(revisar(a)));
+       const lista=delOrigen().filter(r=>!cmpSoloRevisar||revisar(r)).sort((a,b)=>Number(revisar(b))-Number(revisar(a)));
        const grupo=(t,n)=>h('th',{colspan:n,class:'cmp-grupo cmp-ini'},t);
        const sub=(t,ini,numerica)=>h('th',{class:(ini?'cmp-ini ':'')+(numerica?'num':'')},t);
        const solitaria=(t,ini)=>h('th',{rowspan:2,class:ini?'cmp-ini':''},t);
@@ -1117,8 +1164,8 @@ function vAnalisisDiario(z,periodo){
      }
      const hayOtras=res.cuadro.some(r=>r.zn!=null||r.sfes!=null);
      dibujar();
-     return [h('div',{class:'filtros cmp-barra'},h('label',{},solo,'Solo por revisar ('+problemas+')'),h('label',{},ver,'Ver correspondencia y filas Excel'),
-       hayOtras?null:h('span',{class:'nota'},'Zn y S/FeS sin datos en el período: columnas ocultas.')),caja];
+     return [[h('label',{},solo,'Solo por revisar ('+delOrigen().filter(revisar).length+')'),h('label',{},ver,'Ver correspondencia y filas Excel')],
+       hayOtras?null:h('p',{class:'nota'},'Zn y S/FeS sin datos en el período: columnas ocultas.'),caja];
    }
 
    function vistaLeyes(){
@@ -1159,6 +1206,7 @@ function vAnalisisDiario(z,periodo){
      h('details',{class:'cmp-criterios'},h('summary',{},'Criterios de comparación'),
        h('p',{class:'nota'},'Mismo día: Mina 14, Mina 14A y salida C-101 hacia Planta 3; Mina 5 y salida Stock P4 hacia Planta 4. Las demás canchas quedan excluidas.'),
        h('p',{class:'nota'},'El detalle se agrupa por día, mina, banco y proyecto; cuando faltan bloques se muestran agrupados y no se atribuye el tonelaje a un bloque específico. C-101 y Stock P4 se comparan por cancha y día. La planta CCM se deduce del origen; el Excel no contiene destino por fila.'),
+       h('p',{class:'nota'},'Acumulado del período: suma las filas diarias de cada origen y proyecto; las leyes se ponderan por tonelaje CCM. Un guion en Cu, Zn o S/FeS indica que falta la ley en parte del tonelaje. Si el total coincide pero algún día difiere, el estado lo indica.'),
        h('p',{class:'nota'},'Fe y FeO son in situ; Cu, Zn y S/FeS son valores reportados de alimentación CCM. Los guiones indican datos ausentes o incompletos. "Revisar": diferencia de tonelaje de 0.1 t o más (según el redondeo mostrado). "Sin pareja": falta una de las dos fuentes. El CSV de la parte superior conserva todas las columnas.')));
  }
 
@@ -1173,7 +1221,7 @@ function vAnalisisDiario(z,periodo){
     h('div',{class:'ad-kpis'},kpi('Alimentación a planta · RDP',num(res.total)+' t'),kpi('Tonelaje con Fe asociado',num(res.cobertura)+' t'),kpi('Pendiente de ley',num(res.total-res.cobertura)+' t'),kpi('Fe ponderado · solo material con ley',ley(res.fe)+(res.fe==null?'':' %'))),
     panel('Chancado Zona Nueva · total CCM del período',coTabla(['Chancado (t)','Fe CCM (%)','FeO CCM (%)','Toneladas con Fe'],[[datos.ccmCompleto.length?num(datos.ccmCompleto.reduce((s,r)=>s+Number(r.ton),0)):'—',ley(adPonderar(datos.ccmCompleto,'fe_rep').valor),ley(adPonderar(datos.ccmCompleto,'feo_rep').valor),datos.ccmCompleto.length?num(adPonderar(datos.ccmCompleto,'fe_rep').cobertura):'—']]),
       h('p',{class:'nota'},'Total de los registros CCM vigentes del período, incluidos Planta 2, canchas y proyectos sin RDP. El comparativo de abajo conserva sus rutas de conciliación.'),h('button',{class:'btn',onclick:()=>ir('ccm-historico')},'Ver histórico mensual CCM')),
-    panelAportes(cuadro),
+
     panelComparacion(),
     panel('Alimentación / chancado · leyes CCM separadas',tabla(['Origen CCM','Tonelaje CCM (t)','Fe (%)','FeO (%)','S cabecera (%)','Cu (%)','Zn (%)'],ccmResumen),h('p',{class:'nota'},'* Promedio parcial: hay tonelaje sin esa ley. Estos valores reportados por CCM no sustituyen las leyes in situ del minado.')),
     panel('Trazabilidad CCM',puede('am_ccm_importar')?h('button',{class:'btn',onclick:()=>ir('ccm')},'Importar Excel CCM'):null,h('p',{class:'nota'},(datos.fuentes||[]).map(f=>f.nombre_archivo+' · '+f.hoja_datos+' · '+f.periodo_desde+' a '+f.periodo_hasta).join(' | ')||'Sin archivo CCM importado.'),h('details',{},h('summary',{},'Ver '+datos.ccm.length+' registros originales del período'),tabla(['Fila Excel','Turno','Origen','Banco','Proyecto','Bloque','CCM (t)','POBL (t)','Fe BL in situ','POAL (t)','Fe AL in situ','Fe reportado','Observaciones'],datos.ccm.map(r=>[r.fila_excel,r.turno,r.origen,r.banco,r.proyecto,r.bloque,num(r.ton),num(r.pobl_t),ley(r.fe_insitu_bl),num(r.poal_t),ley(r.fe_insitu_al),ley(r.fe_rep),(r.observaciones||[]).join('; ')]))))
@@ -1273,7 +1321,9 @@ function vAnalisisDiario(z,periodo){
  }
 
  const informePDF=h('button',{class:'btn btn-pri',disabled:true,onclick:abrirInformeAnalisis},'Vista previa PDF');
- z.append(h('h2',{},'Análisis diario · RDP y CCM'),periodo?h('p',{class:'nota'},'Período del programa hasta el corte. El análisis incluye las rutas y orígenes disponibles dentro de esas fechas.'):null,h('div',{class:'filtros'},h('label',{},'Desde ',fechaDesde),h('label',{},'Hasta ',fechaHasta),h('button',{class:'btn',onclick:()=>{const d=new Date(hasta+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-6);desde=d.toISOString().slice(0,10);fechaDesde.value=desde;cargar();}},'Últimos 7 días'),h('button',{class:'btn',onclick:()=>{desde=hasta.slice(0,8)+'01';fechaDesde.value=desde;cargar();}},'Desde inicio de mes'),h('button',{class:'btn',onclick:cargar},'Consultar'),h('details',{class:'prod-acciones'},h('summary',{class:'btn'},'Exportar'),h('div',{class:'filtros'},exportar,exportarDiferencias,informePDF))),estado,cuerpo);cargar();
+ const informeAgrupar=h('select',{'aria-label':'Agrupar aportes del informe PDF',onchange:e=>{agrupacionInforme=e.target.value;}},h('option',{value:'mina'},'Por mina'),h('option',{value:'proyecto'},'Por proyecto'));
+ const informeOrigen=h('select',{'aria-label':'Origen del informe PDF',onchange:e=>{origenInforme=e.target.value;}},h('option',{value:''},'Todos los orígenes'),['14','14A','5','C101','STOCKP4'].map(m=>h('option',{value:m},m==='C101'?'C-101 (cancha)':m==='STOCKP4'?'Stock P4 (cancha)':'Mina '+m)));
+ z.append(h('h2',{},'Análisis diario · RDP y CCM'),periodo?h('p',{class:'nota'},'Período del programa hasta el corte. El análisis incluye las rutas y orígenes disponibles dentro de esas fechas.'):'',h('div',{class:'filtros'},h('label',{},'Desde ',fechaDesde),h('label',{},'Hasta ',fechaHasta),h('button',{class:'btn',onclick:()=>{const d=new Date(hasta+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-6);desde=d.toISOString().slice(0,10);fechaDesde.value=desde;cargar();}},'Últimos 7 días'),h('button',{class:'btn',onclick:()=>{desde=hasta.slice(0,8)+'01';fechaDesde.value=desde;cargar();}},'Desde inicio de mes'),h('button',{class:'btn',onclick:cargar},'Consultar'),h('details',{class:'prod-acciones'},h('summary',{class:'btn'},'Exportar'),h('div',{class:'filtros'},exportar,exportarDiferencias,h('label',{},'PDF: agrupar ',informeAgrupar),h('label',{},'PDF: origen ',informeOrigen),informePDF))),estado,cuerpo);cargar();
 }
 
 /* Lectura operativa de los RDP vigentes. */
@@ -3421,7 +3471,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 121, APP_ETIQUETA = '12.1';
+const APP_VERSION = 122, APP_ETIQUETA = '12.2';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
