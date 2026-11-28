@@ -195,6 +195,23 @@ svg.ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColo
 .btn-ok { background: var(--verde); border-color: var(--verde); color: #fff; }
 .filtros { display: flex; gap: .6rem .9rem; flex-wrap: wrap; align-items: center; }
 .filtros label { display: flex; align-items: center; gap: .45rem; font-size: .82rem; color: var(--suave); }
+.cmp-barra { margin: .7rem 0; }
+.cmp-chip { display: inline-block; font-size: .76rem; padding: .12rem .55rem; border-radius: 999px; white-space: nowrap; border: 1px solid transparent; }
+.cmp-chip.bien { background: #e3f4e8; color: #14603a; }
+.cmp-chip.mal { background: #ffe2e2; color: #7d1515; }
+.cmp-chip.neutro { border-color: var(--borde); color: var(--suave); }
+tr.cmp-mal > td { background: color-mix(in srgb, #e05252 11%, transparent); }
+.cmp-abrir { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.cmp-flecha { display: inline-block; width: 1.1rem; color: var(--suave); }
+.cmp-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .55rem 1rem; padding: .3rem .2rem .4rem 1.1rem; font-size: .84rem; white-space: normal; }
+.cmp-pie { margin-top: .6rem; }
+.cmp-fecha { padding-left: 1.1rem; }
+.cmp table.cmp-ancha th, .cmp table.cmp-ancha td { padding-left: .5rem; padding-right: .5rem; border-bottom: 1px solid var(--borde); }
+.cmp table.cmp-ancha .cmp-ini { border-left: 2px solid var(--borde); }
+.cmp table.cmp-ancha th.cmp-grupo { text-align: center; }
+@media (max-width: 900px) { .cmp table th, .cmp table td { padding-left: .4rem; padding-right: .4rem; font-size: .78rem; } .cmp table th { white-space: normal; } .cmp .cmp-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cmp table td:not(.num), .cmp .cmp-chip { white-space: normal; } }
+.cmp-criterios { margin-top: .8rem; }
+.cmp-criterios summary { cursor: pointer; font-size: .82rem; color: var(--suave); }
 select, input[type="search"], input[type="date"] { background: var(--panel); border: 1px solid var(--borde); border-radius: 7px; padding: .42rem .55rem; font-size: .85rem; color: var(--texto); min-width: 0; }
 .selector-proyectos { display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; min-width: 145px; box-sizing: border-box; background: var(--panel); border: 1px solid var(--borde); border-radius: 7px; padding: .42rem .55rem; font-size: .85rem; color: var(--texto); cursor: pointer; list-style: none; }
 .selector-proyectos::-webkit-details-marker { display: none; }
@@ -1007,6 +1024,7 @@ function vProduccionDiariaSemanal(z) {
 function vAnalisisDiario(z,periodo){
  let fecha=ymdIso(YMAX),desde=periodo?.desde||periodoAnalisis.desde||fecha,hasta=periodo?.hasta||periodoAnalisis.hasta||fecha,datos=null,res=null,solicitud=0;
  let agrupacionInforme='mina',origenInforme='';
+ let cmpVista='resumen',cmpSoloRevisar=false,cmpOrigen='';
  const fechaDesde=h('input',{type:'date',value:desde,'aria-label':'Fecha desde',onchange:e=>{desde=e.target.value;}}),fechaHasta=h('input',{type:'date',value:hasta,'aria-label':'Fecha hasta',onchange:e=>{hasta=e.target.value;}});
  const cuerpo=h('div',{class:'ad-contenido'}),estado=h('p',{class:'nota',role:'status'});
  const num=v=>v==null?'—':t(Number(v)),ley=v=>v==null?'—':Number(v).toFixed(2);
@@ -1034,25 +1052,112 @@ function vAnalisisDiario(z,periodo){
    return panel('Aportes al chancado',h('div',{class:'filtros'},h('label',{},'Agrupar ',nivel),h('label',{},'Origen ',origen)),
      h('p',{class:'nota'},'Las barras usan el mismo rango de fechas y comparan toneladas RDP y CCM. C-101 y Stock P4 se muestran como salidas de cancha. Las leyes CCM se ponderan por tonelaje y los guiones indican datos ausentes o incompletos.'),grafico,resumen);
  }
- function panelAlimentacion(){
-   const contenido=h('div');
-   const selector=h('select',{'aria-label':'Filtrar alimentación por origen'},h('option',{value:''},'Todos los orígenes'),
-     ['14','14A','5','C101','STOCKP4'].map(m=>h('option',{value:m},m==='C101'?'C-101 (cancha)':m==='STOCKP4'?'Stock P4 (cancha)':'Mina '+m)));
-   const filtradas=()=>selector.value?res.detalle.filter(r=>adNorm(r.origen)===selector.value):res.detalle;
-   const contexto=()=> 'Período '+datos.desde+' al '+datos.hasta+' · Origen: '+(selector.selectedOptions[0]?.textContent||'Todos')+' · Emisión '+new Date().toLocaleString('es-PE')+' · Fuente: RDP y CCM · Estado: '+(ESTADO.tipo==='vivo'?'en vivo':'copia local');
-   const datosExportar=()=>filtradas().map(valores);
-   const csv=h('button',{class:'btn',onclick:()=>descargar('alimentacion_ley_'+datos.desde+'_'+datos.hasta+'.csv',aCSV(columnas,[...datosExportar(),[],['Contexto',contexto()]]))},'Descargar CSV');
-   const excel=h('button',{class:'btn',onclick:()=>descargar('alimentacion_ley_'+datos.desde+'_'+datos.hasta+'.xlsx',libroAlimentacion(columnas,datosExportar(),contexto()))},'Descargar Excel (.xlsx)');
-   function dibujar(){
-     const filas=filtradas();csv.disabled=excel.disabled=!filas.length;
-     reemplazar(contenido,tabla(columnas,filas.map(r=>valores(r).map((v,i)=>i===7?num(v):i===8||i===9?ley(v):v))));
+ function panelComparacion(){
+   const varios=datos.desde!==datos.hasta;
+   const revisar=r=>r.rt==null||r.ct==null||Math.abs(r.ct-r.rt)>=0.05;
+   const origenTxt=o=>{const m=adNorm(o);return m==='C101'?'C-101 (cancha)':m==='STOCKP4'?'Stock P4 (cancha)':m;};
+   const cancha=o=>['C101','STOCKP4'].includes(adNorm(o));
+   const chip=(clase,texto)=>h('span',{class:'cmp-chip '+clase},texto);
+   const estadoDe=r=>r.rt==null||r.ct==null?chip('mal','Sin pareja'):revisar(r)?chip('mal','Revisar'):chip('bien','Cuadra');
+   const problemas=res.cuadro.filter(revisar).length;
+   const th=(t,i,numericas)=>h('th',{class:numericas.includes(i)?'num':''},t);
+   const cabeza=(cols,numericas)=>h('thead',{},h('tr',{},cols.map((c,i)=>th(c,i,numericas))));
+
+   function vistaResumen(){
+     const con=res.comparativo.filter(r=>r.rdp!=null||r.ccm!=null),sin=res.comparativo.filter(r=>r.rdp==null&&r.ccm==null);
+     const ambas=con.filter(r=>r.rdp!=null&&r.ccm!=null),suma=k=>ambas.reduce((a,r)=>a+r[k],0);
+     const filaRuta=r=>{
+       const detalle=res.cuadro.filter(x=>adNorm(x.origen)===r.origen),malas=detalle.filter(revisar).length;
+       const falta=r.rdp==null||r.ccm==null,dif=falta?null:r.ccm-r.rdp;
+       const estado=falta?chip('mal','Sin pareja'):Math.abs(dif)>=0.05?chip('mal','Revisar'):malas?chip('mal','Total igual · '+malas+' por revisar'):chip('bien','Cuadra');
+       return h('tr',{},h('td',{},r.nombre,varios?h('div',{class:'nota'},r.estado):null),h('td',{class:'num'},num(r.rdp)),h('td',{class:'num'},num(r.ccm)),
+         h('td',{class:'num'},falta?'—':num(dif)),h('td',{class:'num'},!falta&&r.rdp>0?ley(dif/r.rdp*100)+' %':'—'),h('td',{},estado));
+     };
+     return [h('div',{class:'tabla-caja'},h('table',{},cabeza(['Ruta','RDP (t)','CCM (t)','CCM − RDP (t)','Dif. (%)','Estado'],[1,2,3,4]),
+         h('tbody',{},con.length?con.map(filaRuta):h('tr',{},h('td',{colspan:6},'Sin registros para este período.'))),
+         ambas.length?h('tfoot',{},h('tr',{},h('th',{},'Total de rutas con ambas fuentes'),h('th',{class:'num'},num(suma('rdp'))),h('th',{class:'num'},num(suma('ccm'))),h('th',{class:'num'},num(suma('ccm')-suma('rdp'))),h('th',{}),h('th',{}))):null)),
+       sin.length?h('p',{class:'nota cmp-pie'},'Sin datos en el período: '+sin.map(r=>r.nombre).join(' · ')):null];
    }
-   selector.addEventListener('change',dibujar);
-   return h('details',{class:'panel',ontoggle:e=>{if(e.currentTarget.open&&!contenido.childElementCount)dibujar();}},
-     h('summary',{style:{cursor:'pointer'}},h('h3',{style:{display:'inline'}},'Alimentación a planta con ley asociada')),
-     h('p',{class:'nota'},'Ley CCM ponderada por POBL y POAL, sin corrección de drycobbing. La ley asociada es una referencia CCM, no un nuevo ensayo del RDP.'),
-     h('p',{class:'nota'},'C-101 y Stock P4 se relacionan por cancha y día. Los guiones indican ausencia de datos.'),
-     h('div',{class:'filtros'},h('label',{},'Origen ',selector),csv,excel),contenido);
+
+   function vistaProyecto(){
+     const caja=h('div');let extra=false;
+     const solo=h('input',{type:'checkbox',checked:cmpSoloRevisar||null,onchange:e=>{cmpSoloRevisar=e.target.checked;dibujar();}});
+     const ver=h('input',{type:'checkbox',onchange:e=>{extra=e.target.checked;dibujar();}});
+     const fija=(v,d)=>v==null?'—':Number(v).toFixed(d);
+     const txt=v=>v==null||v===''?'—':String(v);
+     function dibujar(){
+       const lista=res.cuadro.filter(r=>!cmpSoloRevisar||revisar(r)).sort((a,b)=>Number(revisar(b))-Number(revisar(a)));
+       const grupo=(t,n)=>h('th',{colspan:n,class:'cmp-grupo cmp-ini'},t);
+       const sub=(t,ini,numerica)=>h('th',{class:(ini?'cmp-ini ':'')+(numerica?'num':'')},t);
+       const solitaria=(t,ini)=>h('th',{rowspan:2,class:ini?'cmp-ini':''},t);
+       const total=extra?16:14;
+       const fila=r=>{
+         const sinR=r.rt==null,sinC=r.ct==null,dif=sinR||sinC?null:r.ct-r.rt;
+         const td=(v,ini,numerica)=>h('td',{class:(ini?'cmp-ini ':'')+(numerica?'num':'')},v);
+         return h('tr',{class:revisar(r)?'cmp-mal':''},
+           h('td',{},h('strong',{},origenTxt(r.origen)),varios?h('div',{class:'nota'},r.fecha):null),
+           td(sinR?'—':txt(r.rb),true),td(sinR?'—':txt(r.rp)),td(sinR?'—':txt(r.rl)),td(num(r.rt),false,true),
+           td(sinC?'—':txt(r.cb),true),td(sinC?'—':txt(r.cp)),td(sinC?'—':txt(r.cl)),td(num(r.ct),false,true),
+           td(dif==null?'—':num(dif),true,true),h('td',{},estadoDe(r)),
+           td(fija(r.fe,2),true,true),td(fija(r.feo,2),false,true),td(fija(r.cu,3),false,true),
+           hayOtras?[td(fija(r.zn,3),false,true),td(fija(r.sfes,3),false,true)]:null,
+           extra?[td(r.estado,true),td(r.ccmFilas.map(x=>x.fila_excel).join(', ')||'—')]:null);
+       };
+       const ambas=lista.filter(r=>r.rt!=null&&r.ct!=null),suma=k=>ambas.reduce((a,r)=>a+r[k],0);
+       const columnasTabla=14+(hayOtras?2:0)+(extra?2:0);
+       reemplazar(caja,h('div',{class:'tabla-caja'},h('table',{class:'cmp-ancha'},
+         h('thead',{},
+           h('tr',{},solitaria('Origen'),grupo('RDP',4),grupo('CCM',4),solitaria('CCM − RDP (t)',true),solitaria('Estado'),grupo('Leyes CCM (%)',hayOtras?5:3),extra?grupo('Trazabilidad',2):null),
+           h('tr',{},sub('Banco',true),sub('Proy.'),sub('Bloque'),sub('Toneladas',false,true),sub('Banco',true),sub('Proy.'),sub('Bloque'),sub('Toneladas',false,true),
+             sub('Fe',true,true),sub('FeO',false,true),sub('Cu',false,true),hayOtras?[sub('Zn',false,true),sub('S/FeS',false,true)]:null,extra?[sub('Correspondencia',true),sub('Filas Excel CCM')]:null)),
+         h('tbody',{},lista.length?lista.map(fila):h('tr',{},h('td',{colspan:columnasTabla},cmpSoloRevisar?'No hay filas por revisar.':'Sin registros para este período.'))),
+         ambas.length?h('tfoot',{},h('tr',{},h('th',{colspan:4},'Total de filas con ambas fuentes'),h('th',{class:'num'},num(suma('rt'))),h('th',{colspan:3}),h('th',{class:'num'},num(suma('ct'))),h('th',{class:'num'},num(suma('ct')-suma('rt'))),h('th',{colspan:columnasTabla-10}))):null)));
+     }
+     const hayOtras=res.cuadro.some(r=>r.zn!=null||r.sfes!=null);
+     dibujar();
+     return [h('div',{class:'filtros cmp-barra'},h('label',{},solo,'Solo por revisar ('+problemas+')'),h('label',{},ver,'Ver correspondencia y filas Excel'),
+       hayOtras?null:h('span',{class:'nota'},'Zn y S/FeS sin datos en el período: columnas ocultas.')),caja];
+   }
+
+   function vistaLeyes(){
+     const contenido=h('div');
+     const selector=h('select',{'aria-label':'Filtrar alimentación por origen',onchange:e=>{cmpOrigen=e.target.value;dibujar();}},h('option',{value:''},'Todos los orígenes'),
+       ['14','14A','5','C101','STOCKP4'].map(m=>h('option',{value:m,selected:cmpOrigen===m},m==='C101'?'C-101 (cancha)':m==='STOCKP4'?'Stock P4 (cancha)':'Mina '+m)));
+     const filtradas=()=>selector.value?res.detalle.filter(r=>adNorm(r.origen)===selector.value):res.detalle;
+     const contexto=()=> 'Período '+datos.desde+' al '+datos.hasta+' · Origen: '+(selector.selectedOptions[0]?.textContent||'Todos')+' · Emisión '+new Date().toLocaleString('es-PE')+' · Fuente: RDP y CCM · Estado: '+(ESTADO.tipo==='vivo'?'en vivo':'copia local');
+     const datosExportar=()=>filtradas().map(valores);
+     const csv=h('button',{class:'btn',onclick:()=>descargar('alimentacion_ley_'+datos.desde+'_'+datos.hasta+'.csv',aCSV(columnas,[...datosExportar(),[],['Contexto',contexto()]]))},'Descargar CSV');
+     const excel=h('button',{class:'btn',onclick:()=>descargar('alimentacion_ley_'+datos.desde+'_'+datos.hasta+'.xlsx',libroAlimentacion(columnas,datosExportar(),contexto()))},'Descargar Excel (.xlsx)');
+     const cols=[...(varios?['Fecha']:[]),'Origen · banco · proyecto · bloque','Destino','RDP (t)','Fe in situ (%)','FeO in situ (%)','Correspondencia'],numericas=varios?[3,4,5]:[2,3,4];
+     function dibujar(){
+       const filas=filtradas();csv.disabled=excel.disabled=!filas.length;
+       reemplazar(contenido,h('div',{class:'tabla-caja'},h('table',{},cabeza(cols,numericas),h('tbody',{},filas.length?filas.map(r=>h('tr',{},
+         varios?h('td',{},r.fecha||fecha):null,
+         h('td',{},cancha(r.origen)?origenTxt(r.origen):[origenTxt(r.origen),r.banco,r.proyecto,r.bloque].filter(Boolean).join(' · ')),
+         h('td',{},String(r.destino??'—')),h('td',{class:'num'},num(r.ton)),h('td',{class:'num'},ley(r.fe)),h('td',{class:'num'},ley(r.feo)),
+         h('td',{},r.estado,r.filas?h('div',{class:'nota'},'Filas Excel CCM: '+r.filas):null))):h('tr',{},h('td',{colspan:cols.length},'Sin registros para esta selección.'))))));
+     }
+     dibujar();
+     return [h('div',{class:'filtros cmp-barra'},h('label',{},'Origen ',selector),csv,excel),
+       h('p',{class:'nota'},'Ley CCM ponderada por POBL y POAL, sin corrección de drycobbing. Es una referencia del CCM, no un nuevo ensayo del RDP.'),contenido];
+   }
+
+   const VISTAS_CMP=[['resumen','Resumen',vistaResumen],['proyecto','Por proyecto',vistaProyecto],['leyes','Leyes',vistaLeyes]];
+   const cuerpoCmp=h('div'),pestanas=h('nav',{class:'filtros cmp-barra','aria-label':'Vistas de la comparación RDP y CCM'});
+   function mostrar(id){
+     cmpVista=id;
+     reemplazar(pestanas,...VISTAS_CMP.map(([k,nombre])=>h('button',{class:'btn'+(k===id?' btn-pri':''),'aria-pressed':String(k===id),onclick:()=>mostrar(k)},nombre)));
+     reemplazar(cuerpoCmp,...VISTAS_CMP.find(v=>v[0]===id)[2]().filter(Boolean));
+   }
+   mostrar(cmpVista);
+   return h('section',{class:'panel cmp'},
+     h('div',{class:'panel-cab'},h('h3',{},'RDP vs. CCM · '+(varios?datos.desde+' al '+datos.hasta:datos.desde)),
+       !res.cuadro.length?chip('neutro','Sin registros'):problemas?chip('mal',problemas+(problemas===1?' fila por revisar':' filas por revisar')):chip('bien','Las filas con datos cuadran')),
+     pestanas,cuerpoCmp,
+     h('details',{class:'cmp-criterios'},h('summary',{},'Criterios de comparación'),
+       h('p',{class:'nota'},'Mismo día: Mina 14, Mina 14A y salida C-101 hacia Planta 3; Mina 5 y salida Stock P4 hacia Planta 4. Las demás canchas quedan excluidas.'),
+       h('p',{class:'nota'},'El detalle se agrupa por día, mina, banco y proyecto; cuando faltan bloques se muestran agrupados y no se atribuye el tonelaje a un bloque específico. C-101 y Stock P4 se comparan por cancha y día. La planta CCM se deduce del origen; el Excel no contiene destino por fila.'),
+       h('p',{class:'nota'},'Fe y FeO son in situ; Cu, Zn y S/FeS son valores reportados de alimentación CCM. Los guiones indican datos ausentes o incompletos. "Revisar": diferencia de tonelaje de 0.1 t o más (según el redondeo mostrado). "Sin pareja": falta una de las dos fuentes. El CSV de la parte superior conserva todas las columnas.')));
  }
 
  function pintar(){
@@ -1067,13 +1172,7 @@ function vAnalisisDiario(z,periodo){
     panel('Chancado Zona Nueva · total CCM del período',coTabla(['Chancado (t)','Fe CCM (%)','FeO CCM (%)','Toneladas con Fe'],[[datos.ccmCompleto.length?num(datos.ccmCompleto.reduce((s,r)=>s+Number(r.ton),0)):'—',ley(adPonderar(datos.ccmCompleto,'fe_rep').valor),ley(adPonderar(datos.ccmCompleto,'feo_rep').valor),datos.ccmCompleto.length?num(adPonderar(datos.ccmCompleto,'fe_rep').cobertura):'—']]),
       h('p',{class:'nota'},'Total de los registros CCM vigentes del período, incluidos Planta 2, canchas y proyectos sin RDP. El comparativo de abajo conserva sus rutas de conciliación.'),h('button',{class:'btn',onclick:()=>ir('ccm-historico')},'Ver histórico mensual CCM')),
     panelAportes(cuadro),
-    panel('Comparativo de alimentación del período',h('p',{class:'nota'},'Mismo día: Mina 14, Mina 14A y salida C-101 hacia Planta 3; Mina 5 y salida Stock P4 hacia Planta 4. Las demás canchas quedan excluidas.'),tabla(['Ruta','Enviado RDP (t)','Excel CCM (t)','CCM − RDP (t)','Diferencia (%)','Días con datos'],res.comparativo.map(r=>[r.nombre,num(r.rdp),num(r.ccm),r.rdp==null||r.ccm==null?'Sin ambas fuentes':num(r.ccm-r.rdp),r.rdp>0&&r.ccm!=null?ley((r.ccm-r.rdp)/r.rdp*100)+' %':'—',r.estado]))),
-    h('details',{class:'panel',ontoggle:event=>{
-      const detalle=event.currentTarget;
-      if(!detalle.open||detalle.childElementCount>1)return;
-      detalle.append(h('p',{class:'nota'},'Se agrupa por día, mina, banco y proyecto; cuando faltan bloques se muestran agrupados y no se atribuye el tonelaje a un bloque específico. C-101 y Stock P4 se comparan por cancha y día. *La planta CCM se deduce del origen; el Excel no contiene destino por fila. Fe y FeO son in situ; Cu, Zn y S/FeS son valores reportados de alimentación CCM. Valores incompletos se muestran sin ley. Rojo: registro sin correspondencia o diferencia de tonelaje de 0.1 t o más; revisar la designación y las toneladas.'),tabla(cabComparativo,res.cuadro.map(r=>filaComparativo(r).map((v,i)=>v==null?'—':i===6||i===11||i===12?num(v):i>=13&&i<=17?Number(v).toFixed(i>=15?3:2):v)),res.cuadro.map(r=>r.estado==='Solo RDP'||r.estado==='Solo CCM'||(r.rt!=null&&r.ct!=null&&Math.abs(r.ct-r.rt)>=0.05))));
-    }},h('summary',{style:{cursor:'pointer'}},h('h3',{style:{display:'inline'}},'Comparativo detallado RDP vs. CCM'))),
-    panelAlimentacion(),
+    panelComparacion(),
     panel('Alimentación / chancado · leyes CCM separadas',tabla(['Origen CCM','Tonelaje CCM (t)','Fe (%)','FeO (%)','S cabecera (%)','Cu (%)','Zn (%)'],ccmResumen),h('p',{class:'nota'},'* Promedio parcial: hay tonelaje sin esa ley. Estos valores reportados por CCM no sustituyen las leyes in situ del minado.')),
     panel('Trazabilidad CCM',puede('am_ccm_importar')?h('button',{class:'btn',onclick:()=>ir('ccm')},'Importar Excel CCM'):null,h('p',{class:'nota'},(datos.fuentes||[]).map(f=>f.nombre_archivo+' · '+f.hoja_datos+' · '+f.periodo_desde+' a '+f.periodo_hasta).join(' | ')||'Sin archivo CCM importado.'),h('details',{},h('summary',{},'Ver '+datos.ccm.length+' registros originales del período'),tabla(['Fila Excel','Turno','Origen','Banco','Proyecto','Bloque','CCM (t)','POBL (t)','Fe BL in situ','POAL (t)','Fe AL in situ','Fe reportado','Observaciones'],datos.ccm.map(r=>[r.fila_excel,r.turno,r.origen,r.banco,r.proyecto,r.bloque,num(r.ton),num(r.pobl_t),ley(r.fe_insitu_bl),num(r.poal_t),ley(r.fe_insitu_al),ley(r.fe_rep),(r.observaciones||[]).join('; ')]))))
    );
@@ -2003,7 +2102,7 @@ function vCCM(z) {
         }
         if (ultimo) throw ultimo;
       }
-      impC.subiendo = 'Validando e importando en el servidor…'; impC.avance = 96; pintar();
+      impC.subiendo = 'Validando e importando en el servidor… Suele tardar unos 20 segundos y la barra no avanza mientras tanto.'; impC.avance = 96; pintar();
       impC.res = await rpc('am_ccm_importar', { p_lote: lote,
         p_archivo: { nombre: impC.nombre, sha256: impC.sha, tamano: impC.tamano, hoja: impC.hoja } });
       impC.subiendo = 'Actualizando la aplicación…'; pintar();
@@ -2011,7 +2110,8 @@ function vCCM(z) {
       await cargarEnVivo();
       impC.subiendo = null;
     } catch (e) { impC.subiendo = null; impC.fallo = mensajeError(e); }
-    pintar();
+    /* Al actualizar los datos, la app vuelve a dibujar esta pantalla: hay que pintar el resultado en la nueva. */
+    if (!cuerpo.isConnected && actual === 'importar' && modoCarga === 'ccm') ir('ccm'); else pintar();
   }
 
   function pintar() {
@@ -3319,7 +3419,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 119, APP_ETIQUETA = '11.9';
+const APP_VERSION = 120, APP_ETIQUETA = '12.0';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
