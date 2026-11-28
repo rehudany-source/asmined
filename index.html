@@ -3471,7 +3471,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 122, APP_ETIQUETA = '12.2';
+const APP_VERSION = 123, APP_ETIQUETA = '12.3';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -5929,7 +5929,7 @@ function psDetectarCuadro(canvas){
     const filas=hs.slice(-9),altos=filas.slice(1).map((b,i)=>b.inicio-filas[i].fin);
     const med=[...altos].sort((a,b)=>a-b)[4];if(med<9||altos.some(v=>v<med*.5||v>med*1.7))continue;
     const arriba=hs[0].inicio,abajo=filas[8].fin,vs=[];
-    for(let x=g.x;x<=Math.min(w-1,g.x+ancho+3);x++){let cuenta=0;for(let y=arriba;y<abajo;y++)if(oscuro(x,y))cuenta++;if(cuenta/(abajo-arriba)>.59)vs.push(x);}
+    for(let x=g.x;x<=Math.min(w-1,g.x+ancho+3);x++){let cuenta=0;for(let y=arriba;y<abajo;y++)if(linea(x,y))cuenta++;if(cuenta/(abajo-arriba)>.59)vs.push(x);}
     const columnas=psBandas(vs);if(columnas.length<6)continue;
     candidatos.push({filas,columnas,arriba,abajo,ancho,puntos:hs.length*10+columnas.length});
   }
@@ -5986,21 +5986,26 @@ async function psLeerImagen(dataUrl,planta,progreso){
     const fechas=celdas.slice(0,7).map(r=>r[0].valor),bases=fechas.map((f,i)=>f?psDia(f,-i):null).filter(Boolean);
     const inicio=bases.find(x=>bases.filter(y=>y===x).length>=4);
     if(!inicio||fechas.some((f,i)=>f&&f!==psDia(inicio,i))){const e=Error('Las fechas leídas no forman una semana consecutiva. Comprueba la imagen.');e.diagnostico={fechas,celdas,grid};throw e;}
-    const avisos=[],filas=[],mantenimiento=[],anotaciones=[];
+    const avisos=[],filas=[],mantenimiento=[],motivos={},anotaciones=[];
     if(fechas.some(f=>!f))avisos.push('Se completaron por secuencia las fechas no legibles: '+fechas.map((f,i)=>!f?psDia(inicio,i):null).filter(Boolean).join(', ')+'. Revisa la semana.');
     for(let i=0;i<7;i++){
       const row=celdas[i],valores=row.slice(1,-1).map(c=>c.valor),total=row[row.length-1].valor;
+      const dudosas=valores.map((v,j)=>v==null?j:-1).filter(j=>j>=0);
+      if(total>0&&dudosas.length===1&&valores.length>1){const j=dudosas[0],resto=total-valores.reduce((a,v)=>a+(v||0),0),op=row[j+1].opciones.find(o=>o.valor!=null&&Math.abs(o.valor-resto)<=1);
+        if(op){valores[j]=op.valor;avisos.push(psDia(inicio,i)+': Mina '+minas[j]+' se confirmó con el total diario ('+op.valor+' t). Revisa esta celda.');}
+      }
       if(valores.some(v=>v==null)||total===0){await worker.setParameters({tessedit_char_whitelist:''});
         const r={x:columnas[1].fin+1,y:lineas[i].fin+1,w:columnas[columnas.length-1].inicio-columnas[1].fin-1,h:lineas[i+1].inicio-lineas[i].fin-1};
         const {data}=await worker.recognize(psRecorteOCR(canvas,r,'rojo'));anotaciones.push({fila:i,texto:data.text.trim()});
         await worker.setParameters({tessedit_char_whitelist:'0123456789,.-/'});
-        if(/antenim/i.test(data.text)&&/[l1]inea/i.test(data.text)&&(total==null||total===0)&&!valores.some(v=>v>0)){
-          mantenimiento.push(psDia(inicio,i));valores.fill(0);avisos.push(psDia(inicio,i)+': mantenimiento reconocido; se propone 0 t. Confirma esta fila.');
+        const motivo=/st[o0]ck\s*[l1i]{2}en[o0]/i.test(data.text)?'Stock lleno':/antenim/i.test(data.text)&&/[l1]inea/i.test(data.text)?'Mantenimiento':null;
+        if(motivo&&(total==null||total===0)&&!valores.some(v=>v>0)){
+          mantenimiento.push(psDia(inicio,i));motivos[psDia(inicio,i)]=motivo;valores.fill(0);avisos.push(psDia(inicio,i)+': '+motivo.toLowerCase()+' reconocido; se propone 0 t. Confirma esta fila.');
         }
       }
       const suma=valores.every(v=>v!=null)?valores.reduce((a,b)=>a+b,0):null;
       if(total!=null&&suma!=null&&Math.abs(total-suma)>1)avisos.push(psDia(inicio,i)+': los tonelajes leídos no coinciden con el total diario ('+total+' t). Revisa esta fila.');
-      for(let j=0;j<minas.length;j++)filas.push({fecha:psDia(inicio,i),mina:minas[j],ton:valores[j]??'',pirrotita:null,ocrPendiente:valores[j]==null,observacion:mantenimiento.includes(psDia(inicio,i))?'Mantenimiento · confirmar 0 t':''});
+      for(let j=0;j<minas.length;j++)filas.push({fecha:psDia(inicio,i),mina:minas[j],ton:valores[j]??'',pirrotita:null,ocrPendiente:valores[j]==null,observacion:motivos[psDia(inicio,i)]?motivos[psDia(inicio,i)]+' · confirmar 0 t':''});
     }
     const totales=celdas[7].slice(1,-1).map(c=>c.valor),totalGeneral=celdas[7].at(-1).valor;
     if(totales.every(x=>x!=null)&&totalGeneral!=null&&totales.reduce((a,b)=>a+b,0)!==totalGeneral)avisos.push('Los totales por mina no coinciden con el total general. Revísalos antes de guardar.');
@@ -6064,7 +6069,7 @@ function psEditor(pintar) {
     panel.append(h('div',{class:'panel',style:{marginTop:'1rem'}},h('b',{},'Lectura de imagen · revisa antes de guardar'),resumen,
       (e.ocrAvisos||[]).map(v=>h('p',{class:'amb'},v)),
       h('p',{class:'nota'},'La meta semanal conserva los totales escritos. Las diferencias con la suma diaria no se reparten ni se corrigen automáticamente.'),
-      h('label',{},revisado,' He revisado las fechas, los tonelajes y los totales, incluida la propuesta de 0 t por mantenimiento si aparece.')));
+      h('label',{},revisado,' He revisado las fechas, los tonelajes y los totales, incluidas las propuestas de 0 t por stock lleno o mantenimiento si aparecen.')));
   }
   actualizar();
   guardar=h('button',{class:'btn btn-pri',onclick:async ev=>{const btn=ev.currentTarget;if(e.ocrLeyendo)return;btn.disabled=true;try{
