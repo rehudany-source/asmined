@@ -3753,7 +3753,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 135, APP_ETIQUETA = '12.15';
+const APP_VERSION = 136, APP_ETIQUETA = '12.16';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -5416,7 +5416,7 @@ function vConciliacion(z) {
                 h('td', { class: 'num' }, e ? t(e.ton) : '–', e && e.asig > 0 ? h('div', { class: 'nota' }, (e.asig < e.ton - 0.05 ? 'incluye ' : '') + t(e.asig) + ' t asignadas') : null), h('td', { class: 'num' }, b && Number.isFinite(Number(b.fe)) ? Number(b.fe).toFixed(2) : '–'),
                 h('td', {}, b ? h('span', { class: 'pill ' + destModeloClase(b.dest) }, b.dest || 'Sin destino') : g === 'A*' ? h('span', { class: 'pill amb' }, 'Sin designar') : '–'),
                 h('td', {}, b ? h('span', { class: 'pill ' + (destinoPlanBloque(b, minaModelo).includes('pendiente') ? 'amb' : destModeloClase(destinoPlanBloque(b, minaModelo))) }, destinoPlanBloque(b, minaModelo)) : '–')); })))),
-          h('p', { class: 'nota', style: { marginTop: '.6rem' } }, 'La clase del modelo y la ruta física son datos separados. A* = la contrata no designó el polígono; ese tonelaje se concilia a nivel de proyecto y por destino.', fuentesAsig.length ? ' El tonelaje A* con bloque asignado (Stockpiles o botadero) pasa a ese bloque: ' + fuentesAsig.join('; ') + '.' : ''), panelBotadero(m, L, pintar)),
+          h('p', { class: 'nota', style: { marginTop: '.6rem' } }, 'La clase del modelo y la ruta física son datos separados. A* = la contrata no designó el polígono; ese tonelaje se concilia a nivel de proyecto y por destino.', fuentesAsig.length ? ' El tonelaje A* con bloque asignado (Stockpiles o botadero) pasa a ese bloque: ' + fuentesAsig.join('; ') + '.' : ''), panelStockA(m, L, pintar), panelBotadero(m, L, pintar)),
         h('section', { class: 'panel' }, h('div', { class: 'panel-cab' }, h('h3', {}, 'Plan vs. real por destino')),
           x.plan ? (() => {
             const mina = minaModelo;
@@ -5749,6 +5749,42 @@ function panelBotadero(m,L,repintar){
       h('p',{class:'nota'},'Lo que llegue después a botadero sin bloque queda pendiente hasta que lo asignes.'),
       e.aviso?h('p',{class:'cn-pend'},e.aviso):null,
       h('div',{class:'filtros'},h('button',{class:'btn btn-pri',type:'submit',disabled:e.guardando?'':null},e.guardando?'Guardando…':'Guardar asignación'),h('button',{class:'btn',type:'button',onclick:()=>{CN.bot=null;repintar();}},'Cancelar'))));
+}
+/* Conciliación: A* del proyecto enviado a stockpiles. Solo se elige el bloque (la ley no cambia), igual que en Stockpiles → "Bloque del A*". */
+function panelStockA(m,L,repintar){
+  if(!m.proy||!CN.datos)return null;
+  const asig=cnAsignacionFilas(),porC=new Map(),canchas=cnCanchas();
+  for(const r of L){
+    if(!cnEsA(r)||D.cancha[r[F.CANCHA]]||destTipoR(r)!=='stockpile')continue;
+    const sc=canchas.find(x=>x.rdp.includes(D.destino[r[F.DESTINO]]));if(!sc)continue;
+    if(!porC.has(sc.c))porC.set(sc.c,{s:sc,ton:0,conLey:0,primera:'',ultima:''});
+    const g=porC.get(sc.c),f=ymdIso(r[F.YMD]),ton=Number(r[F.TON])||0;g.ton+=ton;if(!g.primera||f<g.primera)g.primera=f;if(f>g.ultima)g.ultima=f;
+    const pz=asig.get(r);if(pz)for(const q of pz)if(q.ley&&(q.ley.bloques||[]).length)g.conLey+=q.ton;
+  }
+  if(!porC.size)return null;
+  const puedeG=puede('am_cancha_ley_guardar'),puedeQ=puede('am_cancha_ley_anular');
+  if(!CN.sa||CN.sa.proy!==m.proy)CN.sa={proy:m.proy,v:{},aviso:'',quitar:null,guardando:''};
+  const e=CN.sa,gbs=[...new Set((m.bloques||[]).map(b=>b.gb))].sort();
+  const guardar=async g=>{const bq=String(e.v[g.s.c]||'').trim().toUpperCase();
+    if(!bq){e.aviso='Elige el bloque para '+g.s.n+'.';repintar();return;}
+    e.guardando=g.s.c;e.aviso='';repintar();
+    try{await rpc('am_cancha_ley_guardar',{p:{cancha:g.s.c,proyecto:m.proy,desde:g.primera,origen:'solo_bloque',bloques:[bq],fuente:'Bloque asignado a mano'}});delete e.v[g.s.c];CN.datos=await rpc('am_canchas');}
+    catch(err){e.aviso=mensajeError(err);}e.guardando='';repintar();};
+  const quitar=async l=>{try{await rpc('am_cancha_ley_anular',{p_id:l.id});e.quitar=null;CN.datos=await rpc('am_canchas');}catch(err){e.aviso=mensajeError(err);}repintar();};
+  const filasS=[...porC.values()].map(g=>{
+    const l=(CN.datos.bloques||[]).find(b=>b.cancha===g.s.c&&cnClave(b.proyecto)===cnClave(m.proy));
+    return h('div',{class:'filtros cn-reparto'},
+      h('strong',{},'A* enviado a '+g.s.n),h('span',{class:'nota'},t(g.ton)+' t · '+g.primera+(g.ultima!==g.primera?' al '+g.ultima:'')+(g.conLey>0.5?' · '+t(g.conLey)+' t ya con bloque por ley asignada':'')),
+      l?h('span',{class:'cn-ok'},'Bloque '+l.bloques.join('+')):h('span',{class:'cn-pend'},'Sin bloque'),
+      !puedeG?null:[h('select',{'aria-label':'Bloque para el A* enviado a '+g.s.n,onchange:ev=>{e.v[g.s.c]=ev.target.value;}},
+          h('option',{value:''},l?'Cambiar bloque…':'Elegir bloque…'),gbs.map(b=>h('option',{value:b,selected:e.v[g.s.c]===b?'':null},b))),
+        h('button',{class:'btn btn-pri',disabled:e.guardando===g.s.c?'':null,onclick:()=>guardar(g)},e.guardando===g.s.c?'Guardando…':'Asignar bloque')],
+      l&&puedeQ?(e.quitar===l.id?[h('button',{class:'btn btn-mini',onclick:()=>quitar(l)},'Sí, quitar'),h('button',{class:'btn btn-mini',onclick:()=>{e.quitar=null;repintar();}},'No')]
+        :h('button',{class:'btn btn-mini',onclick:()=>{e.quitar=l.id;repintar();}},'Quitar')):null);
+  });
+  return h('div',{class:'cn cn-bot'},filasS,
+    h('p',{class:'nota'},'Solo cambia el bloque (vale para todas las fechas, también antes del 17/11); la ley sigue siendo la del CCM o la asignada en Stockpiles.'),
+    e.aviso?h('p',{class:'cn-pend',role:'alert'},e.aviso):null);
 }
 let cnAsigCache=null,cnAsigClave=null;
 function cnAsignacionFilas(){
