@@ -3776,7 +3776,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 138, APP_ETIQUETA = '12.18';
+const APP_VERSION = 139, APP_ETIQUETA = '12.19';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -4052,6 +4052,8 @@ function cargarEnVivo() {
 
 async function cargarEnVivoInterna() {
   if (ESTADO.tipo === 'cargando') return;
+  /* La Tabla RDP vuelve a pedir CCM y stockpiles (p. ej. tras subir un Dashboard nuevo). */
+  try { eTR.rango = ''; eTR.ccm = null; } catch (e) { }
   ESTADO = { tipo: 'cargando' }; pintarEstado();
   try {
     const d = await rpc('am_datos');
