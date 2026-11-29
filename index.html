@@ -1334,7 +1334,7 @@ function coDatos(lista){
   if(r[F.OBS])agregar('Observación RDP: '+(D.obs[r[F.OBS]]||'Sin detalle'),r);
   if(!cancha&&!D.proy[r[F.PROY]])agregar('Sin proyecto RDP',r);
   else if(!cancha&&!modelos.has(D.proy[r[F.PROY]]))agregar('Proyecto sin modelo vinculado',r);
-  if(!cancha&&['','A*','—'].includes(String(D.bloque[r[F.BLOQUE]]||'')))agregar('Bloque sin identificar',r);
+  if(!cancha&&['','A*','—'].includes(String(D.bloque[r[F.BLOQUE]]||''))&&!cnBloqueAsignado(r))agregar('Bloque sin identificar',r);
   if(!D.destino[r[F.DESTINO]])agregar('Sin destino RDP',r);
  }
  const stocks=STOCKPILES.map(s=>{const e=lista.filter(r=>s.rdp.includes(D.destino[r[F.DESTINO]])),o=lista.filter(r=>D.cancha[r[F.CANCHA]]===s.c),total=x=>x.reduce((n,r)=>n+Number(r[F.TON]),0);return {...s,entrada:total(e),salida:total(o),neto:total(e)-total(o)};});
@@ -1447,7 +1447,8 @@ function tbConstruir(modelos,ejecucion,leyes,hasta){
  for(const m of modelos){const q=partesModelo(m.codigo),proy=m.proy||[(q.mina==='14A'?'22':q.mina),q.banco,String(Number(q.num))].join('-');for(const b of m.bloques){const g=fila(proy,adBloque(b.gb),m);if(g.plan!==null){g.obs.push('Bloque repetido en modelo; revisar');continue;}g.plan=Number(b.t)||0;g.fe=adLeyValida(b.fe)?Number(b.fe):null;g.feo=adLeyValida(b.feo)?Number(b.feo):null;g.sfes=b.sfes!==undefined&&b.sfes!==null&&b.sfes!==''&&Number.isFinite(Number(b.sfes))?Number(b.sfes):null;g.rutaPlan=destinoPlanBloque(b,q.mina);}}
  for(const r of ejecucion){if(r[F.YMD]>hasta)continue;const proy=D.proy[r[F.PROY]];if(!proy)continue;const ms=modelosPorProyecto.get(proy)||[];
   // Un proyecto vinculado a varios modelos se deja sin atribuir para no duplicar su extracción.
-  const g=fila(proy,adBloque(D.bloque[r[F.BLOQUE]]),ms.length===1?ms[0]:null);g.ex+=Number(r[F.TON])||0;g.ult=Math.max(g.ult,r[F.YMD]);const destino=r.fuenteCCM?'Planta '+D.destino[r[F.DESTINO]]:nombreDestino(D.destino[r[F.DESTINO]],serieDeFila(r));g.rutas.set(destino,(g.rutas.get(destino)||0)+Number(r[F.TON]));
+  const destino=r.fuenteCCM?'Planta '+D.destino[r[F.DESTINO]]:nombreDestino(D.destino[r[F.DESTINO]],serieDeFila(r));
+  for(const p of bloquesDeFila(r)){const g=fila(proy,adBloque(p.g),ms.length===1?ms[0]:null);g.ex+=p.ton;g.ult=Math.max(g.ult,r[F.YMD]);g.rutas.set(destino,(g.rutas.get(destino)||0)+p.ton);if(p.asignado&&!g.obs.includes('Incluye tonelaje A* asignado en Stockpiles'))g.obs.push('Incluye tonelaje A* asignado en Stockpiles');}
  }
  const calidad=new Map((leyes||[]).map(x=>[tbClave(x.proyecto,x.bloque),x]));
  for(const g of grupos.values()){
@@ -3471,7 +3472,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 123, APP_ETIQUETA = '12.3';
+const APP_VERSION = 124, APP_ETIQUETA = '12.4';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -3760,6 +3761,7 @@ async function cargarEnVivoInterna() {
     }
     if (!Array.isArray(alimentacion)) throw new Error('No se pudo consultar la alimentación oficial del CCM.');
     d.alimentacionCCM = alimentacion;
+    if (TRANS !== 'mcp') try { const cn = await rpc('am_canchas'); if (cn && Array.isArray(cn.leyes)) CN.datos = cn; } catch (e) {}
     const firmaNube = firmaDatosNube(d);
     const cacheDatos = await cacheLocalLeer('cache', 'datos').catch(() => null);
     if (cacheDatos && cacheDatos.value && cacheDatos.value.firma === firmaNube && Array.isArray(ALIMENTACION_CCM)) {
@@ -4915,7 +4917,7 @@ function concilia(m) {
   const plan = m.bloques.reduce((a, b) => a + b.t, 0), evalT = m.bloques.filter(esEvaluacion).reduce((a, b) => a + b.t, 0);
   const gbEval = new Set(m.bloques.filter(esEvaluacion).map(b => b.gb));
   const ex = L.reduce((a, r) => a + r[F.TON], 0);
-  const rec = L.filter(r => plan === 0 || gbEval.has((D.bloque[r[F.BLOQUE]] || '').toUpperCase())).reduce((a, r) => a + r[F.TON], 0);
+  const rec = plan === 0 ? ex : L.flatMap(bloquesDeFila).filter(p => gbEval.has(String(p.g).toUpperCase())).reduce((a, p) => a + p.ton, 0);
   const exPlan = plan > 0 ? ex : ex - rec;
   return { m, L, plan, evalT, ex, rec, exPlan, dif: plan ? exPlan - plan : null, c: plan ? exPlan / plan : null, ult: L.length ? Math.max(...L.map(r => r[F.YMD])) : 0 };
 }
@@ -5089,7 +5091,8 @@ function vConciliacion(z) {
     }
     const x = concilia(sel), { m, L } = x;
     const minaModelo = partesModelo(m.codigo).mina;
-    const bloquesRDP = suma(L, r => D.bloque[r[F.BLOQUE]] || '(sin bloque)');
+    const bloquesRDP = [...L.flatMap(bloquesDeFila).reduce((mp, p) => { const k = p.g || '(sin bloque)', e = mp.get(k) || { k, ton: 0, asig: 0 }; e.ton += p.ton; if (p.asignado) e.asig += p.ton; mp.set(k, e); return mp; }, new Map()).values()];
+    const asignadas = L.map(cnBloqueAsignado).filter(Boolean), fuentesAsig = [...new Set(asignadas.map(a => a.ley.fuente + ' · desde ' + a.ley.desde))];
     const gbs = [...new Set([...m.bloques.map(b => b.gb), ...bloquesRDP.map(b => b.k)])].sort();
     const fePlan = x.plan ? (m.bloques.reduce((a, b) => a + b.t * (Number.isFinite(Number(b.fe)) ? Number(b.fe) : 0), 0) / x.plan).toFixed(2) : null;
     const cz = cierreDe(m.proy);
@@ -5124,10 +5127,10 @@ function vConciliacion(z) {
           h('thead', {}, h('tr', {}, ['Bloque', 'Plan (t)', 'Extraído (t)', 'Fe %', 'Clase del modelo', 'Ruta física'].map((c, i) => h('th', { class: i >= 1 && i <= 3 ? 'num' : '' }, c)))),
             h('tbody', {}, gbs.map(g => { const b = m.bloques.find(y => y.gb === g), e = bloquesRDP.find(y => y.k === g);
               return h('tr', {}, h('td', { class: 'mono' }, h('b', {}, g)), h('td', { class: 'num' }, b ? (esEvaluacion(b) ? h('span', { class: 'nota' }, t(b.t) + ' (eval. incluida)') : t(b.t)) : '–'),
-                h('td', { class: 'num' }, e ? t(e.ton) : '–'), h('td', { class: 'num' }, b && Number.isFinite(Number(b.fe)) ? Number(b.fe).toFixed(2) : '–'),
+                h('td', { class: 'num' }, e ? t(e.ton) : '–', e && e.asig > 0 ? h('div', { class: 'nota' }, (e.asig < e.ton - 0.05 ? 'incluye ' : '') + t(e.asig) + ' t de Stockpiles') : null), h('td', { class: 'num' }, b && Number.isFinite(Number(b.fe)) ? Number(b.fe).toFixed(2) : '–'),
                 h('td', {}, b ? h('span', { class: 'pill ' + destModeloClase(b.dest) }, b.dest || 'Sin destino') : g === 'A*' ? h('span', { class: 'pill amb' }, 'Sin designar') : '–'),
                 h('td', {}, b ? h('span', { class: 'pill ' + (destinoPlanBloque(b, minaModelo).includes('pendiente') ? 'amb' : destModeloClase(destinoPlanBloque(b, minaModelo))) }, destinoPlanBloque(b, minaModelo)) : '–')); })))),
-          h('p', { class: 'nota', style: { marginTop: '.6rem' } }, 'La clase del modelo y la ruta física son datos separados. A* = la contrata no designó el polígono; ese tonelaje se concilia a nivel de proyecto y por destino.')),
+          h('p', { class: 'nota', style: { marginTop: '.6rem' } }, 'La clase del modelo y la ruta física son datos separados. A* = la contrata no designó el polígono; ese tonelaje se concilia a nivel de proyecto y por destino.', fuentesAsig.length ? ' El tonelaje A* con bloque asignado en Stockpiles pasa a ese bloque: ' + fuentesAsig.join('; ') + '.' : '')),
         h('section', { class: 'panel' }, h('div', { class: 'panel-cab' }, h('h3', {}, 'Plan vs. real por destino')),
           x.plan ? (() => {
             const mina = minaModelo;
@@ -5314,8 +5317,9 @@ function cnEntradas(s){
     return {fecha:ymdIso(r[F.YMD]),ton:Number(r[F.TON])||0,proy:desde?nombre:(cnClave(cod)||'Sin proyecto'),nombre,mat:D.material[r[F.MAT]]||''};
   });
 }
-/* Ley que rige para un proyecto en una fecha: la última cuyo "desde" no sea posterior. */
-function cnLeyEn(lista,fecha){let r=null;for(const l of lista||[]){if(l.desde<=fecha)r=l;else break;}return r;}
+/* Ley que rige para un proyecto en una fecha: la última cuyo "desde" no sea posterior.
+   Después del saldo base (cierre al 17/11), lo anterior al primer "desde" toma la primera ley. */
+function cnLeyEn(lista,fecha,base){let r=null;for(const l of lista||[]){if(l.desde<=fecha)r=l;else break;}if(!r&&base&&fecha>base&&lista&&lista.length)r=lista[0];return r;}
 function cnSumar(a,ton,ley){a.ton+=ton;for(const [k] of CN_LEYES){const v=ley?ley[k]:null;if(v!==null&&v!==undefined){a['t_'+k]+=ton;a['x_'+k]+=ton*Number(v);}}}
 function cnCero(){const a={ton:0};for(const [k] of CN_LEYES){a['t_'+k]=0;a['x_'+k]=0;}return a;}
 const cnProm=(a,k)=>a['t_'+k]>0?a['x_'+k]/a['t_'+k]:null;
@@ -5332,7 +5336,7 @@ function cnCalcular(entradas,saldo,leyes,corte){
   const lista=entradas.filter(e=>e.fecha<=corte&&(!saldo||e.fecha>saldo.fecha)).sort((a,b)=>a.fecha.localeCompare(b.fecha));
   const dias=new Map(),proy=new Map(),nuevo=cnCero();
   for(const e of lista){
-    const ley=cnLeyEn(porProy.get(e.proy),e.fecha);
+    const ley=cnLeyEn(porProy.get(e.proy),e.fecha,saldo?.fecha);
     if(!dias.has(e.fecha))dias.set(e.fecha,cnCero());
     cnSumar(dias.get(e.fecha),e.ton,ley);cnSumar(nuevo,e.ton,ley);
     if(!proy.has(e.proy))proy.set(e.proy,{proy:e.proy,nombre:e.nombre||e.proy,mats:new Set(),...cnCero(),primera:e.fecha,ultima:e.fecha,sinLey:0,primeraSin:''});
@@ -5371,6 +5375,22 @@ function cnCambioModelo(l){
   const fe=cnLeyBloques(bs).fe;
   return fe!==null&&Math.abs(fe-Number(l.fe))>0.005?'El modelo cambió: ese bloque ahora tiene Fe '+fe.toFixed(2)+'.':'';
 }
+/* Bloque asignado en Stockpiles a una fila del RDP sin bloque (A*): misma cancha, mismo proyecto
+   y la ley con origen "bloque" que rige en esa fecha. Varios bloques se reparten por las toneladas del modelo. */
+let cnAsigIndice=null,cnAsigFuente=null;
+function cnBloqueAsignado(r){
+  if(!CN.datos||D.cancha[r[F.CANCHA]]||adBloque(D.bloque[r[F.BLOQUE]]))return null;
+  if(cnAsigFuente!==CN.datos){cnAsigFuente=CN.datos;cnAsigIndice=new Map();
+    for(const l of [...(CN.datos.leyes||[])].sort((a,b)=>a.desde.localeCompare(b.desde))){const k=l.cancha+'|'+cnClave(l.proyecto);if(!cnAsigIndice.has(k))cnAsigIndice.set(k,[]);cnAsigIndice.get(k).push(l);}}
+  const destino=D.destino[r[F.DESTINO]],cancha=destino&&cnCanchas().find(s=>s.rdp.includes(destino));if(!cancha)return null;
+  const base=(CN.datos.saldos||[]).find(x=>x.cancha===cancha.c)?.fecha,fecha=ymdIso(r[F.YMD]);if(!base||fecha<=base)return null;
+  const l=cnLeyEn(cnAsigIndice.get(cancha.c+'|'+cnClave(D.proy[r[F.PROY]])),fecha,base);
+  if(!l||l.origen!=='bloque'||!(l.bloques||[]).length)return null;
+  const m=MODELOS.find(x=>x.codigo===l.modelo),pesos=l.bloques.map(g=>Number(m?.bloques.find(b=>b.gb===g)?.t)||0),total=pesos.reduce((a,b)=>a+b,0);
+  return {ley:l,partes:l.bloques.map((g,i)=>[g,total>0?pesos[i]/total:1/l.bloques.length])};
+}
+/* Reparto de una fila por bloque: el del RDP o, si es A*, el asignado en Stockpiles. */
+function bloquesDeFila(r){const a=cnBloqueAsignado(r);return a?a.partes.map(([g,f])=>({g,ton:(Number(r[F.TON])||0)*f,asignado:true})):[{g:D.bloque[r[F.BLOQUE]]||'',ton:Number(r[F.TON])||0,asignado:false}];}
 function cnFmt(v,d){return v===null||v===undefined||v===''?'—':Number(v).toFixed(d);}
 const cnPct=a=>a.ton>0?Math.floor(a.t_fe/a.ton*1000)/10:null;
 async function cnCargar(pintar){
