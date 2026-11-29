@@ -1556,9 +1556,22 @@ function vTabla(z){
   z.append(nav,cuerpo);mostrar(eTR.vista);
 }
 function trIndiceCCM(ccm){
-  const k=(...p)=>p.map(x=>adNorm(x)).join('|'),porBloque=new Map(),porProy=new Map(),porOrigen=new Map(),add=(m,key,c)=>{if(!m.has(key))m.set(key,[]);m.get(key).push(c);};
-  for(const c of ccm){add(porBloque,k(c.fecha,c.origen,c.banco,c.proyecto,adBloque(c.bloque)),c);add(porProy,k(c.fecha,c.origen,c.banco,c.proyecto),c);add(porOrigen,k(c.fecha,c.origen),c);}
-  return {k,porBloque,porProy,porOrigen};
+  const k=(...p)=>p.map(x=>adNorm(x)).join('|'),porBloque=new Map(),porProy=new Map(),porOrigen=new Map(),porFrente=new Map(),add=(m,key,c)=>{if(!m.has(key))m.set(key,[]);m.get(key).push(c);};
+  for(const c of ccm){add(porBloque,k(c.fecha,c.origen,c.banco,c.proyecto,adBloque(c.bloque)),c);add(porProy,k(c.fecha,c.origen,c.banco,c.proyecto),c);add(porOrigen,k(c.fecha,c.origen),c);add(porFrente,k(c.origen,c.banco,c.proyecto),c);}
+  return {k,porBloque,porProy,porOrigen,porFrente};
+}
+/* Ley del frente para lo enviado a C-101 (EXTRACCION_DIARIA del CCM, misma mina, banco y proyecto):
+   1) mismo día y turno (y mismo bloque si el RDP lo trae), 2) mismo día, 3) el día con ley más cercano. */
+function trCCMFrente(ix,fecha,turno,mina,banco,num,gb){
+  const conLey=rs=>rs.filter(c=>trLeyCCM([c]));
+  const dia=ix.porProy.get(ix.k(fecha,mina,banco,num))||[];
+  let rs=conLey(dia.filter(c=>String(c.turno??'')===String(turno)&&(!gb||adBloque(c.bloque)===gb)));
+  if(rs.length)return {rows:rs,como:'mismo día y turno'};
+  rs=conLey(dia);if(rs.length)return {rows:rs,como:'mismo día'};
+  const todos=conLey(ix.porFrente.get(ix.k(mina,banco,num))||[]);if(!todos.length)return null;
+  const d0=Date.parse(fecha);let mejor=null,dm=Infinity;
+  for(const c of todos){const d=Math.abs(Date.parse(c.fecha)-d0);if(d<dm||(d===dm&&c.fecha<mejor)){dm=d;mejor=c.fecha;}}
+  return {rows:todos.filter(c=>c.fecha===mejor),como:'más cercano ('+mejor+')'};
 }
 function trLeyCCM(rows){
   if(!rows.length)return null;
@@ -1621,6 +1634,13 @@ function trConstruir(desde,hasta,ccm,stk){
         const ls=trLeyStock(sr);
         if(ls){ley=ls;fuente='CCM stockpiles del '+fecha;
           if(!gbRDP&&!(a&&a.partes.length)){const bs=[...new Set(sr.map(x=>adBloque(x.bloque)).filter(Boolean))];if(bs.length)bloque=bs.join('+');}}
+        else if(tipo==='stockpile'&&trCanchaClave(D.destino[r[F.DESTINO]])==='101'){
+          const em=String(D.empresa[r[F.EMP]]||'').trim(),tu=String(D.turno[r[F.TURNO]]||'').trim();
+          const cf=trCCMFrente(ix,fecha,TR_TURNO[em]?.[tu]||tu,mina,banco,num,gbRDP);
+          if(cf){ley=trLeyCCM(cf.rows);if(ley){fuente='CCM frente '+cf.como;
+            if(!gbRDP&&!(a&&a.partes.length)){const bs=[...new Set(cf.rows.map(x=>adBloque(x.bloque)).filter(Boolean))];if(bs.length)bloque=bs.join('+');}}}
+          if(!ley&&gbRDP){ley=trLeyBloque(proy,gbRDP);if(ley)fuente='Bloque '+gbRDP+' del modelo';}
+        }
         else if(gbRDP){ley=trLeyBloque(proy,gbRDP);if(ley)fuente='Bloque '+gbRDP+' del modelo';}
       }
     }
@@ -1681,8 +1701,11 @@ function vTablaRDP(z){
     const rango=e.desde+'|'+e.hasta;if(e.rango===rango&&e.ccm)return pintar();
     e.cargando=true;e.error='';e.ccm=null;pintar();
     try{if(!conectado())throw Error('Conecta AS-MINED para traer las leyes del CCM.');
-      const d=await rpc('am_ccm_filas',{p_desde:e.desde,p_hasta:e.hasta});
-      e.ccm=(d||[]).map(x=>({fecha:x[0],origen:x[1],banco:x[2],proyecto:x[3],bloque:x[4],ton:x[5],pobl_t:x[6],poal_t:x[7],fe_insitu_bl:x[8],fe_insitu_al:x[9],feo_insitu_bl:x[10],feo_insitu_al:x[11],s_cab:x[12],cu:x[13],zn:x[14],sfes:x[15],s10:x[16],s100:x[17],insol:x[18]}));
+      /* ±30 días alrededor del período: para lo enviado a C-101 se busca la ley del frente más cercana. */
+      const dd=(iso,n)=>{const x=new Date(iso+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10);};
+      const dias=(Date.parse(e.hasta)-Date.parse(e.desde))/864e5,ext=Math.max(0,Math.min(30,Math.floor((186-dias)/2)));
+      const d=await rpc('am_ccm_filas',{p_desde:dd(e.desde,-ext),p_hasta:dd(e.hasta,ext)});
+      e.ccm=(d||[]).map(x=>({fecha:x[0],origen:x[1],banco:x[2],proyecto:x[3],bloque:x[4],ton:x[5],pobl_t:x[6],poal_t:x[7],fe_insitu_bl:x[8],fe_insitu_al:x[9],feo_insitu_bl:x[10],feo_insitu_al:x[11],s_cab:x[12],cu:x[13],zn:x[14],sfes:x[15],s10:x[16],s100:x[17],insol:x[18],turno:x[19]}));
       e.rango=rango;
       try{const d2=await rpc('am_stock_ccm_filas',{p_desde:e.desde,p_hasta:e.hasta});
         e.stk=(d2||[]).map(x=>({fecha:x[0],mina:x[1],nivel:x[2],py:x[3],bloque:x[4],destino:x[5],ton:+x[6]||0,fe:x[7],feo:x[8],s:x[9],cu:x[10],zn:x[11],s100:x[12],sfes:x[13]}));}
@@ -1750,7 +1773,7 @@ function vTablaRDP(z){
         h('span',{},'Fe ponderado ',h('strong',{},tFe?(conFe.reduce((a,x)=>a+x.v[18]*x.v[19],0)/tFe).toFixed(2)+' %':'—')),h('span',{},'Con Fe ',h('strong',{},tms?(tFe/tms*100).toFixed(1)+' %':'—'))),
       h('div',{class:'filtros tb-herramientas'},h('button',{class:'btn btn-pri',disabled:!vis.length||e.cargando,onclick:()=>exportar('xlsx')},'Descargar Excel (.xlsx)'),h('button',{class:'btn',disabled:!vis.length,onclick:()=>exportar('csv')},'Descargar CSV'),
         h('button',{class:'btn',onclick:()=>{Object.assign(e,{origen:'',destino:'',busca:'',colf:{},pagina:1});pintar();}},'Limpiar filtros')),
-      h('details',{class:'tb-criterios'},h('summary',{},'Fuentes y criterios'),h('p',{},'TMS = tonelaje del RDP. Planta 3 y 4: leyes del CCM del mismo día; Fe y FeO in situ, S (Cab), Cu, Zn, S/FeS, S(-10), S(-100) e INSOL reportados; se toma el bloque y, si el RDP no lo trae, el proyecto; C-101 y Stock P4, por cancha y día. Stockpile y botadero: ley asignada en Stockpiles o Conciliación; si no hay, la de la pestaña EXTRACCION_MINA_5_&_22 del CCM (mismo día, mina, banco, proyecto y cancha); si tampoco, la del bloque del modelo. MATERIAL según S/FeS: M1 < 0.30, M2 < 0.60, M3 < 0.90, M4 < 1.50, M5 ≥ 1.50. ORE = PO AL si Fe > 50, PO BL si no. PRODUCTO = Torta. TURNO de San Martín convertido: 3 = 1, 4 = 2, 5 = 3. BLOCK con + indica bloques asignados al A*. Los reportados se promedian con las filas que tienen el análisis. Pasa el cursor sobre Fe para ver de dónde sale la ley.')),
+      h('details',{class:'tb-criterios'},h('summary',{},'Fuentes y criterios'),h('p',{},'TMS = tonelaje del RDP. Planta 3 y 4: leyes del CCM del mismo día; Fe y FeO in situ, S (Cab), Cu, Zn, S/FeS, S(-10), S(-100) e INSOL reportados; se toma el bloque y, si el RDP no lo trae, el proyecto; C-101 y Stock P4, por cancha y día. Stockpile y botadero: ley asignada en Stockpiles o Conciliación; si no hay, la de la pestaña EXTRACCION_MINA_5_&_22 del CCM (mismo día, mina, banco, proyecto y cancha); para C-101, la del frente en EXTRACCION_DIARIA del CCM (mismo día y turno, si no mismo día, si no el día más cercano de la misma mina, banco y proyecto); si tampoco, la del bloque del modelo. MATERIAL según S/FeS: M1 < 0.30, M2 < 0.60, M3 < 0.90, M4 < 1.50, M5 ≥ 1.50. ORE = PO AL si Fe > 50, PO BL si no. PRODUCTO = Torta. TURNO de San Martín convertido: 3 = 1, 4 = 2, 5 = 3. BLOCK con + indica bloques asignados al A*. Los reportados se promedian con las filas que tienen el análisis. Pasa el cursor sobre Fe para ver de dónde sale la ley.')),
       tabla,h('p',{class:'nota'},'Filas '+(vis.length?(e.pagina-1)*porPag+1:0)+'–'+Math.min(e.pagina*porPag,vis.length)+' de '+n(vis.length)+'. La descarga incluye todas las filas filtradas.'),
       paginacion(vis.length,e.pagina,porPag,p=>{e.pagina=p;pintar();}));
   }
@@ -3753,7 +3776,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 137, APP_ETIQUETA = '12.17';
+const APP_VERSION = 138, APP_ETIQUETA = '12.18';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
