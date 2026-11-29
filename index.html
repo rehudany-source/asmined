@@ -1538,6 +1538,8 @@ async function descargarProduccionCompleta(boton,bloques,corte){
 const TR_CAB=['ID','FECHA','TURNO','MONTH','YEAR','ORIGEN','ORIGEN_DETALLES','BENCH','PROJECT','BLOCK','PROJECT_GC','STANDAR','DESTINO','DESTINO_DETAIL','ORE','MATERIAL','EMPRESA','VIAJES','TMS','Fe','FeO','S (Cab)','Cu','Zn','S/FeS','S(-10)','S(-100)','INSOL','PRODUCTO','FExT','FeOxT','S(CAB)Xt','CuxT','ZnxT','S/FeSxT','S(-10)xT','S(-100)xT','INSOLXT'];
 const TR_LEYES=[['fe',2],['feo',2],['s',2],['cu',3],['zn',3],['sfes',2],['s10',2],['s100',2],['insol',2]];
 const TR_EMPRESA={'50':'SAN MARTIN','57':'BEIJING'};   /* código de empresa del RDP (hoja LEYENDA) -> nombre */
+/* Tipo de material por S/FeS: <0.30 M1 · 0.30–0.60 M2 · 0.60–0.90 M3 · 0.90–1.50 M4 · ≥1.50 M5. */
+const trMaterialSFeS=v=>v==null||!Number.isFinite(Number(v))?null:(v=Number(v))<0.30?'M1':v<0.60?'M2':v<0.90?'M3':v<1.50?'M4':'M5';
 const TR_TURNO={'50':{'3':'1','4':'2','5':'3'}};   /* San Martín numera sus turnos 3, 4 y 5 */
 const TR_NUM=new Set([0,3,4,17,18,...Array.from({length:9},(_,i)=>19+i),...Array.from({length:9},(_,i)=>29+i)]);
 const eTR={vista:'rdp',desde:'',hasta:'',origen:'',destino:'',busca:'',orden:0,asc:true,pagina:1,ccm:null,rango:'',cargando:false,error:''};
@@ -1562,7 +1564,15 @@ function trLeyCCM(rows){
 }
 function trLeyBloque(proy,gb){
   if(!proy||!gb)return null;const m=MODELOS.find(x=>x.proy===proy);const b=m?.bloques.find(x=>x.gb===gb);
-  return b?{fe:adLeyValida(b.fe)?+b.fe:null,feo:adLeyValida(b.feo)?+b.feo:null,s:adLeyValida(b.s)?+b.s:null,cu:adLeyValida(b.cu)?+b.cu:null,zn:adLeyValida(b.zn)?+b.zn:null}:null;
+  return b?{fe:adLeyValida(b.fe)?+b.fe:null,feo:adLeyValida(b.feo)?+b.feo:null,s:adLeyValida(b.s)?+b.s:null,cu:adLeyValida(b.cu)?+b.cu:null,zn:adLeyValida(b.zn)?+b.zn:null,sfes:adLeyValida(b.sfes)?+b.sfes:null}:null;
+}
+/* S/FeS de una ley de Stockpiles: la propia si la tiene; si viene de bloques, la del modelo ponderada por tonelaje. */
+function trSFeSLey(l){
+  if(adLeyValida(l?.sfes))return +l.sfes;
+  if(l?.origen!=='bloque'||!(l.bloques||[]).length)return null;
+  const m=MODELOS.find(x=>x.codigo===l.modelo);let x=0,w=0;
+  l.bloques.forEach((g,i)=>{const b=m?.bloques.find(y=>y.gb===g),t=Number(l.toneladas?.[i]??b?.t)||0;if(b&&adLeyValida(b.sfes)&&t>0){x+=t*b.sfes;w+=t;}});
+  return w>0?x/w:null;
 }
 function trConstruir(desde,hasta,ccm){
   const ix=trIndiceCCM(ccm||[]),asig=cnAsignacionFilas(),out=[];
@@ -1582,7 +1592,7 @@ function trConstruir(desde,hasta,ccm){
       ley=trLeyCCM(c);if(ley)fuente='CCM del '+fecha+(stock?' · cancha':gbRDP&&ix.porBloque.has(ix.k(fecha,mina,banco,num,gbRDP))?' · bloque':' · proyecto');
     }else{
       const pz=asig.get(r);
-      if(pz&&pz.some(p=>p.ley)){const acc={},den={};for(const p of pz){if(!p.ley)continue;for(const [k] of TR_LEYES){const v=p.ley[k];if(adLeyValida(v)){acc[k]=(acc[k]||0)+p.ton*v;den[k]=(den[k]||0)+p.ton;}}}
+      if(pz&&pz.some(p=>p.ley)){const acc={},den={};for(const p of pz){if(!p.ley)continue;for(const [k] of TR_LEYES){const v=k==='sfes'?trSFeSLey(p.ley):p.ley[k];if(adLeyValida(v)){acc[k]=(acc[k]||0)+p.ton*v;den[k]=(den[k]||0)+p.ton;}}}
         ley=Object.fromEntries(TR_LEYES.map(([k])=>[k,den[k]>0?acc[k]/den[k]:null]));fuente='Ley asignada'+(pz.some(p=>!p.ley)?' (parcial)':'');}
       else if(gbRDP){ley=trLeyBloque(proy,gbRDP);if(ley)fuente='Bloque '+gbRDP+' del modelo';}
     }
@@ -1591,7 +1601,7 @@ function trConstruir(desde,hasta,ccm){
     const turno=String(D.turno[r[F.TURNO]]||'').trim();
     out.push({r,fuente,v:[i+1,fecha,TR_TURNO[emp]?.[turno]||turno,Math.floor(r[F.YMD]/100)%100,Math.floor(r[F.YMD]/10000),stock?'STOCK':'MINA',det,banco,num,bloque,
       stock?gc:[mina,banco,num3,bloque].join('-'),stock?gc:'S'+yy+'-'+[mina,banco,num3,bloque].join('-'),
-      dest,String(D.destino[r[F.DESTINO]]||''),fe==null?'':fe>50?'PO AL':'PO BL',String(D.material[r[F.MAT]]||''),TR_EMPRESA[emp]||emp,Number(r[F.VIAJES])||0,ton,
+      dest,String(D.destino[r[F.DESTINO]]||''),fe==null?'':fe>50?'PO AL':'PO BL',trMaterialSFeS(L('sfes'))||String(D.material[r[F.MAT]]||''),TR_EMPRESA[emp]||emp,Number(r[F.VIAJES])||0,ton,
       ...TR_LEYES.map(([k])=>L(k)),'Torta',...TR_LEYES.map(([k])=>L(k)==null?null:L(k)*ton)]});
   });
   return out;
@@ -3631,7 +3641,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 129, APP_ETIQUETA = '12.9';
+const APP_VERSION = 130, APP_ETIQUETA = '12.10';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
