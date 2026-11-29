@@ -2416,8 +2416,14 @@ function vCCM(z) {
         if (ultimo) throw ultimo;
       }
       impC.subiendo = 'Validando e importando en el servidor… Suele tardar unos 20 segundos y la barra no avanza mientras tanto.'; impC.avance = 96; pintar();
-      impC.res = await rpc('am_ccm_importar', { p_lote: lote,
-        p_archivo: { nombre: impC.nombre, sha256: impC.sha, tamano: impC.tamano, hoja: impC.hoja } });
+      try {
+        impC.res = await rpc('am_ccm_importar', { p_lote: lote,
+          p_archivo: { nombre: impC.nombre, sha256: impC.sha, tamano: impC.tamano, hoja: impC.hoja } });
+      } catch (e) {
+        /* El mismo archivo ya estaba cargado: EXTRACCION_DIARIA no cambia, pero igual se actualiza la pestaña de stockpiles. */
+        if (!/misma huella/i.test(mensajeError(e)) || !(impC.stock && impC.stock.filas.length)) throw e;
+        impC.res = { duplicado: true, importadas: 0, tonelaje_total_t: impC.prep.resumen.ton, periodo_desde: impC.prep.resumen.desde, periodo_hasta: impC.prep.resumen.hasta, dc_fe: CCM.params.dc_fe, dc_feo: CCM.params.dc_feo };
+      }
       impC.resStock = null; impC.falloStock = null;
       if (impC.stock && impC.stock.filas.length) {
         try {
@@ -2460,7 +2466,7 @@ function vCCM(z) {
             h('p', { class: 'nota', style: { marginTop: '.8rem' } },
               `Periodo ${x.periodo_desde || ''} a ${x.periodo_hasta || ''} · ${n(x.rechazadas || 0)} filas rechazadas · drycobbing +${x.dc_fe} de Fe y +${x.dc_feo} de FeO.`
               + (x.reemplazo_de ? ` Reemplazó a ${x.reemplazo_de}.` : '')),
-            notaLimpieza(x.limpieza),
+            x.duplicado ? h('p', { class: 'nota', style: { marginTop: '.4rem' } }, 'Ese archivo del CCM ya estaba cargado: EXTRACCION_DIARIA quedó igual. Solo se actualizó la pestaña de stockpiles.') : notaLimpieza(x.limpieza),
             impC.resStock ? h('p', { class: 'nota', style: { marginTop: '.4rem' } }, `Stockpiles (${HOJA_STOCK_CCM}): ${n(impC.resStock.importadas || 0)} filas · ${t(Number(impC.resStock.toneladas || 0))} t · ${impC.resStock.desde || ''} a ${impC.resStock.hasta || ''}. Reemplazó a la carga anterior.`)
               : impC.falloStock ? h('p', { class: 'nota error', style: { marginTop: '.4rem' } }, `El CCM se guardó, pero no la pestaña ${HOJA_STOCK_CCM}: ${impC.falloStock}`) : null,
             (x.leyes_que_no_cuadran || 0) > 0 ? h('p', { class: 'nota error', style: { marginTop: '.4rem' } },
@@ -3747,7 +3753,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 133, APP_ETIQUETA = '12.13';
+const APP_VERSION = 134, APP_ETIQUETA = '12.14';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -5767,7 +5773,7 @@ function cnBloqueAsignado(r){
   const piezas=cnAsignacionFilas().get(r),ton=Number(r[F.TON])||0;if(!piezas||!(ton>0))return null;
   const partes=[],leyes=[];let resto=0;
   for(const pz of piezas){const l=pz.ley,f=pz.ton/ton;
-    if(!l||l.origen!=='bloque'||!(l.bloques||[]).length){resto+=f;continue;}
+    if(!l||!(l.bloques||[]).length){resto+=f;continue;}   /* ley del modelo o ley a mano con bloque elegido */
     leyes.push(l);
     const m=MODELOS.find(x=>x.codigo===l.modelo),pesos=l.bloques.map((g,i)=>Number(l.toneladas?.[i]??m?.bloques.find(b=>b.gb===g)?.t)||0),total=pesos.reduce((a,b)=>a+b,0);
     l.bloques.forEach((g,i)=>partes.push([g,f*(total>0?pesos[i]/total:1/l.bloques.length)]));
@@ -5858,6 +5864,10 @@ function vCanchasLeyes(z){
       const num=k=>{const s=String(e.v[k]??'').trim().replace(',','.');if(s==='')return null;const v=Number(s);return Number.isFinite(v)&&v>=0&&v<=100?v:NaN;};
       const p_={cancha:x.s.c,proyecto:p.proy,desde:desdeEnvio,origen:'manual',fuente:String(e.v.fuente||'').trim(),...parteEnvio};
       for(const [k] of CN_LEYES)p_[k]=num(k);
+      p_.sfes=num('sfes');if(Number.isNaN(p_.sfes)){e.aviso='El S/FeS debe ser un número entre 0 y 100.';pintar();return;}
+      /* Bloque opcional: la ley es manual, pero el tonelaje queda asignado a ese bloque. */
+      const bq=String(e.v.bloque||'').trim().toUpperCase();
+      if(bq){if(!/^[A-Z0-9][A-Z0-9_.\- ]{0,19}$/.test(bq)||adBloque(bq)===''){e.aviso='El bloque no es válido (ej.: A, B2, C).';pintar();return;}p_.bloques=[bq];}
       if(!p_.desde||p_.fe===null||CN_LEYES.some(([k])=>Number.isNaN(p_[k]))||!p_.fuente){e.aviso='Completa la fecha, el Fe y la fuente. Las leyes van de 0 a 100.';pintar();return;}
       return enviar(p_);
     };
@@ -5891,8 +5901,12 @@ function vCanchasLeyes(z){
     }else{
       cuerpoForm=[
         h('div',{class:'filtros'},parteNum!=null?null:campo('desde','Vale desde',{type:'date'}),CN_LEYES.map(([k,n_])=>campo(k,n_+' %'+(k==='fe'?' *':''),{inputmode:'decimal',style:'width:6rem'})),
+          campo('sfes','S/FeS',{inputmode:'decimal',style:'width:6rem'}),
           campo('fuente','Fuente *',{type:'text',placeholder:'Laboratorio, geología, blastholes…',style:'width:16rem'})),
-        h('p',{class:'nota'},'Los campos vacíos quedan sin dato, no en cero.')];
+        h('div',{class:'filtros'},campo('bloque','Bloque (opcional)',{type:'text',list:'cn-bloques-manual',placeholder:'ej.: A',maxlength:'20',style:'width:8rem;text-transform:uppercase'}),
+          h('datalist',{id:'cn-bloques-manual'},[...new Set(bloques.map(b=>b.gb))].map(g=>h('option',{value:g}))),
+          h('span',{class:'nota'},'Si eliges un bloque, ese tonelaje queda asignado al bloque (Conciliación y Tabla) con la ley que escribes aquí.')),
+        h('p',{class:'nota'},'Los campos vacíos quedan sin dato, no en cero. Con S/FeS, la Tabla calcula el MATERIAL (M1–M5).')];
     }
     return h('form',{class:'cn-form',onsubmit:guardar},
       h('strong',{},'Ley de '+p.nombre+' en '+x.s.n),modos,
