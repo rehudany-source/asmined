@@ -1584,11 +1584,13 @@ function trConstruir(desde,hasta,ccm){
     const cancha=D.cancha[r[F.CANCHA]]||(mina==='STOCKP4'?'STOCK P4':['101','C101'].includes(mina)?'C101':''),stock=!!cancha,det=stock?(adNorm(cancha)==='STOCKP4'?'PQ4':cancha.replace(/^C-?(?=\d)/i,'')):mina,gc=stock?'C-'+det:'';
     const banco=stock?'':String(D.banco[r[F.BANCO]]||pb||'').trim(),num=stock||!pn?'':String(Number(pn)),num3=num?num.padStart(3,'0'):'';
     const crudo=String(D.bloque[r[F.BLOQUE]]||'').trim(),gbRDP=adBloque(crudo);
-    const a=stock?null:cnBloqueAsignado(r),bloque=stock?'':gbRDP||(a?[...new Set(a.partes.map(x=>x[0]))].join('+'):crudo);
+    const a=stock?null:cnBloqueAsignado(r);let bloque=stock?'':gbRDP||(a?[...new Set(a.partes.map(x=>x[0]))].join('+'):crudo);
     const tipo=destTipoR(r),dest=tipo==='planta'?'PLANTA':tipo==='stockpile'?'STOCK':'BOTADERO',ton=Number(r[F.TON])||0;
     let ley=null,fuente='Sin ley';
     if(esAlimentacionCCM(r)){
       const c=stock?ix.porOrigen.get(ix.k(fecha,cancha))||[]:(gbRDP&&ix.porBloque.get(ix.k(fecha,mina,banco,num,gbRDP)))||ix.porProy.get(ix.k(fecha,mina,banco,num))||[];
+      /* A* que llega a planta: el bloque sale del CCM (bloques del proyecto ese día). */
+      if(!stock&&!gbRDP){const bs=[...new Set(c.map(x=>adBloque(x.bloque)).filter(Boolean))];if(bs.length)bloque=bs.join('+');}
       ley=trLeyCCM(c);if(ley)fuente='CCM del '+fecha+(stock?' · cancha':gbRDP&&ix.porBloque.has(ix.k(fecha,mina,banco,num,gbRDP))?' · bloque':' · proyecto');
     }else{
       const pz=asig.get(r);
@@ -3641,7 +3643,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 130, APP_ETIQUETA = '12.10';
+const APP_VERSION = 131, APP_ETIQUETA = '12.11';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
