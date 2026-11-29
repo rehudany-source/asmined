@@ -1579,8 +1579,22 @@ function trSFeSLey(l){
   l.bloques.forEach((g,i)=>{const b=m?.bloques.find(y=>y.gb===g),t=Number(l.toneladas?.[i]??b?.t)||0;if(b&&adLeyValida(b.sfes)&&t>0){x+=t*b.sfes;w+=t;}});
   return w>0?x/w:null;
 }
-function trConstruir(desde,hasta,ccm){
-  const ix=trIndiceCCM(ccm||[]),asig=cnAsignacionFilas(),out=[];
+/* Cancha de destino comparable entre el RDP y la pestaña de stockpiles del CCM: 'CANCHA 242' = '242', '14 M' = '14M', 'C-101' = '101'. */
+const trCanchaClave=v=>String(v??'').toUpperCase().replace(/CANCHA/g,'').replace(/\s+/g,'').replace(/^C-?(?=\d)/,'').replace(/^0+(?=\d)/,'');
+function trIndiceStock(stk){
+  const m=new Map();
+  for(const x of stk||[]){const key=[x.fecha,adNorm(x.mina),adNorm(x.nivel),adNorm(x.py),trCanchaClave(x.destino)].join('|');if(!m.has(key))m.set(key,[]);m.get(key).push(x);}
+  return m;
+}
+/* Ley de la pestaña de stockpiles: promedio ponderado por tonelaje de las filas que tienen cada análisis. */
+function trLeyStock(rows){
+  if(!rows||!rows.length)return null;
+  const p=k=>{let a=0,w=0;for(const x of rows){if(adLeyValida(x[k])&&x.ton>0){a+=x.ton*x[k];w+=x.ton;}}return w>0?a/w:null;};
+  const ley={fe:p('fe'),feo:p('feo'),s:p('s'),cu:p('cu'),zn:p('zn'),sfes:p('sfes'),s10:null,s100:p('s100'),insol:null};
+  return Object.values(ley).some(v=>v!=null)?ley:null;
+}
+function trConstruir(desde,hasta,ccm,stk){
+  const ix=trIndiceCCM(ccm||[]),ixs=trIndiceStock(stk),asig=cnAsignacionFilas(),out=[];
   const lista=filas.filter(r=>r[F.YMD]>=desde&&r[F.YMD]<=hasta).sort((a,b)=>a[F.YMD]-b[F.YMD]||(a[F.FILA]||0)-(b[F.FILA]||0));
   lista.forEach((r,i)=>{
     const fecha=ymdIso(r[F.YMD]),proy=D.proy[r[F.PROY]]||'',[pm,pb,pn]=proy.split('-'),mina=adNorm(D.origen[r[F.ORIGEN]]||pm||'');
@@ -1601,7 +1615,14 @@ function trConstruir(desde,hasta,ccm){
       const pz=asig.get(r);
       if(pz&&pz.some(p=>p.ley)){const acc={},den={};for(const p of pz){if(!p.ley)continue;for(const [k] of TR_LEYES){const v=k==='sfes'?trSFeSLey(p.ley):p.ley[k];if(adLeyValida(v)){acc[k]=(acc[k]||0)+p.ton*v;den[k]=(den[k]||0)+p.ton;}}}
         ley=Object.fromEntries(TR_LEYES.map(([k])=>[k,den[k]>0?acc[k]/den[k]:null]));fuente='Ley asignada'+(pz.some(p=>!p.ley)?' (parcial)':'');}
-      else if(gbRDP){ley=trLeyBloque(proy,gbRDP);if(ley)fuente='Bloque '+gbRDP+' del modelo';}
+      else{
+        /* Stockpiles: pestaña EXTRACCION_MINA_5_&_22 del CCM (mismo día, mina, banco, proyecto y cancha). */
+        const sr=tipo==='stockpile'?ixs.get([fecha,mina,adNorm(banco),adNorm(num),trCanchaClave(D.destino[r[F.DESTINO]])].join('|')):null;
+        const ls=trLeyStock(sr);
+        if(ls){ley=ls;fuente='CCM stockpiles del '+fecha;
+          if(!gbRDP&&!(a&&a.partes.length)){const bs=[...new Set(sr.map(x=>adBloque(x.bloque)).filter(Boolean))];if(bs.length)bloque=bs.join('+');}}
+        else if(gbRDP){ley=trLeyBloque(proy,gbRDP);if(ley)fuente='Bloque '+gbRDP+' del modelo';}
+      }
     }
     const L=k=>ley&&ley[k]!=null?ley[k]:null,fe=L('fe'),yy=String(Math.floor(r[F.YMD]/10000)%100).padStart(2,'0');
     const emp=String(D.empresa[r[F.EMP]]||'').trim();
@@ -1663,13 +1684,16 @@ function vTablaRDP(z){
       const d=await rpc('am_ccm_filas',{p_desde:e.desde,p_hasta:e.hasta});
       e.ccm=(d||[]).map(x=>({fecha:x[0],origen:x[1],banco:x[2],proyecto:x[3],bloque:x[4],ton:x[5],pobl_t:x[6],poal_t:x[7],fe_insitu_bl:x[8],fe_insitu_al:x[9],feo_insitu_bl:x[10],feo_insitu_al:x[11],s_cab:x[12],cu:x[13],zn:x[14],sfes:x[15],s10:x[16],s100:x[17],insol:x[18]}));
       e.rango=rango;
-    }catch(err){e.error=mensajeError(err);e.ccm=[];e.rango='';}
+      try{const d2=await rpc('am_stock_ccm_filas',{p_desde:e.desde,p_hasta:e.hasta});
+        e.stk=(d2||[]).map(x=>({fecha:x[0],mina:x[1],nivel:x[2],py:x[3],bloque:x[4],destino:x[5],ton:+x[6]||0,fe:x[7],feo:x[8],s:x[9],cu:x[10],zn:x[11],s100:x[12],sfes:x[13]}));}
+      catch(err){e.stk=[];}
+    }catch(err){e.error=mensajeError(err);e.ccm=[];e.stk=[];e.rango='';}
     e.cargando=false;cache=null;pintar();
   }
   function pintar(){
     if(!zona.isConnected)return;
     const d1=isoYmd(e.desde),d2=isoYmd(e.hasta);
-    if(!cache||cache.d1!==d1||cache.d2!==d2||cache.ccm!==e.ccm||cache.cn!==CN.datos)cache={d1,d2,ccm:e.ccm,cn:CN.datos,todas:trConstruir(d1,d2,e.ccm)};
+    if(!cache||cache.d1!==d1||cache.d2!==d2||cache.ccm!==e.ccm||cache.stk!==e.stk||cache.cn!==CN.datos)cache={d1,d2,ccm:e.ccm,stk:e.stk,cn:CN.datos,todas:trConstruir(d1,d2,e.ccm,e.stk)};
     const q=e.busca.trim().toLocaleLowerCase('es');
     const fmt=(i,v)=>{if(v==null||v==='')return '';if(i===18)return t(v);if(i>=19&&i<=27){const d=TR_LEYES[i-19][1];return Number(v).toFixed(d);}if(i>=29)return Number(v).toFixed(1);if(i===17)return n(v);return String(v);};
     /* Filtros por columna, como en Excel: e.colf[i] = valores visibles (texto mostrado). */
@@ -1726,7 +1750,7 @@ function vTablaRDP(z){
         h('span',{},'Fe ponderado ',h('strong',{},tFe?(conFe.reduce((a,x)=>a+x.v[18]*x.v[19],0)/tFe).toFixed(2)+' %':'—')),h('span',{},'Con Fe ',h('strong',{},tms?(tFe/tms*100).toFixed(1)+' %':'—'))),
       h('div',{class:'filtros tb-herramientas'},h('button',{class:'btn btn-pri',disabled:!vis.length||e.cargando,onclick:()=>exportar('xlsx')},'Descargar Excel (.xlsx)'),h('button',{class:'btn',disabled:!vis.length,onclick:()=>exportar('csv')},'Descargar CSV'),
         h('button',{class:'btn',onclick:()=>{Object.assign(e,{origen:'',destino:'',busca:'',colf:{},pagina:1});pintar();}},'Limpiar filtros')),
-      h('details',{class:'tb-criterios'},h('summary',{},'Fuentes y criterios'),h('p',{},'TMS = tonelaje del RDP. Planta 3 y 4: leyes del CCM del mismo día; Fe y FeO in situ, S (Cab), Cu, Zn, S/FeS, S(-10), S(-100) e INSOL reportados; se toma el bloque y, si el RDP no lo trae, el proyecto; C-101 y Stock P4, por cancha y día. Stockpile y botadero: ley asignada en Stockpiles o Conciliación; si no hay, la del bloque del modelo. ORE = PO AL si Fe > 50, PO BL si no. PRODUCTO = Torta. TURNO de San Martín convertido: 3 = 1, 4 = 2, 5 = 3. BLOCK con + indica bloques asignados al A*. Los reportados se promedian con las filas que tienen el análisis. Pasa el cursor sobre Fe para ver de dónde sale la ley.')),
+      h('details',{class:'tb-criterios'},h('summary',{},'Fuentes y criterios'),h('p',{},'TMS = tonelaje del RDP. Planta 3 y 4: leyes del CCM del mismo día; Fe y FeO in situ, S (Cab), Cu, Zn, S/FeS, S(-10), S(-100) e INSOL reportados; se toma el bloque y, si el RDP no lo trae, el proyecto; C-101 y Stock P4, por cancha y día. Stockpile y botadero: ley asignada en Stockpiles o Conciliación; si no hay, la de la pestaña EXTRACCION_MINA_5_&_22 del CCM (mismo día, mina, banco, proyecto y cancha); si tampoco, la del bloque del modelo. MATERIAL según S/FeS: M1 < 0.30, M2 < 0.60, M3 < 0.90, M4 < 1.50, M5 ≥ 1.50. ORE = PO AL si Fe > 50, PO BL si no. PRODUCTO = Torta. TURNO de San Martín convertido: 3 = 1, 4 = 2, 5 = 3. BLOCK con + indica bloques asignados al A*. Los reportados se promedian con las filas que tienen el análisis. Pasa el cursor sobre Fe para ver de dónde sale la ley.')),
       tabla,h('p',{class:'nota'},'Filas '+(vis.length?(e.pagina-1)*porPag+1:0)+'–'+Math.min(e.pagina*porPag,vis.length)+' de '+n(vis.length)+'. La descarga incluye todas las filas filtradas.'),
       paginacion(vis.length,e.pagina,porPag,p=>{e.pagina=p;pintar();}));
   }
@@ -2314,6 +2338,32 @@ const notaLimpieza = l => !l ? null : h('p', { class: l.motivo ? 'nota error' : 
 
 /* Pestaña que vale en cada archivo. Las demás no se leen ni se pueden elegir. */
 const HOJA_CCM = 'EXTRACCION_DIARIA';
+/* Segunda pestaña del Dashboard CCM: material de mina enviado a stockpiles, fila por fila con sus leyes. */
+const HOJA_STOCK_CCM = 'EXTRACCION_MINA_5_&_22';
+const STK_COLS = [['fecha','FECHA'],['turno','TURNO'],['equipo','EQUIPO'],['mina','MINA'],['nivel','NIVEL'],['py','PY'],['ton','Tonelaje'],
+  ['fe','Fe'],['feo','FeO'],['s','S_(Cab)'],['cu','Cu'],['zn','Zn'],['s100','S-100'],['sfes','S/FeS'],
+  ['material','Material'],['material_fe','Material_Fe'],['tipo','Tipo_Material'],['bloque','Block'],['destino','Destino']];
+function prepararStockCCM(filas) {
+  let n = -1, idx = null;
+  for (let i = 0; i < Math.min(40, filas.length) && n < 0; i++) {
+    const pos = {}; (filas[i] || []).forEach((v, j) => { const k = norma(v); if (k && !(k in pos)) pos[k] = j; });
+    const x = {}; STK_COLS.forEach(([c, nom]) => { if (pos[norma(nom)] != null) x[c] = pos[norma(nom)]; });
+    if (x.fecha != null && x.ton != null && x.destino != null && x.py != null) { n = i; idx = x; }
+  }
+  if (!idx) return null;
+  const out = []; let ton = 0, desde = null, hasta = null;
+  const txt = v => { const s = aTexto(v); return s == null ? '' : String(s).trim(); };
+  for (let i = n + 1; i < filas.length; i++) {
+    const f = filas[i] || [], val = c => idx[c] == null ? null : f[idx[c]];
+    const fecha = aFecha(val('fecha')), t0 = aNumero(val('ton'));
+    if (!fecha || !(t0 > 0)) continue;
+    out.push([i + 1, fecha, txt(val('turno')), txt(val('equipo')), txt(val('mina')), txt(val('nivel')), txt(val('py')), t0,
+      ...['fe', 'feo', 's', 'cu', 'zn', 's100', 'sfes'].map(c => aNumero(val(c))),
+      ...['material', 'material_fe', 'tipo', 'bloque', 'destino'].map(c => txt(val(c)))]);
+    ton += t0; if (!desde || fecha < desde) desde = fecha; if (!hasta || fecha > hasta) hasta = fecha;
+  }
+  return { filas: out, ton, desde, hasta, fila: n + 1 };
+}
 const HOJA_RDP = { SHP: 'RDP SHP NUEVO', SGMC: 'Reporte diario' };
 const buscarHoja = (nombres, buscada) => nombres.find(x => normalizarEncabezado(x) === normalizarEncabezado(buscada));
 
@@ -2336,8 +2386,11 @@ function vCCM(z) {
       impC.leyendo = false;
       const unica = buscarHoja(impC.hojas, HOJA_CCM);
       if (!unica) throw new Error('El archivo no tiene visible la pestaña ' + HOJA_CCM + '. No se leyó ninguna otra.');
+      const hojaStock = buscarHoja(impC.libro.hojas.map(x => x.nombre), HOJA_STOCK_CCM);
       impC.hojas = [unica];
       await cambiarHoja(unica);
+      impC.stock = null;
+      if (hojaStock) { try { impC.stock = prepararStockCCM((await impC.libro.leerHoja(hojaStock)).map(f => f.celdas || f)); } catch (e) { impC.stock = null; } }
     } catch (e) { impC = { paso: 1, error: mensajeError(e) }; }
     pintar();
   }
@@ -2365,6 +2418,17 @@ function vCCM(z) {
       impC.subiendo = 'Validando e importando en el servidor… Suele tardar unos 20 segundos y la barra no avanza mientras tanto.'; impC.avance = 96; pintar();
       impC.res = await rpc('am_ccm_importar', { p_lote: lote,
         p_archivo: { nombre: impC.nombre, sha256: impC.sha, tamano: impC.tamano, hoja: impC.hoja } });
+      impC.resStock = null; impC.falloStock = null;
+      if (impC.stock && impC.stock.filas.length) {
+        try {
+          const lote2 = 'stk-' + impC.sha.slice(0, 16) + '-' + Date.now(), env2 = impC.stock.filas, partes2 = Math.ceil(env2.length / 800);
+          for (let i = 0; i < partes2; i++) {
+            impC.subiendo = `Subiendo stockpiles (${HOJA_STOCK_CCM}) · parte ${i + 1} de ${partes2}…`; pintar();
+            await rpc('am_ccm_lote', { p_lote: lote2, p_parte: i, p_filas: env2.slice(i * 800, (i + 1) * 800) });
+          }
+          impC.resStock = await rpc('am_stock_ccm_importar', { p_lote: lote2, p_archivo: { nombre: impC.nombre, sha256: impC.sha } });
+        } catch (e) { impC.falloStock = mensajeError(e); }
+      }
       impC.subiendo = 'Actualizando la aplicación…'; pintar();
       LEYES_RANGO = '';
       await cargarEnVivo();
@@ -2397,6 +2461,8 @@ function vCCM(z) {
               `Periodo ${x.periodo_desde || ''} a ${x.periodo_hasta || ''} · ${n(x.rechazadas || 0)} filas rechazadas · drycobbing +${x.dc_fe} de Fe y +${x.dc_feo} de FeO.`
               + (x.reemplazo_de ? ` Reemplazó a ${x.reemplazo_de}.` : '')),
             notaLimpieza(x.limpieza),
+            impC.resStock ? h('p', { class: 'nota', style: { marginTop: '.4rem' } }, `Stockpiles (${HOJA_STOCK_CCM}): ${n(impC.resStock.importadas || 0)} filas · ${t(Number(impC.resStock.toneladas || 0))} t · ${impC.resStock.desde || ''} a ${impC.resStock.hasta || ''}. Reemplazó a la carga anterior.`)
+              : impC.falloStock ? h('p', { class: 'nota error', style: { marginTop: '.4rem' } }, `El CCM se guardó, pero no la pestaña ${HOJA_STOCK_CCM}: ${impC.falloStock}`) : null,
             (x.leyes_que_no_cuadran || 0) > 0 ? h('p', { class: 'nota error', style: { marginTop: '.4rem' } },
               'Hay filas donde el Fe o el FeO del archivo no sale de la fórmula del drycobbing. Quedaron marcadas como observadas: revísalas en el Excel.') : null,
             h('div', { class: 'pasos-pie' }, h('span'), h('button', { class: 'btn', onclick: () => { impC = { paso: 0 }; pintar(); } }, 'Cargar otro')));
@@ -2438,6 +2504,8 @@ function vCCM(z) {
                 h('li', {}, ico('calendario'), `${r.desde} – ${r.hasta} · ${n(r.dias)} días`),
                 h('li', {}, ico('lista'), `${n(r.filas)} filas · ${t(r.ton)} t`),
                 h('li', {}, ico('produccion'), `${n(r.dc)} filas solo drycobbing · ${n(r.directo)} solo directo · ${n(r.mezcla)} mezcla`),
+                impC.stock ? h('li', { class: 'ok' }, ico('check'), `Stockpiles (${HOJA_STOCK_CCM}): ${n(impC.stock.filas.length)} filas · ${t(impC.stock.ton)} t · ${impC.stock.desde} – ${impC.stock.hasta}`)
+                  : h('li', { class: 'mal' }, ico('lista'), `No encontré la pestaña ${HOJA_STOCK_CCM}: las leyes de stockpiles no se actualizarán.`),
                 impC.enc.faltan.length ? h('li', { class: 'mal' }, ico('lista'), 'Sin encontrar: ' + impC.enc.faltan.join(', ')) : null,
                 impC.prep.problemas.length ? h('li', { class: 'mal' }, ico('lista'), `${n(impC.prep.problemas.length)} filas se van a descartar`) : null),
               h('div', { class: 'tabla-caja', style: { marginTop: '.8rem' } }, h('table', {},
@@ -2451,7 +2519,7 @@ function vCCM(z) {
           ondragleave: e => e.currentTarget.classList.remove('encima'),
           ondrop: e => { e.preventDefault(); e.currentTarget.classList.remove('encima'); const f = e.dataTransfer.files[0]; if (f) leer(f); } },
           ico('archivo'), h('b', {}, 'Arrastra aquí el Dashboard del CCM'),
-          h('span', { class: 'nota' }, 'Excel .xlsm o .xlsx. Solo se lee la pestaña EXTRACCION_DIARIA. Nada se guarda hasta que confirmes.'),
+          h('span', { class: 'nota' }, 'Excel .xlsm o .xlsx. Se leen las pestañas EXTRACCION_DIARIA y EXTRACCION_MINA_5_&_22 (stockpiles). Nada se guarda hasta que confirmes.'),
           h('button', { class: 'btn btn-pri', onclick: () => entrada.click() }, 'Elegir archivo'), entrada),
         CCM.resumen && CCM.resumen.filas ? h('section', { class: 'panel', style: { marginTop: '1rem' } },
           h('div', { class: 'panel-cab' }, h('h3', {}, 'Lo que ya está cargado')),
@@ -3679,7 +3747,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 132, APP_ETIQUETA = '12.12';
+const APP_VERSION = 133, APP_ETIQUETA = '12.13';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -3763,6 +3831,7 @@ async function rpcMcp(nombre, args) {
 const ROLES_RPC = {
   am_importar: ['admin', 'produccion'], am_lote: ['admin', 'produccion'],
   am_ccm_importar: ['admin', 'produccion'], am_ccm_lote: ['admin', 'produccion'],
+  am_stock_ccm_importar: ['admin', 'produccion'],
   am_modelo: ['admin', 'geologia'], am_sincronizar_modelos: ['admin', 'geologia'],
   am_seguir: ['admin', 'geologia', 'produccion'],
   am_guardar_destino_bloque: ['admin', 'geologia', 'produccion'],
@@ -5679,7 +5748,8 @@ function cnAsignacionFilas(){
   if(cnAsigCache&&cnAsigClave.every((v,i)=>v===clave[i]))return cnAsigCache;
   cnAsigClave=clave;cnAsigCache=new Map();if(!CN.datos)return cnAsigCache;
   for(const s of cnCanchas()){
-    const base=(CN.datos.saldos||[]).find(x=>x.cancha===s.c)?.fecha;if(!base)continue;
+    /* Cancha sin cierre al 17/11 (p. ej. 11M): todas sus entradas quedan para asignar en Stockpiles. */
+    const base=(CN.datos.saldos||[]).find(x=>x.cancha===s.c)?.fecha||'';
     const leyes=(CN.datos.leyes||[]).filter(l=>l.cancha===s.c),grupos=new Map();
     for(const e of cnEntradas(s).filter(e=>!e.traspaso&&e.fecha>base).sort((a,b)=>a.fecha.localeCompare(b.fecha))){if(!grupos.has(e.proy))grupos.set(e.proy,[]);grupos.get(e.proy).push(e);}
     for(const [k,g] of grupos){const r=cnRepartir(g,leyes.filter(l=>cnClave(l.proyecto)===k),base);g.forEach((e,i)=>cnAsigCache.set(e.r,r[i]));}
