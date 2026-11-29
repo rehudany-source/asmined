@@ -3753,7 +3753,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 134, APP_ETIQUETA = '12.14';
+const APP_VERSION = 135, APP_ETIQUETA = '12.15';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -5589,6 +5589,7 @@ function spMezcla(ingresos,salidas,inicial,validador=adLeyValida){
  return {filas,saldo:roto?null:saldo,fe:roto?null:ley('fe'),feo:roto?null:ley('feo'),salida:extraido,feSalida:!roto&&extraido>0&&Math.abs(cSalida.fe-extraido)<0.001?100*mSalida.fe/extraido:null,feoSalida:!roto&&extraido>0&&Math.abs(cSalida.feo-extraido)<0.001?100*mSalida.feo/extraido:null,roto};
 }
 /* ---------- Canchas: leyes por proyecto y acumulado al día (sin C101 ni Stock P4) ---------- */
+const CN_CIERRE='2026-11-17';   /* hasta esta fecha manda el stock con leyes ya subido; las asignaciones rigen después */
 const CN_LEYES=[['fe','Fe',2],['feo','FeO',2],['s','S',2],['cu','Cu',3],['zn','Zn',3]];
 const CN={datos:null,cargando:false,error:'',cancha:'',corte:'',edita:null,soloPend:false,vista:'proy'};
 /* '5-742-2', '05-0742-02' y '5-742-02' son el mismo proyecto. */
@@ -5634,10 +5635,11 @@ function cnCalcular(entradas,saldo,leyes,corte){
     for(const [k] of CN_LEYES){if(saldo[k]===null||saldo[k]===undefined)continue;const tk=saldo['t_'+k]??base.ton;base['t_'+k]=Number(tk);base['x_'+k]=Number(tk)*Number(saldo[k]);}
     Object.assign(acum,base);
   }
-  const lista=entradas.filter(e=>e.fecha<=corte&&(!saldo||e.fecha>saldo.fecha)).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  const desdeB=saldo?saldo.fecha:CN_CIERRE;
+  const lista=entradas.filter(e=>e.fecha<=corte&&e.fecha>desdeB).sort((a,b)=>a.fecha.localeCompare(b.fecha));
   const dias=new Map(),proy=new Map(),nuevo=cnCero(),piezas=new Map(),grupos=new Map();
   for(const e of lista){if(!grupos.has(e.proy))grupos.set(e.proy,[]);grupos.get(e.proy).push(e);}
-  for(const [k,g] of grupos){const r=cnRepartir(g,porProy.get(k)||[],saldo?.fecha);g.forEach((e,i)=>piezas.set(e,r[i]));}
+  for(const [k,g] of grupos){const r=cnRepartir(g,porProy.get(k)||[],desdeB);g.forEach((e,i)=>piezas.set(e,r[i]));}
   for(const e of lista){
     if(!dias.has(e.fecha))dias.set(e.fecha,cnCero());
     if(!proy.has(e.proy))proy.set(e.proy,{proy:e.proy,nombre:e.nombre||e.proy,mats:new Set(),...cnCero(),primera:e.fecha,ultima:e.fecha,sinLey:0,primeraSin:''});
@@ -5754,8 +5756,8 @@ function cnAsignacionFilas(){
   if(cnAsigCache&&cnAsigClave.every((v,i)=>v===clave[i]))return cnAsigCache;
   cnAsigClave=clave;cnAsigCache=new Map();if(!CN.datos)return cnAsigCache;
   for(const s of cnCanchas()){
-    /* Cancha sin cierre al 17/11 (p. ej. 11M): todas sus entradas quedan para asignar en Stockpiles. */
-    const base=(CN.datos.saldos||[]).find(x=>x.cancha===s.c)?.fecha||'';
+    /* Leyes y bloques por proyecto rigen solo después del cierre (17/11), tenga o no saldo base la cancha. */
+    const base=(CN.datos.saldos||[]).find(x=>x.cancha===s.c)?.fecha||CN_CIERRE;
     const leyes=(CN.datos.leyes||[]).filter(l=>l.cancha===s.c),grupos=new Map();
     for(const e of cnEntradas(s).filter(e=>!e.traspaso&&e.fecha>base).sort((a,b)=>a.fecha.localeCompare(b.fecha))){if(!grupos.has(e.proy))grupos.set(e.proy,[]);grupos.get(e.proy).push(e);}
     for(const [k,g] of grupos){const r=cnRepartir(g,leyes.filter(l=>cnClave(l.proyecto)===k),base);g.forEach((e,i)=>cnAsigCache.set(e.r,r[i]));}
@@ -5768,9 +5770,25 @@ function cnAsignacionFilas(){
   }
   return cnAsigCache;
 }
+/* Bloque asignado a mano al A* de un proyecto en una cancha (sin tocar la ley): todas sus entradas, antes o después del cierre. */
+let cnSoloCache=null,cnSoloClave=[];
+function cnSoloBloqueFilas(){
+  const clave=[CN.datos,filas,filas.length];
+  if(cnSoloCache&&cnSoloClave.every((v,i)=>v===clave[i]))return cnSoloCache;
+  cnSoloClave=clave;cnSoloCache=new Map();
+  const lista=(CN.datos&&CN.datos.bloques)||[];if(!lista.length)return cnSoloCache;
+  for(const s of cnCanchas()){
+    const bs=lista.filter(l=>l.cancha===s.c);if(!bs.length)continue;
+    for(const e of cnEntradas(s)){if(e.traspaso)continue;const l=bs.find(x=>cnClave(x.proyecto)===e.proy);if(l&&(l.bloques||[]).length)cnSoloCache.set(e.r,l);}
+  }
+  return cnSoloCache;
+}
 function cnBloqueAsignado(r){
   if(!CN.datos||D.cancha[r[F.CANCHA]]||adBloque(D.bloque[r[F.BLOQUE]]))return null;
-  const piezas=cnAsignacionFilas().get(r),ton=Number(r[F.TON])||0;if(!piezas||!(ton>0))return null;
+  const ton=Number(r[F.TON])||0;if(!(ton>0))return null;
+  const piezas=cnAsignacionFilas().get(r);
+  const solo=()=>{const l=cnSoloBloqueFilas().get(r);return l?{leyes:[],partes:l.bloques.map(g=>[g,1/l.bloques.length]),resto:0,solo:l}:null;};
+  if(!piezas)return solo();
   const partes=[],leyes=[];let resto=0;
   for(const pz of piezas){const l=pz.ley,f=pz.ton/ton;
     if(!l||!(l.bloques||[]).length){resto+=f;continue;}   /* ley del modelo o ley a mano con bloque elegido */
@@ -5778,7 +5796,7 @@ function cnBloqueAsignado(r){
     const m=MODELOS.find(x=>x.codigo===l.modelo),pesos=l.bloques.map((g,i)=>Number(l.toneladas?.[i]??m?.bloques.find(b=>b.gb===g)?.t)||0),total=pesos.reduce((a,b)=>a+b,0);
     l.bloques.forEach((g,i)=>partes.push([g,f*(total>0?pesos[i]/total:1/l.bloques.length)]));
   }
-  return partes.length?{leyes,partes,resto}:null;
+  return partes.length?{leyes,partes,resto}:solo();
 }
 /* Reparto de una fila por bloque: el del RDP o, si es A*, el asignado en Stockpiles. */
 function bloquesDeFila(r){const a=cnBloqueAsignado(r),ton=Number(r[F.TON])||0,orig=D.bloque[r[F.BLOQUE]]||'';if(!a)return [{g:orig,ton,asignado:false}];
@@ -5934,15 +5952,54 @@ function vCanchasLeyes(z){
     if(previa&&previa.origen!=='bloque'){for(const [k] of CN_LEYES)CN.edita.v[k]=previa[k]??'';}
     pintar();zona.querySelector('.cn-form')?.scrollIntoView({block:'nearest'});
   }
+  /* Bloque del A*: todo lo que entró a la cancha sin bloque (antes o después del cierre). Solo pone el bloque; la ley sigue
+     saliendo de lo asignado en "Leyes por proyecto" o, si no hay, de la pestaña de stockpiles del CCM. */
+  function panelSoloBloque(x,tabs){
+    const puedeG=puede('am_cancha_ley_guardar'),puedeQ=puede('am_cancha_ley_anular');
+    const asig=cnAsignacionFilas(),grupos=new Map();
+    for(const e of cnEntradas(x.s)){
+      if(e.traspaso||e.fecha>CN.corte||adBloque(D.bloque[e.r[F.BLOQUE]]))continue;
+      if(!grupos.has(e.proy))grupos.set(e.proy,{proy:e.proy,ton:0,conLey:0,primera:e.fecha,ultima:e.fecha,mats:new Set()});
+      const g=grupos.get(e.proy);g.ton+=e.ton;g.mats.add(e.mat);if(e.fecha<g.primera)g.primera=e.fecha;if(e.fecha>g.ultima)g.ultima=e.fecha;
+      const pz=asig.get(e.r);if(pz)for(const q of pz)if(q.ley&&(q.ley.bloques||[]).length)g.conLey+=q.ton;
+    }
+    const lista=[...grupos.values()].sort((a,b)=>b.ton-a.ton);
+    const E=CN.sb||(CN.sb={v:{},aviso:'',quitar:null,guardando:''});
+    const guardar=async g=>{const bq=String(E.v[g.proy]||'').trim().toUpperCase();
+      if(!/^[A-Z0-9][A-Z0-9_.\- ]{0,19}$/.test(bq)||adBloque(bq)===''){E.aviso='Escribe o elige un bloque válido para '+g.proy+' (ej.: A, B, C).';pintar();return;}
+      E.guardando=g.proy;E.aviso='';pintar();
+      try{await rpc('am_cancha_ley_guardar',{p:{cancha:x.s.c,proyecto:g.proy,desde:g.primera,origen:'solo_bloque',bloques:[bq],fuente:'Bloque asignado a mano'}});delete E.v[g.proy];CN.datos=await rpc('am_canchas');}
+      catch(err){E.aviso=mensajeError(err);}E.guardando='';pintar();};
+    const quitar=async l=>{try{await rpc('am_cancha_ley_anular',{p_id:l.id});E.quitar=null;CN.datos=await rpc('am_canchas');}catch(err){E.aviso=mensajeError(err);}pintar();};
+    const filasT=lista.map(g=>{
+      const l=((CN.datos&&CN.datos.bloques)||[]).find(b=>b.cancha===x.s.c&&cnClave(b.proyecto)===g.proy);
+      const bs=cnBloques(x.s.c,g.proy,g.mats),idl='sb-'+x.s.c+'-'+g.proy;
+      return h('tr',{class:l?'':'cn-falta'},h('td',{},h('strong',{},g.proy)),h('td',{},[...g.mats].join(', ')),h('td',{class:'num'},t(g.ton)),h('td',{},g.primera+' al '+g.ultima),
+        h('td',{class:'num'},g.conLey>0.5?t(g.conLey):'—'),
+        h('td',{},l?h('strong',{},l.bloques.join('+')):h('span',{class:'cn-pend'},'A*')),
+        h('td',{},!puedeG?null:h('div',{class:'filtros'},
+          h('input',{list:idl,value:E.v[g.proy]??'',placeholder:l?'cambiar':'bloque','aria-label':'Bloque para '+g.proy,maxlength:'20',style:'width:6rem;text-transform:uppercase',oninput:ev=>{E.v[g.proy]=ev.target.value;}}),
+          h('datalist',{id:idl},[...new Set(bs.map(b=>b.gb))].map(v=>h('option',{value:v}))),
+          h('button',{class:'btn btn-mini btn-pri',disabled:E.guardando===g.proy,onclick:()=>guardar(g)},E.guardando===g.proy?'Guardando…':'Guardar'),
+          l&&puedeQ?(E.quitar===l.id?[h('button',{class:'btn btn-mini',onclick:()=>quitar(l)},'Sí, quitar'),h('button',{class:'btn btn-mini',onclick:()=>{E.quitar=null;pintar();}},'No')]
+            :h('button',{class:'btn btn-mini',onclick:()=>{E.quitar=l.id;pintar();}},'Quitar')):null)));
+    });
+    return coPanel(x.s.n+' · bloque del A*',tabs,
+      h('p',{class:'nota'},'Tonelaje que entró a la cancha sin bloque en el RDP (A*), incluso antes del cierre. Al guardar un bloque, en la Tabla y en Conciliación ese tonelaje pasa a ese bloque; la ley no cambia (sigue la asignada en "Leyes por proyecto" o la de la pestaña de stockpiles del CCM). "Ya con bloque" es lo que ya tiene bloque por una ley asignada, que manda sobre esto.'),
+      E.aviso?h('p',{class:'cn-pend',role:'alert'},E.aviso):null,
+      lista.length?h('div',{class:'tabla-caja'},h('table',{},h('thead',{},h('tr',{},['Proyecto','Material RDP','A* (t)','Fechas','Ya con bloque (t)','Bloque',''].map(c=>h('th',{},c)))),h('tbody',{},filasT)))
+        :h('p',{class:'nota'},'No hay tonelaje A* en esta cancha hasta la fecha de corte.'));
+  }
   function detalle(x){
-    const tabs=h('nav',{class:'filtros','aria-label':'Detalle de la cancha'},[['proy','Leyes por proyecto'],['dia','Acumulado por día']].map(([v,n])=>h('button',{class:'btn'+(CN.vista===v?' btn-pri':''),'aria-pressed':String(CN.vista===v),onclick:()=>{CN.vista=v;CN.edita=null;pintar();}},n)));
+    const tabs=h('nav',{class:'filtros','aria-label':'Detalle de la cancha'},[['proy','Leyes por proyecto'],['dia','Acumulado por día'],['bloq','Bloque del A*']].map(([v,n])=>h('button',{class:'btn'+(CN.vista===v?' btn-pri':''),'aria-pressed':String(CN.vista===v),onclick:()=>{CN.vista=v;CN.edita=null;pintar();}},n)));
     const base=x.saldo?h('p',{class:'nota'},'Saldo base al '+x.saldo.fecha+': '+t(Number(x.saldo.toneladas))+' t · Fe '+cnFmt(x.saldo.fe,2)+' % · '+x.saldo.fuente+'.')
-      :h('p',{class:'nota'},'Esta cancha no tiene saldo base: el acumulado empieza con la primera entrada del RDP cargado.');
+      :h('p',{class:'nota'},'Esta cancha no tiene saldo base: cuenta las entradas posteriores al '+CN_CIERRE+'. Lo anterior solo admite cambio de bloque (pestaña "Bloque del A*").');
     if(CN.vista==='dia'){
       const cab_=['Fecha','Entrada (t)','Fe del día','Acumulado (t)',...CN_LEYES.map(y=>y[1]+' acum.'),'Con ley Fe'];
       const rows=[...x.r.diario].reverse().map(d=>[d.fecha,t(d.dia.ton),cnFmt(cnProm(d.dia,'fe'),2)+(d.dia.t_fe<d.dia.ton-0.5?' (parcial)':''),t(d.acum.ton),...CN_LEYES.map(([k,,n])=>cnFmt(cnProm(d.acum,k),n)),cnFmt(cnPct(d.acum),1)+' %']);
       return coPanel(x.s.n+' · acumulado por día',tabs,base,rows.length?coTabla(cab_,rows):h('p',{class:'nota'},'Sin entradas posteriores al saldo base hasta esta fecha.'));
     }
+    if(CN.vista==='bloq')return panelSoloBloque(x,tabs);
     const lista=x.r.proyectos.filter(p=>!CN.soloPend||p.sinLey>0);
     const puedeGuardar=puede('am_cancha_ley_guardar');
     const cab_=['Proyecto','Material RDP','Entradas (t)','Sin ley (t)','Última entrada','Bloque disponible','Fe','FeO','S','Cu','Zn','Vale desde · fuente',''];
