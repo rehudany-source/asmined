@@ -3776,7 +3776,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 139, APP_ETIQUETA = '12.19';
+const APP_VERSION = 140, APP_ETIQUETA = '12.20';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -6110,7 +6110,12 @@ function vCanchasLeyes(z){
       const cambio=cnCambioModelo(v);
       const fila_=h('tr',{class:p.sinLey>0?'cn-falta':''},h('td',{},h('strong',{},p.nombre)),h('td',{},[...p.mats].join(', ')),h('td',{class:'num'},t(p.ton)),h('td',{class:'num'},p.sinLey>0?h('span',{class:'cn-pend'},t(p.sinLey)):'0'),h('td',{},p.ultima),h('td',{},disp),
         CN_LEYES.map(([k,,n])=>h('td',{class:'num'},v?cnFmt(v[k],n):p['t_'+k]>0?cnFmt(cnProm(p,k),n):'—')),
-        h('td',{class:'cn-fuente'},v?v.desde+(v.hasta?' al '+v.hasta:'')+' · '+(v.origen==='bloque'?'':'A mano: ')+v.fuente+(p.leyes.length>1?' ('+p.leyes.length+' registros)':''):p.partes.length?'Por partes:':'Sin ley',cambio?h('div',{class:'cn-pend'},cambio):null,
+        h('td',{class:'cn-fuente'},v?v.desde+(v.hasta?' al '+v.hasta:'')+' · '+(v.origen==='bloque'?'':'A mano: ')+v.fuente+(p.leyes.length>1?' ('+p.leyes.length+' registros)':''):p.partes.length?'Por partes:':'Sin ley',
+          /* Quitar la ley con fecha vigente (si hay otra anterior, pasa a regir esa). */
+          v&&v.id&&puede('am_cancha_ley_anular')?(CN.quitar===v.id?[' ',h('button',{class:'btn btn-mini',onclick:()=>quitarParte(v)},'Sí, quitar'),h('button',{class:'btn btn-mini',onclick:()=>{CN.quitar=null;pintar();}},'No')]
+            :[' ',h('button',{class:'btn btn-mini',title:'Quitar esta ley (queda anulada en el historial)',onclick:()=>{CN.quitar=v.id;CN.avisoQuitar='';pintar();}},'Quitar')]):null,
+          CN.avisoQuitar&&v&&CN.quitar===v.id?h('div',{class:'cn-pend'},CN.avisoQuitar):null,
+          cambio?h('div',{class:'cn-pend'},cambio):null,
           p.partes.map(l=>h('div',{class:'cn-parte'},t(l.parte)+' t · '+(l.origen==='bloque'?'':'A mano: ')+l.fuente+' · Fe '+cnFmt(l.fe,2)+' ',
             !puede('am_cancha_ley_anular')?null:CN.quitar===l.id?[h('button',{class:'btn btn-mini',onclick:()=>quitarParte(l)},'Sí, quitar'),h('button',{class:'btn btn-mini',onclick:()=>{CN.quitar=null;pintar();}},'No')]
               :h('button',{class:'btn btn-mini',onclick:()=>{CN.quitar=l.id;CN.avisoQuitar='';pintar();}},'Quitar'))),
