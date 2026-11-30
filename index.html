@@ -3776,7 +3776,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 140, APP_ETIQUETA = '12.20';
+const APP_VERSION = 141, APP_ETIQUETA = '12.21';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -6115,6 +6115,10 @@ function vCanchasLeyes(z){
           v&&v.id&&puede('am_cancha_ley_anular')?(CN.quitar===v.id?[' ',h('button',{class:'btn btn-mini',onclick:()=>quitarParte(v)},'Sí, quitar'),h('button',{class:'btn btn-mini',onclick:()=>{CN.quitar=null;pintar();}},'No')]
             :[' ',h('button',{class:'btn btn-mini',title:'Quitar esta ley (queda anulada en el historial)',onclick:()=>{CN.quitar=v.id;CN.avisoQuitar='';pintar();}},'Quitar')]):null,
           CN.avisoQuitar&&v&&CN.quitar===v.id?h('div',{class:'cn-pend'},CN.avisoQuitar):null,
+          /* Lo asignado en "Bloque del A*" (solo bloque, sin ley): también lo suma Conciliación. */
+          (()=>{const sb=((CN.datos&&CN.datos.bloques)||[]).find(b=>b.cancha===x.s.c&&cnClave(b.proyecto)===p.proy);
+            return sb?h('div',{class:'cn-parte',title:'Asignado en la pestaña "Bloque del A*" o en Conciliación. Solo pone el bloque; no cuenta como ley.'},
+              'Bloque del A*: '+sb.bloques.map((g,i)=>g+(sb.toneladas?' '+t(Number(sb.toneladas[i]))+' t':' (todo el A*)')).join(' + ')+' · solo bloque, sin ley'):null;})(),
           cambio?h('div',{class:'cn-pend'},cambio):null,
           p.partes.map(l=>h('div',{class:'cn-parte'},t(l.parte)+' t · '+(l.origen==='bloque'?'':'A mano: ')+l.fuente+' · Fe '+cnFmt(l.fe,2)+' ',
             !puede('am_cancha_ley_anular')?null:CN.quitar===l.id?[h('button',{class:'btn btn-mini',onclick:()=>quitarParte(l)},'Sí, quitar'),h('button',{class:'btn btn-mini',onclick:()=>{CN.quitar=null;pintar();}},'No')]
