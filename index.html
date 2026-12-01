@@ -3779,7 +3779,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 143, APP_ETIQUETA = '12.23';
+const APP_VERSION = 144, APP_ETIQUETA = '12.24';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -4278,7 +4278,7 @@ function listaAlertas() {
   /* calcularAlarmas ya entrega primero los que alcanzaron el plan y, dentro de cada grupo, el mayor avance. */
   const abiertos = calcularAlarmas().filter(x => !eA.soloActivos || x.activo).map(x => ({
     tipo: x.nivel, proyecto: x.m.proy, cifra: x.pct.toFixed(1) + ' %', pct: x.pct,
-    detalle: t(x.exPlan) + ' de ' + t(x.plan) + '\u00a0t\n' + conSigno(x.exceso), modelo: x.m.codigo }));
+    detalle: t(x.exPlan) + ' de ' + t(x.plan) + '\u00a0t\n' + conSigno(x.exceso) + '\nÚltima extracción: ' + ymdTxt(x.ult), modelo: x.m.codigo }));
   return [...cierre, ...abiertos];
 }
 function tarjetaProyecto({ proyecto, color, estado, cifra, pct, detalle, modelo, estrella }) {
