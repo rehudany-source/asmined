@@ -3779,7 +3779,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 142, APP_ETIQUETA = '12.22';
+const APP_VERSION = 143, APP_ETIQUETA = '12.23';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -3864,6 +3864,7 @@ const ROLES_RPC = {
   am_importar: ['admin', 'produccion'], am_lote: ['admin', 'produccion'],
   am_ccm_importar: ['admin', 'produccion'], am_ccm_lote: ['admin', 'produccion'],
   am_stock_ccm_importar: ['admin', 'produccion'],
+  am_programa_mover: ['admin', 'geologia', 'produccion'],
   am_modelo: ['admin', 'geologia'], am_sincronizar_modelos: ['admin', 'geologia'],
   am_seguir: ['admin', 'geologia', 'produccion'],
   am_guardar_destino_bloque: ['admin', 'geologia', 'produccion'],
@@ -6411,8 +6412,10 @@ async function psCargarDatos() {
     }
   }catch(e){PS.error=mensajeError(e);}finally{PS.cargando=false;}
 }
+/* La semana nueva empieza el día siguiente al fin del último programa de esa planta (si no hay, hoy). */
+function psSiguiente(planta){const ult=(PS.programas||[]).filter(x=>x.planta===planta).map(x=>x.inicio).sort().pop();return ult?psDia(ult,7):psHoy();}
 function psNuevo(p) {
-  const inicio=p?.inicio||psHoy(),planta=p?.planta||'3';
+  const planta=p?.planta||'3',inicio=p?.inicio||psSiguiente(planta);
   PS.editor=p?JSON.parse(JSON.stringify(p)):{inicio,planta,titulo:'Programa semanal de minado',revision:0,archivo:'',imagen:null,filas:[]};
   if(!p)psRehacerDias();
 }
@@ -6647,7 +6650,9 @@ function psEditor(pintar) {
   const invalidar=()=>{e.ocrRevisado=false;if(revisado)revisado.checked=false;};
   const limpiar=()=>{for(const k of Object.keys(e))if(k.startsWith('ocr'))delete e[k];e.imagen=null;e.filas.forEach(f=>delete f.total_declarado);};
   const ocupado=valor=>{e.ocrLeyendo=valor;panel.setAttribute('aria-busy',String(valor));panel.querySelectorAll('input,select,textarea,button').forEach(n=>{if(n.dataset.cancelar)return;if(valor){n.dataset.disabledAntes=n.disabled?'1':'0';n.disabled=true;}else{n.disabled=n.dataset.disabledAntes==='1';delete n.dataset.disabledAntes;}});};
-  const cambiarInicio=v=>{if(!psFecha(v))return;const anterior=e.inicio;e.inicio=v;e.filas.forEach(f=>{const offset=Math.round((new Date(f.fecha+'T00:00:00Z')-new Date(anterior+'T00:00:00Z'))/86400000);f.fecha=psDia(v,offset);});invalidar();e.revision=0;delete e.id;pintar();};
+  const cambiarInicio=v=>{if(!psFecha(v))return;const anterior=e.inicio;e.inicio=v;e.filas.forEach(f=>{const offset=Math.round((new Date(f.fecha+'T00:00:00Z')-new Date(anterior+'T00:00:00Z'))/86400000);f.fecha=psDia(v,offset);});invalidar();
+    /* Editando un programa ya guardado: se mueve a la nueva semana al guardar (no queda una copia en la fecha anterior). */
+    if(e.id){if(e.inicioOrig==null)e.inicioOrig=anterior;if(e.inicioOrig===v)delete e.inicioOrig;}else{e.revision=0;e.inicioManual=true;}pintar();};
   const aplicar=async tabla=>{const r=psParsearTabla(tabla,e.planta);limpiar();e.inicio=r.inicio;e.filas=r.filas;e.revision=0;delete e.id;pintar();};
   const procesarImagen=async(file)=>{
     if(e.ocrLeyendo)return;ocupado(true);mensaje.textContent='Preparando la imagen…';
@@ -6672,8 +6677,8 @@ function psEditor(pintar) {
   }});
   const cancelar=h('button',{class:'btn',onclick:()=>{PS.editor=null;pintar();}},'Cancelar');cancelar.dataset.cancelar='1';
   panel.append(h('div',{class:'panel-cab'},h('h3',{},e.id?'Editar programa · revisión '+e.revision:'Nuevo programa semanal'),cancelar),
-    h('div',{class:'filtros'},h('label',{},'Primer día ',h('input',{type:'date',value:e.inicio,disabled:!!e.id,onchange:ev=>cambiarInicio(ev.target.value)})),
-      h('label',{},'Planta ',h('select',{'aria-label':'Planta del programa',disabled:!!e.id,onchange:ev=>{limpiar();e.planta=ev.target.value;psRehacerDias();pintar();}},['3','4'].map(v=>h('option',{value:v,selected:e.planta===v},v==='3'?'Planta 3 · Mina 14 + 14A':'Planta 4 · Mina 5')))),
+    h('div',{class:'filtros'},h('label',{},'Primer día ',h('input',{type:'date',value:e.inicio,onchange:ev=>cambiarInicio(ev.target.value)})),
+      h('label',{},'Planta ',h('select',{'aria-label':'Planta del programa',disabled:!!e.id,onchange:ev=>{limpiar();e.planta=ev.target.value;if(!e.id&&!e.inicioManual)e.inicio=psSiguiente(e.planta);psRehacerDias();pintar();}},['3','4'].map(v=>h('option',{value:v,selected:e.planta===v},v==='3'?'Planta 3 · Mina 14 + 14A':'Planta 4 · Mina 5')))),
       h('label',{},'Título ',h('input',{value:e.titulo,maxlength:160,oninput:ev=>e.titulo=ev.target.value}))),
     h('p',{class:'nota'},'Carga o pega la imagen completa: se reconocen la planta, las fechas y las toneladas. Revisa el cuadro antes de guardar. También puedes cargar Excel/CSV.'),archivo,
     h('button',{class:'btn',onclick:()=>descargar('plantilla_programa_semanal.csv',aCSV(['Fecha','Mina','Toneladas','Pirrotita'],e.filas.map(f=>[f.fecha,f.mina,f.ton,f.pirrotita??''])))},'Descargar plantilla CSV'),
@@ -6705,6 +6710,7 @@ function psEditor(pintar) {
     const validado=psValidar(e.filas,e.planta);if(validado.inicio!==e.inicio)throw Error('Las fechas no coinciden con el inicio.');
     minas().forEach((mi,j)=>{const guardado=e.ocrActivo?e.ocrTotales[j]:e.filas.find(f=>f.mina===mi&&f.total_declarado!=null)?.total_declarado;if(guardado!=null){const primera=validado.filas.find(f=>f.mina===mi);if(primera)primera.total_declarado=Number(guardado);}});
     for(const f of validado.filas){const origen=e.filas.find(x=>x.fecha===f.fecha&&x.mina===f.mina);if(origen?.observacion?.startsWith('Mantenimiento')&&f.ton===0)f.observacion='Mantenimiento · 0 t confirmado';}
+    if(e.id&&e.inicioOrig&&e.inicioOrig!==e.inicio){const m=await rpc('am_programa_mover',{p_inicio:e.inicioOrig,p_planta:e.planta,p_revision:e.revision||0,p_nuevo:e.inicio});e.revision=m.revision;delete e.inicioOrig;}
     const r=await rpc('am_programa_guardar',{p_inicio:e.inicio,p_planta:e.planta,p_titulo:e.titulo,p_filas:validado.filas,p_revision:e.revision||0,p_archivo:e.archivo||null,p_imagen:e.imagen||null});
     PS.seleccionado=r.id;PS.editor=null;PS.corte='';await psCargar();pintar();aviso('Programa semanal guardado y compartido.');
   }catch(err){mensaje.textContent=mensajeError(err);btn.disabled=false;}}},'Guardar programa compartido');
