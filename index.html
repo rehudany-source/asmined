@@ -1620,10 +1620,13 @@ function trConstruir(desde,hasta,ccm,stk){
     const tipo=destTipoR(r),dest=tipo==='planta'?'PLANTA':tipo==='stockpile'?'STOCK':'BOTADERO',ton=Number(r[F.TON])||0;
     let ley=null,fuente='Sin ley';
     if(esAlimentacionCCM(r)){
-      const c=stock?ix.porOrigen.get(ix.k(fecha,cancha))||[]:(gbRDP&&ix.porBloque.get(ix.k(fecha,mina,banco,num,gbRDP)))||ix.porProy.get(ix.k(fecha,mina,banco,num))||[];
-      /* A* que llega a planta: el bloque sale del CCM (bloques del proyecto ese día). */
+      const c0=stock?ix.porOrigen.get(ix.k(fecha,cancha))||[]:(gbRDP&&ix.porBloque.get(ix.k(fecha,mina,banco,num,gbRDP)))||ix.porProy.get(ix.k(fecha,mina,banco,num))||[];
+      /* Mismo turno primero (el CCM va bloque por bloque y turno por turno); si ese turno no está en el CCM, todo el día. */
+      const em=String(D.empresa[r[F.EMP]]||'').trim(),tu=String(D.turno[r[F.TURNO]]||'').trim(),tN=TR_TURNO[em]?.[tu]||tu;
+      const cT=c0.filter(x=>String(x.turno??'')===tN&&trLeyCCM([x])),c=cT.length?cT:c0;
+      /* A* que llega a planta: el bloque sale del CCM (bloques del proyecto en ese turno, o ese día). */
       if(!stock&&!gbRDP){const bs=[...new Set(c.map(x=>adBloque(x.bloque)).filter(Boolean))];if(bs.length)bloque=bs.join('+');}
-      ley=trLeyCCM(c);if(ley)fuente='CCM del '+fecha+(stock?' · cancha':gbRDP&&ix.porBloque.has(ix.k(fecha,mina,banco,num,gbRDP))?' · bloque':' · proyecto');
+      ley=trLeyCCM(c);if(ley)fuente='CCM del '+fecha+(cT.length?' turno '+tN:'')+(stock?' · cancha':gbRDP&&ix.porBloque.has(ix.k(fecha,mina,banco,num,gbRDP))?' · bloque':' · proyecto');
     }else{
       const pz=asig.get(r);
       if(pz&&pz.some(p=>p.ley)){const acc={},den={};for(const p of pz){if(!p.ley)continue;for(const [k] of TR_LEYES){const v=k==='sfes'?trSFeSLey(p.ley):p.ley[k];if(adLeyValida(v)){acc[k]=(acc[k]||0)+p.ton*v;den[k]=(den[k]||0)+p.ton;}}}
@@ -3776,7 +3779,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 141, APP_ETIQUETA = '12.21';
+const APP_VERSION = 142, APP_ETIQUETA = '12.22';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
