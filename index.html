@@ -1625,6 +1625,11 @@ function trConstruir(desde,hasta,ccm,stk){
     const banco=stock?'':String(D.banco[r[F.BANCO]]||pb||'').trim(),num=stock||!pn?'':String(Number(pn)),num3=num?num.padStart(3,'0'):'';
     const crudo=String(D.bloque[r[F.BLOQUE]]||'').trim(),gbRDP=adBloque(crudo);
     const a=stock?null:cnBloqueAsignado(r);let bloque=stock?'':gbRDP||(a?[...new Set(a.partes.map(x=>x[0]))].join('+')+(a.resto>1e-6?'+A*':''):crudo);
+    /* Reparto por bloque: una fila por bloque (nunca "A+C"), con su parte del tonelaje y su ley. */
+    let rep=!stock&&!gbRDP&&a&&a.partes.length?[...a.partes.map(([g,f])=>({g,f,modelo:true})),...(a.resto>1e-6?[{g:'A*',f:a.resto}]:[])]:null;
+    const grupo=(rows,fl)=>{const m=new Map();for(const x of rows||[]){const g=adBloque(x.bloque);if(!g)continue;if(!m.has(g))m.set(g,[]);m.get(g).push(x);}
+      if(!m.size)return rep;const tw=[...m.values()].map(v=>v.reduce((q,x)=>q+(Number(x.ton)||0),0)),T=tw.reduce((q,b)=>q+b,0);
+      return [...m].map(([g,v],k)=>({g,f:T>0?tw[k]/T:1/m.size,ley:fl(v)}));};
     const tipo=destTipoR(r),dest=tipo==='planta'?'PLANTA':tipo==='stockpile'?'STOCK':'BOTADERO',ton=Number(r[F.TON])||0;
     let ley=null,fuente='Sin ley';
     if(esAlimentacionCCM(r)){
@@ -1633,7 +1638,7 @@ function trConstruir(desde,hasta,ccm,stk){
       const em=String(D.empresa[r[F.EMP]]||'').trim(),tu=String(D.turno[r[F.TURNO]]||'').trim(),tN=TR_TURNO[em]?.[tu]||tu;
       const cT=c0.filter(x=>String(x.turno??'')===tN&&trLeyCCM([x])),c=cT.length?cT:c0;
       /* A* que llega a planta: el bloque sale del CCM (bloques del proyecto en ese turno, o ese día). */
-      if(!stock&&!gbRDP){const bs=[...new Set(c.map(x=>adBloque(x.bloque)).filter(Boolean))];if(bs.length)bloque=bs.join('+');}
+      if(!stock&&!gbRDP){const bs=[...new Set(c.map(x=>adBloque(x.bloque)).filter(Boolean))];if(bs.length){bloque=bs.join('+');rep=grupo(c,trLeyCCM);}}
       ley=trLeyCCM(c);if(ley)fuente='CCM del '+fecha+(cT.length?' turno '+tN:'')+(stock?' · cancha':gbRDP&&ix.porBloque.has(ix.k(fecha,mina,banco,num,gbRDP))?' · bloque':' · proyecto');
     }else{
       const pz=asig.get(r);
@@ -1644,24 +1649,33 @@ function trConstruir(desde,hasta,ccm,stk){
         const sr=tipo==='stockpile'?ixs.get([fecha,mina,adNorm(banco),adNorm(num),trCanchaClave(D.destino[r[F.DESTINO]])].join('|')):null;
         const ls=trLeyStock(sr);
         if(ls){ley=ls;fuente='CCM stockpiles del '+fecha;
-          if(!gbRDP&&!(a&&a.partes.length)){const bs=[...new Set(sr.map(x=>adBloque(x.bloque)).filter(Boolean))];if(bs.length)bloque=bs.join('+');}}
+          if(!gbRDP&&!(a&&a.partes.length)){const bs=[...new Set(sr.map(x=>adBloque(x.bloque)).filter(Boolean))];if(bs.length){bloque=bs.join('+');rep=grupo(sr,trLeyStock);}}}
         else if(tipo==='stockpile'&&trCanchaClave(D.destino[r[F.DESTINO]])==='101'){
           const em=String(D.empresa[r[F.EMP]]||'').trim(),tu=String(D.turno[r[F.TURNO]]||'').trim();
           const cf=trCCMFrente(ix,fecha,TR_TURNO[em]?.[tu]||tu,mina,banco,num,gbRDP);
           if(cf){ley=trLeyCCM(cf.rows);if(ley){fuente='CCM frente '+cf.como;
-            if(!gbRDP&&!(a&&a.partes.length)){const bs=[...new Set(cf.rows.map(x=>adBloque(x.bloque)).filter(Boolean))];if(bs.length)bloque=bs.join('+');}}}
+            if(!gbRDP&&!(a&&a.partes.length)){const bs=[...new Set(cf.rows.map(x=>adBloque(x.bloque)).filter(Boolean))];if(bs.length){bloque=bs.join('+');rep=grupo(cf.rows,trLeyCCM);}}}}
           if(!ley&&gbRDP){ley=trLeyBloque(proy,gbRDP);if(ley)fuente='Bloque '+gbRDP+' del modelo';}
         }
         else if(gbRDP){ley=trLeyBloque(proy,gbRDP);if(ley)fuente='Bloque '+gbRDP+' del modelo';}
       }
     }
-    const L=k=>ley&&ley[k]!=null?ley[k]:null,fe=L('fe'),yy=String(Math.floor(r[F.YMD]/10000)%100).padStart(2,'0');
+    const yy=String(Math.floor(r[F.YMD]/10000)%100).padStart(2,'0');
     const emp=String(D.empresa[r[F.EMP]]||'').trim();
     const turno=String(D.turno[r[F.TURNO]]||'').trim();
-    out.push({r,fuente,v:[i+1,fecha,TR_TURNO[emp]?.[turno]||turno,Math.floor(r[F.YMD]/100)%100,Math.floor(r[F.YMD]/10000),stock?'STOCK':'MINA',det,banco,num,bloque,
+    const emitir=(bloque,ley,fuente,ton,viajes)=>{const L=k=>ley&&ley[k]!=null?ley[k]:null,fe=L('fe');
+    out.push({r,fuente,v:[out.length+1,fecha,TR_TURNO[emp]?.[turno]||turno,Math.floor(r[F.YMD]/100)%100,Math.floor(r[F.YMD]/10000),stock?'STOCK':'MINA',det,banco,num,bloque,
       stock?gc:[mina,banco,num3,bloque].join('-'),stock?gc:'S'+yy+'-'+[mina,banco,num3,bloque].join('-'),
-      dest,String(D.destino[r[F.DESTINO]]||''),fe==null?'':fe>50?'PO AL':'PO BL',trMaterialSFeS(L('sfes'))||String(D.material[r[F.MAT]]||''),TR_EMPRESA[emp]||emp,Number(r[F.VIAJES])||0,ton,
-      ...TR_LEYES.map(([k])=>L(k)),'Torta',...TR_LEYES.map(([k])=>L(k)==null?null:L(k)*ton)]});
+      dest,String(D.destino[r[F.DESTINO]]||''),fe==null?'':fe>50?'PO AL':'PO BL',trMaterialSFeS(L('sfes'))||String(D.material[r[F.MAT]]||''),TR_EMPRESA[emp]||emp,viajes,ton,
+      ...TR_LEYES.map(([k])=>L(k)),'Torta',...TR_LEYES.map(([k])=>L(k)==null?null:L(k)*ton)]});};
+    const viajes=Number(r[F.VIAJES])||0;
+    if(!rep||rep.length<2){emitir(rep&&rep.length===1?rep[0].g:bloque,ley,fuente,ton,viajes);return;}
+    /* Varios bloques: viajes enteros repartidos por la mayor fracción; la suma de toneladas y viajes no cambia. */
+    const pz=asig.get(r),deModelo=!esAlimentacionCCM(r)&&pz&&pz.length&&pz.every(p=>p.ley&&p.ley.origen==='bloque');
+    const vj=rep.map(x=>viajes*x.f),ent=vj.map(Math.floor);let falta=Math.round(viajes-ent.reduce((q,b)=>q+b,0));
+    vj.map((v,k)=>[v-ent[k],k]).sort((x,y)=>y[0]-x[0]).forEach(([,k])=>{if(falta>0){ent[k]++;falta--;}});
+    rep.forEach((x,k)=>{const lb=x.ley||(x.modelo&&deModelo?trLeyBloque(proy,x.g):null);
+      emitir(x.g,lb||ley,lb?fuente+' · bloque '+x.g:fuente,ton*x.f,Number.isInteger(viajes)?ent[k]:vj[k]);});
   });
   return out;
 }
@@ -1837,7 +1851,7 @@ function vTablaRDP(z){
     };
     const exportar=tipo=>{const filasX=vis.map(x=>x.v.map(v=>v==null?'':v)),ctx='Período '+e.desde+' al '+e.hasta+' · origen '+(e.origen||'todos')+' · destino '+(e.destino||'todos')+(q?' · búsqueda '+e.busca:'')+(Object.keys(e.colf).length?' · filtros: '+Object.keys(e.colf).map(i=>TR_CAB[i]).join(', '):'')+' · emisión '+new Date().toLocaleString('es-PE');
       if(tipo==='csv')descargar('tabla_rdp_'+e.desde+'_'+e.hasta+'.csv',aCSV(TR_CAB,filasX));
-      else descargar('Daily_Production_'+e.desde+'_'+e.hasta+'.xlsx',libroTablaOficial(filasX));   /* formato de la plantilla oficial */};
+      else descargar('Daily_Production_'+e.desde+'_'+e.hasta+'.xlsx',libroTablaOficial(vis));   /* formato de la plantilla oficial */};
     const tabla=h('div',{class:'tabla-caja tb-bloques tr-excel',tabindex:'0','aria-label':'Tabla RDP'},h('table',{},
       h('thead',{},h('tr',{class:'tb-col'},TR_CAB.map((c,i)=>h('th',{scope:'col','aria-sort':e.orden===i?(e.asc?'ascending':'descending'):null},
         h('div',{class:'tr-th'},h('button',{class:'tb-orden',onclick:()=>ordenar(i)},c,h('span',{'aria-hidden':'true'},e.orden===i?(e.asc?'↑':'↓'):'↕')),
@@ -3854,7 +3868,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 146, APP_ETIQUETA = '12.26';
+const APP_VERSION = 147, APP_ETIQUETA = '12.27';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
