@@ -3916,7 +3916,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 150, APP_ETIQUETA = '12.30';
+const APP_VERSION = 151, APP_ETIQUETA = '12.31';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -6372,8 +6372,36 @@ function vCanchasLeyes(z){
     upd();
     return coPanel(x.s.n+' · asignar A* (prueba)',tabs,h('p',{class:'nota'},'Pantalla de prueba, solo la ve el administrador. Guarda en los mismos registros que "Leyes por proyecto" y "Bloque del A*".'),h('div',{class:'as-rejilla'},izq,der));
   }
+  /* PROTOTIPO Centro de conciliación A* (solo administrador, datos de ejemplo, no guarda nada). */
+  const CEN={sel:0,filas:null};
+  function cenPantalla(x,tabs){
+    if(!CEN.filas)CEN.filas=[
+      {f:'20/11',pala:'E-07',dest:'Planta 4',ton:2000,cand:[['B-0457',1500],['B-0458',500]],est:'propuesto',pt:60,ev:[['CCM de extracción, mismo día y turno','+35','B-0457 3 000 t y B-0458 1 000 t'],['Topografía, avance 19/11 a 20/11','+25','ambos bloques'],['Destino planificado','+5','compatible']]},
+      {f:'21/11',pala:'E-03',dest:'C-101',ton:950,cand:[['B-0460',950]],est:'propuesto',pt:40,ev:[['CCM de stockpiles','+40','B-0457'],['Topografía','+25','B-0460 (conflicto)']]},
+      {f:'22/11',pala:'P-02',dest:'Botadero',ton:800,cand:[],est:'sin',pt:0,ev:[]},
+      {f:'23/11',pala:'E-07',dest:'Planta 3',ton:1200,cand:[['B-0457',1200]],est:'validado',pt:65,ev:[['CCM de extracción','+35','B-0457'],['Topografía','+25','B-0457'],['Destino planificado','+5','compatible']]}];
+    const F=CEN.filas,r=F[CEN.sel]||F[0],tot=e=>F.filter(z=>z.est===e).reduce((a,z)=>a+z.ton,0),all=F.reduce((a,z)=>a+z.ton,0);
+    const col={validado:'ok',propuesto:'gris',sin:'gris'},nom={validado:'Validado',propuesto:'Propuesto',sin:'Sin resolver'};
+    const kp=(n_,v)=>h('div',{class:'as-pj',style:{cursor:'default'}},h('b',{},n_),h('span',{},t(v)+' t'));
+    const accion=(n_,fn_,pri)=>h('button',{class:'btn'+(pri?' btn-pri':''),onclick:()=>{fn_();pintar();}},n_);
+    const tabla=h('div',{class:'tabla-caja'},h('table',{},h('thead',{},h('tr',{},['Fecha y pala','Destino','t','Candidato','Estado'].map(c=>h('th',{},c)))),
+      h('tbody',{},F.map((z,i)=>h('tr',{style:{cursor:'pointer',background:i===CEN.sel?'var(--fill-ghost-hover,#eef)':''},onclick:()=>{CEN.sel=i;pintar();}},
+        h('td',{},z.f+' · '+z.pala),h('td',{},z.dest),h('td',{class:'num'},t(z.ton)),
+        h('td',{},z.cand.length?z.cand.map(c=>c[0]).join(' + '):h('span',{class:'nota'},'sin evidencia')),
+        h('td',{},nom[z.est]+(z.pt?' '+z.pt:'')))))));
+    const evid=h('div',{class:'as-panel'},h('strong',{},'Evidencias del '+r.f+' · '+r.pala+' · '+t(r.ton)+' t'),
+      r.ev.length?r.ev.map(e=>h('div',{style:{display:'flex',justifyContent:'space-between',gap:'1rem',padding:'.2rem 0'}},h('span',{},e[0]),h('span',{},e[1]+' · '+e[2]))):h('p',{class:'nota'},'Sin evidencia. El plan pendiente del modelo no cuenta.'),
+      r.cand.length?h('p',{class:'nota'},'Reparto: '+r.cand.map(c=>c[0]+' '+t(c[1])+' t').join(' · ')+' · suma '+t(r.cand.reduce((a,c)=>a+c[1],0))+' t'):null,
+      h('div',{class:'filtros',style:{marginTop:'.6rem'}},
+        r.cand.length&&r.est!=='validado'?accion('Aceptar propuesta',()=>{r.est='validado';},true):null,
+        accion('Dejar pendiente',()=>{r.est=r.cand.length?'propuesto':'sin';}),
+        r.est==='validado'?accion('Revertir',()=>{r.est=r.cand.length?'propuesto':'sin';}):null));
+    return coPanel(x.s.n+' · Centro de conciliación A* (prototipo)',tabs,
+      h('p',{class:'nota'},'PROTOTIPO con datos de ejemplo. Solo lo ve el administrador y no guarda nada.'),
+      h('div',{class:'as-rejilla'},h('div',{class:'as-lista'},kp('A* del periodo',all),kp('Validado',tot('validado')),kp('Propuesto',tot('propuesto')),kp('Sin resolver',tot('sin'))),h('div',{},tabla,evid)));
+  }
   function detalle(x){
-    const tabs=h('nav',{class:'filtros','aria-label':'Detalle de la cancha'},[['proy','Leyes por proyecto'],['dia','Acumulado por día'],['bloq','Bloque del A*'],...(miRol()==='admin'?[['asig','Asignar A* (prueba)']]:[])].map(([v,n])=>h('button',{class:'btn'+(CN.vista===v?' btn-pri':''),'aria-pressed':String(CN.vista===v),onclick:()=>{CN.vista=v;CN.edita=null;pintar();}},n)));
+    const tabs=h('nav',{class:'filtros','aria-label':'Detalle de la cancha'},[['proy','Leyes por proyecto'],['dia','Acumulado por día'],['bloq','Bloque del A*'],...(miRol()==='admin'?[['asig','Asignar A* (prueba)'],['cen','Centro A* (prototipo)']]:[])].map(([v,n])=>h('button',{class:'btn'+(CN.vista===v?' btn-pri':''),'aria-pressed':String(CN.vista===v),onclick:()=>{CN.vista=v;CN.edita=null;pintar();}},n)));
     const base=x.saldo?h('p',{class:'nota'},'Saldo base al '+x.saldo.fecha+': '+t(Number(x.saldo.toneladas))+' t · Fe '+cnFmt(x.saldo.fe,2)+' % · '+x.saldo.fuente+'.')
       :h('p',{class:'nota'},'Esta cancha no tiene saldo base: cuenta las entradas posteriores al '+CN_CIERRE+'. Lo anterior solo admite cambio de bloque (pestaña "Bloque del A*").');
     if(CN.vista==='dia'){
@@ -6382,6 +6410,7 @@ function vCanchasLeyes(z){
       return coPanel(x.s.n+' · acumulado por día',tabs,base,rows.length?coTabla(cab_,rows):h('p',{class:'nota'},'Sin entradas posteriores al saldo base hasta esta fecha.'));
     }
     if(CN.vista==='asig'&&miRol()==='admin')return asigPantalla(x,tabs);
+    if(CN.vista==='cen'&&miRol()==='admin')return cenPantalla(x,tabs);
     if(CN.vista==='bloq')return panelSoloBloque(x,tabs);
     const lista=x.r.proyectos.filter(p=>!CN.soloPend||p.sinLey>0);
     const puedeGuardar=puede('am_cancha_ley_guardar');
