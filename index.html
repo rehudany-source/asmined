@@ -3881,7 +3881,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 148, APP_ETIQUETA = '12.28';
+const APP_VERSION = 149, APP_ETIQUETA = '12.29';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -5550,7 +5550,7 @@ function vConciliacion(z) {
                 h('td', { class: 'num' }, e ? t(e.ton) : '–', e && e.asig > 0 ? h('div', { class: 'nota' }, (e.asig < e.ton - 0.05 ? 'incluye ' : '') + t(e.asig) + ' t asignadas') : null), h('td', { class: 'num' }, b && Number.isFinite(Number(b.fe)) ? Number(b.fe).toFixed(2) : '–'),
                 h('td', {}, b ? h('span', { class: 'pill ' + destModeloClase(b.dest) }, b.dest || 'Sin destino') : g === 'A*' ? h('span', { class: 'pill amb' }, 'Sin designar') : '–'),
                 h('td', {}, b ? h('span', { class: 'pill ' + (destinoPlanBloque(b, minaModelo).includes('pendiente') ? 'amb' : destModeloClase(destinoPlanBloque(b, minaModelo))) }, destinoPlanBloque(b, minaModelo)) : '–')); })))),
-          h('p', { class: 'nota', style: { marginTop: '.6rem' } }, 'La clase del modelo y la ruta física son datos separados. A* = la contrata no designó el polígono; ese tonelaje se concilia a nivel de proyecto y por destino.', fuentesAsig.length ? ' El tonelaje A* con bloque asignado (Stockpiles o botadero) pasa a ese bloque: ' + fuentesAsig.join('; ') + '.' : ''), panelStockA(m, L, pintar), panelBotadero(m, L, pintar)),
+          h('p', { class: 'nota', style: { marginTop: '.6rem' } }, 'La clase del modelo y la ruta física son datos separados. A* = la contrata no designó el polígono; ese tonelaje se concilia a nivel de proyecto y por destino.', fuentesAsig.length ? ' El tonelaje A* con bloque asignado (Stockpiles o botadero) pasa a ese bloque: ' + fuentesAsig.join('; ') + '.' : '')   /* recuadro A* oculto (12.29): panelStockA / panelBotadero */),
         h('section', { class: 'panel' }, h('div', { class: 'panel-cab' }, h('h3', {}, 'Plan vs. real por destino')),
           x.plan ? (() => {
             const mina = minaModelo;
