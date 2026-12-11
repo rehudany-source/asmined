@@ -174,6 +174,38 @@ svg.ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColo
 .filtros-mapa label { font-size: .78rem; }
 .lienzo-alto { height: 56vh; min-height: 420px; }
 .panel-lienzo { padding: 0; overflow: hidden; }
+@media (min-width: 1200px) {
+  .kpis.kpis-1p { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .5rem; }
+  .kpis-1p .kpi { padding: .4rem .6rem; gap: .55rem; }
+  .kpis-1p .kpi .icono { width: 30px; height: 30px; border-radius: 8px; }
+  .kpis-1p .kpi .icono svg { width: 16px; height: 16px; }
+  .kpis-1p .kpi strong { font-size: 1.05rem; }
+  .kpis-1p .kpi span { font-size: .68rem; line-height: 1.2; }
+  .tablero-1p { gap: .6rem; align-items: stretch; }
+  .tablero-1p .lienzo-alto { height: calc(100vh - 520px); min-height: 330px; }
+  .tablero-1p .cab-lienzo { padding: .4rem .6rem; gap: .3rem .4rem; }
+  .tablero-1p .cab-lienzo h3 { font-size: .9rem; }
+  .tablero-1p .cab-lienzo .btn, .tablero-1p .cab-lienzo select { padding: .2rem .5rem; font-size: .74rem; min-height: 0; }
+  .tablero-1p .cab-lienzo label, .tablero-1p .cab-lienzo .nota { font-size: .72rem; }
+  .tablero-1p .col-tablero { gap: .6rem; height: 0; min-height: 100%; min-width: 0; }
+  .tablero-1p .col-tablero .panel { padding: .55rem .75rem; }
+  .tablero-1p .col-tablero .panel-cab { margin-bottom: .35rem; }
+  .tablero-1p .grafico svg { max-height: 120px; width: 100%; }
+  .tablero-1p .panel-dia { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .tablero-1p .panel-dia .tabla-caja { flex: 1; min-height: 0; max-height: none !important; overflow-y: auto; }
+  .tablero-1p .col-tablero2 { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: .6rem; }
+  .tablero-1p .col-tablero2 > .rejilla-35, .tablero-1p .col-tablero2 > .rejilla-2 { display: contents; }
+  .tablero-1p .col-tablero2 .panel { padding: .55rem .75rem; }
+  .tablero-1p .col-tablero2 .panel-cab { margin-bottom: .35rem; }
+  .tablero-1p .col-tablero2 .hbarras { gap: .2rem; }
+  .tablero-1p .col-tablero2 .hb { font-size: .72rem; }
+  .tablero-1p .col-tablero2 .dona svg { width: 100px; height: 100px; }
+  .tablero-1p .col-tablero2 .dona { gap: .5rem; }
+}
+@media (min-width: 1500px) {
+  .tablero-1p { grid-template-columns: minmax(0, 1fr) 300px 300px; }
+  .tablero-1p .col-tablero2 { grid-column: auto; display: flex; flex-direction: column; gap: .6rem; height: 0; min-height: 100%; overflow-y: auto; }
+}
 .conc-1p { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
 .conc-izq, .conc-pila { display: flex; flex-direction: column; gap: .8rem; min-width: 0; }
 .conc-1p .kpis { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: .5rem; margin: 0; }
@@ -738,7 +770,7 @@ function dona(items, total) {
 }
 function cuadroTonelajeDiario(L) {
   const dias=suma(L,r=>r[F.YMD]).sort((a,b)=>a.k-b.k),total=dias.reduce((a,d)=>a+d.ton,0);
-  return h('section',{class:'panel'},h('div',{class:'panel-cab'},h('h3',{},'Tonelaje por día (t)')),
+  return h('section',{class:'panel panel-dia'},h('div',{class:'panel-cab'},h('h3',{},'Tonelaje por día (t)')),
     h('div',{class:'tabla-caja',style:{maxHeight:'320px',overflowY:'auto'}},h('table',{},h('thead',{},h('tr',{},h('th',{},'Fecha'),h('th',{class:'num'},'Tonelaje (t)'))),
       h('tbody',{},dias.length?dias.map(d=>h('tr',{},h('td',{},ymdTxt(d.k)),h('td',{class:'num'},t(d.ton)))):h('tr',{},h('td',{colspan:2,class:'vacio'},'Sin datos en el periodo.'))),
       dias.length?h('tfoot',{},h('tr',{},h('th',{},'Total del periodo'),h('th',{class:'num'},t(total)))):null)));
@@ -2180,56 +2212,8 @@ function vDashboard(z) {
       : ['Tonelaje por pala', r => D.pala[r[F.PALA]], k => k || 'Sin pala en CCM', null];
     const diario = suma(L, r => r[F.YMD]).sort((a, b) => a.k - b.k);
     const al = contarAlarmas();
-    reemplazar(zona, 
-      h('div', {}, h('h2', {}, titulo), h('p', { class: 'sub nota' }, `${ymdTxt(periodo.desde)} – ${ymdTxt(periodo.hasta)}`)),
-      /* Aviso de alarmas arriba del tablero: lo primero que se ve al entrar. */
-      (al.superados || al.porLlegar || al.movimiento) ? h('div', { class: 'tira-alarma' + (al.superados || al.movimiento ? '' : ' amb') },
-        ico('alarmas'),
-        h('span', {}, al.movimiento
-          ? h('span', {}, h('b', {}, `${al.movimiento} proyecto${al.movimiento > 1 ? 's' : ''} cerrado${al.movimiento > 1 ? 's' : ''} recibió extracción nueva`),
-              al.superados ? ` · ${al.superados} pasó el plan` : '', al.porLlegar ? ` · ${al.porLlegar} por llegar` : '')
-          : al.superados
-          ? h('span', {}, h('b', {}, `${al.superados} polígono${al.superados > 1 ? 's' : ''} pasó el tonelaje programado`),
-              al.porLlegar ? ` · ${al.porLlegar} por llegar` : '',
-              al.exceso ? ` · ${t(al.exceso)} t sobre el plan` : '')
-          : h('b', {}, `${al.porLlegar} polígono${al.porLlegar > 1 ? 's' : ''} está por llegar al tonelaje programado`)),
-        h('button', { class: 'btn', onclick: () => ir('alarmas') }, 'Ver alarmas')) : null,
-      m === 'seguimiento' ? bloqueSeguimiento(pintar) : null,
-      h('p', { class: 'nota' }, notaEjecucionCCM()),
-      h('div', { class: 'kpis' }, kpis),
-      m === 'stockpile' ? null : h('div', { class: 'rejilla-tablero' },
-        h('section', { class: 'panel panel-lienzo' },
-          h('div', { class: 'cab-lienzo' },
-            h('h3', {}, 'Plano de operación' + (eMapaD.mina ? ' · ' + minaModeloNombre(eMapaD.mina) : '')),
-            eD.modo !== 'proyecto' && eMapaD.mina
-              ? h('span', { class: 'nota' }, 'los KPI cubren todas las minas') : null,
-            mapaDash.ctrl),
-          mapaDash.nodo),
-        h('div', { class: 'col-tablero' },
-          h('section', { class: 'panel' }, h('div', { class: 'panel-cab' }, h('h3', {}, 'Producción diaria (t)')), barrasFecha(L)),
-          h('section', { class: 'panel' }, h('div', { class: 'panel-cab' }, h('h3', {}, 'Distribución por mina')),
-            hbarras(suma(L, r => D.origen[r[F.ORIGEN]]), k => CAT.origen[k] || k, null, mi => {
-              if (!ARBOLM[mi] && !minasOrden().includes(mi)) return;
-              Object.assign(eD, { modo: 'proyecto', mina: mi, banco: '', proy: '' });
-              pintarControles(); pintar(); moverMapaDash();
-            })),
-          cuadroTonelajeDiario(L))),
-      m === 'seguimiento' ? h('section', { class: 'panel' },
-        h('div', { class: 'panel-cab' }, h('h3', {}, 'Avance por proyecto en el periodo')),
-        h('div', { class: 'tabla-caja' }, h('table', {},
-          h('thead', {}, h('tr', {}, ['Proyecto', 'Tonelaje (t)', 'Viajes', 'Días', 'Última', 'Planta (t)', 'Stockpile (t)', 'Botadero (t)', 'Cumplimiento total'].map((x, i) => h('th', { class: i ? 'num' : '' }, x)))),
-          h('tbody', {}, [...SEG].sort((a, b) => a.localeCompare(b, 'es', { numeric: true })).map(p => {
-            const Lp = L.filter(r => D.proy[r[F.PROY]] === p), tp = Lp.reduce((a, r) => a + r[F.TON], 0);
-            const td = k => Lp.filter(r => destTipoR(r) === k).reduce((a, r) => a + r[F.TON], 0);
-            const mod = MODELOS.find(x => x.proy === p), c = mod ? concilia(mod) : null;
-            return h('tr', { style: { cursor: 'pointer' }, onclick: () => irProyecto(p) },
-              h('td', { class: 'mono' }, h('b', {}, p)), h('td', { class: 'num' }, tp ? t(tp) : '–'),
-              h('td', { class: 'num' }, n(registrosRdp.filter(r=>D.proy[r[F.PROY]]===p).reduce((a,r)=>a+r[F.VIAJES],0))),
-              h('td', { class: 'num' }, new Set(Lp.map(r => r[F.YMD])).size),
-              h('td', { class: 'num' }, Lp.length ? ymdTxt(Math.max(...Lp.map(r => r[F.YMD]))) : '–'),
-              h('td', { class: 'num' }, t(td('planta'))), h('td', { class: 'num' }, t(td('stockpile'))), h('td', { class: 'num' }, t(td('botadero'))),
-              h('td', { class: 'num' }, c && c.c != null ? (c.c * 100).toFixed(1) + ' %' : c ? 'Evaluación' : 'Sin modelo'));
-          }))))) : null,
+    /* Cuadros de abajo: en pantallas anchas se acomodan a la derecha del plano (una sola pantalla). */
+    const inferior = h('div', { class: 'col-tablero2' },
       h('div', { class: 'rejilla-35' },
         niv === 'proyecto'
           ? h('section', { class: 'panel' }, h('div', { class: 'panel-cab' }, h('h3', {}, 'Tonelaje por destino')),
@@ -2251,7 +2235,58 @@ function vDashboard(z) {
               hbarras(suma(L, detalle[1]).slice(0, 14), detalle[2], 'var(--c2)', detalle[3]),
               h('div', { class: 'panel-cab', style: { margin: '1rem 0 .8rem' } }, h('h3', {}, 'Ingreso a stockpiles')),
               (() => { const s = suma(L.filter(r => destTipoR(r) === 'stockpile'), r => SP_DE[D.destino[r[F.DESTINO]]]);
-                return s.length ? hbarras(s, k => k, 'var(--c5)') : h('p', { class: 'nota' }, 'No envía material a stockpiles en el periodo.'); })())),
+                return s.length ? hbarras(s, k => k, 'var(--c5)') : h('p', { class: 'nota' }, 'No envía material a stockpiles en el periodo.'); })())));
+    reemplazar(zona, 
+      h('div', {}, h('h2', {}, titulo), h('p', { class: 'sub nota' }, `${ymdTxt(periodo.desde)} – ${ymdTxt(periodo.hasta)}`)),
+      /* Aviso de alarmas arriba del tablero: lo primero que se ve al entrar. */
+      (al.superados || al.porLlegar || al.movimiento) ? h('div', { class: 'tira-alarma' + (al.superados || al.movimiento ? '' : ' amb') },
+        ico('alarmas'),
+        h('span', {}, al.movimiento
+          ? h('span', {}, h('b', {}, `${al.movimiento} proyecto${al.movimiento > 1 ? 's' : ''} cerrado${al.movimiento > 1 ? 's' : ''} recibió extracción nueva`),
+              al.superados ? ` · ${al.superados} pasó el plan` : '', al.porLlegar ? ` · ${al.porLlegar} por llegar` : '')
+          : al.superados
+          ? h('span', {}, h('b', {}, `${al.superados} polígono${al.superados > 1 ? 's' : ''} pasó el tonelaje programado`),
+              al.porLlegar ? ` · ${al.porLlegar} por llegar` : '',
+              al.exceso ? ` · ${t(al.exceso)} t sobre el plan` : '')
+          : h('b', {}, `${al.porLlegar} polígono${al.porLlegar > 1 ? 's' : ''} está por llegar al tonelaje programado`)),
+        h('button', { class: 'btn', onclick: () => ir('alarmas') }, 'Ver alarmas')) : null,
+      m === 'seguimiento' ? bloqueSeguimiento(pintar) : null,
+      h('p', { class: 'nota' }, notaEjecucionCCM()),
+      h('div', { class: 'kpis kpis-1p' }, kpis),
+      m === 'stockpile' ? inferior : h('div', { class: 'rejilla-tablero tablero-1p' },
+        h('section', { class: 'panel panel-lienzo' },
+          h('div', { class: 'cab-lienzo' },
+            h('h3', {}, 'Plano de operación' + (eMapaD.mina ? ' · ' + minaModeloNombre(eMapaD.mina) : '')),
+            eD.modo !== 'proyecto' && eMapaD.mina
+              ? h('span', { class: 'nota' }, 'los KPI cubren todas las minas') : null,
+            mapaDash.ctrl),
+          mapaDash.nodo),
+        h('div', { class: 'col-tablero' },
+          h('section', { class: 'panel' }, h('div', { class: 'panel-cab' }, h('h3', {}, 'Producción diaria (t)')), barrasFecha(L)),
+          h('section', { class: 'panel' }, h('div', { class: 'panel-cab' }, h('h3', {}, 'Distribución por mina')),
+            hbarras(suma(L, r => D.origen[r[F.ORIGEN]]), k => CAT.origen[k] || k, null, mi => {
+              if (!ARBOLM[mi] && !minasOrden().includes(mi)) return;
+              Object.assign(eD, { modo: 'proyecto', mina: mi, banco: '', proy: '' });
+              pintarControles(); pintar(); moverMapaDash();
+            })),
+          cuadroTonelajeDiario(L)),
+        inferior),
+      m === 'seguimiento' ? h('section', { class: 'panel' },
+        h('div', { class: 'panel-cab' }, h('h3', {}, 'Avance por proyecto en el periodo')),
+        h('div', { class: 'tabla-caja' }, h('table', {},
+          h('thead', {}, h('tr', {}, ['Proyecto', 'Tonelaje (t)', 'Viajes', 'Días', 'Última', 'Planta (t)', 'Stockpile (t)', 'Botadero (t)', 'Cumplimiento total'].map((x, i) => h('th', { class: i ? 'num' : '' }, x)))),
+          h('tbody', {}, [...SEG].sort((a, b) => a.localeCompare(b, 'es', { numeric: true })).map(p => {
+            const Lp = L.filter(r => D.proy[r[F.PROY]] === p), tp = Lp.reduce((a, r) => a + r[F.TON], 0);
+            const td = k => Lp.filter(r => destTipoR(r) === k).reduce((a, r) => a + r[F.TON], 0);
+            const mod = MODELOS.find(x => x.proy === p), c = mod ? concilia(mod) : null;
+            return h('tr', { style: { cursor: 'pointer' }, onclick: () => irProyecto(p) },
+              h('td', { class: 'mono' }, h('b', {}, p)), h('td', { class: 'num' }, tp ? t(tp) : '–'),
+              h('td', { class: 'num' }, n(registrosRdp.filter(r=>D.proy[r[F.PROY]]===p).reduce((a,r)=>a+r[F.VIAJES],0))),
+              h('td', { class: 'num' }, new Set(Lp.map(r => r[F.YMD])).size),
+              h('td', { class: 'num' }, Lp.length ? ymdTxt(Math.max(...Lp.map(r => r[F.YMD]))) : '–'),
+              h('td', { class: 'num' }, t(td('planta'))), h('td', { class: 'num' }, t(td('stockpile'))), h('td', { class: 'num' }, t(td('botadero'))),
+              h('td', { class: 'num' }, c && c.c != null ? (c.c * 100).toFixed(1) + ' %' : c ? 'Evaluación' : 'Sin modelo'));
+          }))))) : null,
       m === 'seguimiento' ? actividadReciente() : null);
   }
 
@@ -3881,7 +3916,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 149, APP_ETIQUETA = '12.29';
+const APP_VERSION = 150, APP_ETIQUETA = '12.30';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
