@@ -174,6 +174,19 @@ svg.ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColo
 .filtros-mapa label { font-size: .78rem; }
 .lienzo-alto { height: 56vh; min-height: 420px; }
 .panel-lienzo { padding: 0; overflow: hidden; }
+.conc-1p { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.conc-izq, .conc-pila { display: flex; flex-direction: column; gap: .8rem; min-width: 0; }
+.conc-1p .kpis { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: .5rem; margin: 0; }
+.conc-1p .kpi-simple { padding: .45rem .6rem; }
+.conc-1p .kpi-simple strong { font-size: 1.15rem; }
+.conc-1p .kpi-simple span, .conc-1p .kpi-simple small { font-size: .7rem; }
+.conc-1p .panel { margin: 0; }
+.conc-1p .nota { font-size: .72rem; }
+.conc-1p td, .conc-1p th { padding-top: .25rem; padding-bottom: .25rem; }
+.conc-1p .panel-lienzo { position: sticky; top: .5rem; }
+.conc-1p .lienzo-alto { height: calc(100vh - 470px); min-height: 440px; }
+tr.conc-sel td { background: rgba(40, 109, 204, .14); }
+@media (max-width: 1199px) { .conc-1p { grid-template-columns: minmax(0, 1fr); } .conc-1p .panel-lienzo { position: static; } .conc-1p .lienzo-alto { height: 56vh; } .conc-1p .kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important; } }
 .lienzo { display: block; width: 100%; height: 62vh; min-height: 380px; touch-action: none; cursor: grab; }
 .lienzo:active { cursor: grabbing; }
 .rejilla-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
@@ -3868,7 +3881,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 147, APP_ETIQUETA = '12.27';
+const APP_VERSION = 148, APP_ETIQUETA = '12.28';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -5453,7 +5466,8 @@ function vConciliacion(z) {
   const zona = h('div', { style: { display: 'flex', flexDirection: 'column', gap: '1rem' } });
   const R = MODELOS.filter(x => x.proy).map(concilia);
   const mapaConc = crearMapa(eMapaC, { sinSelector: true, sinLateral: true, alto: 'alto',
-    pista: 'Elige el modelo arriba.', alSeleccionar: g => { mSel = g.m; pintar(); window.scrollTo(0, 0); } });
+    pista: 'Elige el modelo arriba.', alSeleccionar: g => { const otro = mSel !== g.m; mSel = g.m; gSelConc = g.g || null; pintar(); if (otro && !matchMedia('(min-width: 1200px)').matches) window.scrollTo(0, 0); } });
+  let gSelConc = null;
   /* Deja el plano sobre el modelo elegido; si cambia de mina, se pide su topografía. */
   function sincronizarMapaConc(codigo) {
     const q = partesModelo(codigo);
@@ -5519,18 +5533,20 @@ function vConciliacion(z) {
           : h('button', { class: 'btn btn-pri', disabled: puede('am_cerrar') ? null : true,
               title: puede('am_cerrar') ? null : avisoSinPermiso('am_cerrar'),
               onclick: () => modalCerrar([m.proy], () => pintar()) }, ico('check'), 'Cerrar este proyecto')),
+      /* Una sola pantalla: tarjetas y tablas a la izquierda, plano a la derecha (en pantallas angostas se apilan). */
+      h('div', { class: 'conc-1p' }, h('div', { class: 'conc-izq' },
       h('div', { class: 'kpis', style: { gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))' } },
         h('div', { class: 'kpi-simple' + (x.plan ? '' : ' vacio') }, h('span', {}, 'Tonelaje planificado'), h('strong', {}, t(x.plan) + ' t'), h('small', {}, fePlan ? `Fe prom. ${fePlan} % · incluye evaluación` : 'el proyecto es solo evaluación')),
         h('div', { class: 'kpi-simple' + (x.plan ? '' : ' vacio') }, h('span', {}, 'Extraído total del proyecto'), h('strong', {}, t(x.exPlan) + ' t'), h('small', {}, L.length ? `${ymdTxt(Math.min(...L.map(r => r[F.YMD])))} – ${ymdTxt(x.ult)}` : 'sin extracción')),
         h('div', { class: 'kpi-simple' + (x.plan ? '' : ' vacio') }, h('span', {}, 'Diferencia'), h('strong', { style: x.dif < 0 ? { color: 'var(--mal)' } : null }, x.dif == null ? '—' : t(x.dif) + ' t'), h('small', {}, 'extraído total − plan total')),
         h('div', { class: 'kpi-simple' + (x.plan ? '' : ' vacio') }, h('span', {}, 'Cumplimiento'), h('strong', {}, x.c == null ? '—' : (x.c * 100).toFixed(1) + ' %'), h('small', {}, 'extraído total / plan total')),
         h('div', { class: 'kpi-simple' }, h('span', {}, 'Extraído de bloques en evaluación'), h('strong', { style: { color: 'var(--cancha)' } }, t(x.rec) + ' t'), h('small', {}, x.evalT ? `de ${t(x.evalT)} t · incluido en el extraído total` : 'sin bloques de evaluación'))),
-      h('div', { class: 'rejilla-2' },
+      h('div', { class: 'conc-pila' },
         h('section', { class: 'panel' }, h('div', { class: 'panel-cab' }, h('h3', {}, 'Detalle por bloque')),
           h('div', { class: 'tabla-caja' }, h('table', {},
           h('thead', {}, h('tr', {}, ['Bloque', 'Plan (t)', 'Extraído (t)', 'Fe %', 'Clase del modelo', 'Ruta física'].map((c, i) => h('th', { class: i >= 1 && i <= 3 ? 'num' : '' }, c)))),
             h('tbody', {}, gbs.map(g => { const b = m.bloques.find(y => y.gb === g), e = bloquesRDP.find(y => y.k === g);
-              return h('tr', {}, h('td', { class: 'mono' }, h('b', {}, g)), h('td', { class: 'num' }, b ? (esEvaluacion(b) ? h('span', { class: 'nota' }, t(b.t) + ' (eval. incluida)') : t(b.t)) : '–'),
+              return h('tr', { class: gSelConc && adBloque(gSelConc) === adBloque(g) ? 'conc-sel' : null }, h('td', { class: 'mono' }, h('b', {}, g)), h('td', { class: 'num' }, b ? (esEvaluacion(b) ? h('span', { class: 'nota' }, t(b.t) + ' (eval. incluida)') : t(b.t)) : '–'),
                 h('td', { class: 'num' }, e ? t(e.ton) : '–', e && e.asig > 0 ? h('div', { class: 'nota' }, (e.asig < e.ton - 0.05 ? 'incluye ' : '') + t(e.asig) + ' t asignadas') : null), h('td', { class: 'num' }, b && Number.isFinite(Number(b.fe)) ? Number(b.fe).toFixed(2) : '–'),
                 h('td', {}, b ? h('span', { class: 'pill ' + destModeloClase(b.dest) }, b.dest || 'Sin destino') : g === 'A*' ? h('span', { class: 'pill amb' }, 'Sin designar') : '–'),
                 h('td', {}, b ? h('span', { class: 'pill ' + (destinoPlanBloque(b, minaModelo).includes('pendiente') ? 'amb' : destModeloClase(destinoPlanBloque(b, minaModelo))) }, destinoPlanBloque(b, minaModelo)) : '–')); })))),
@@ -5548,12 +5564,12 @@ function vConciliacion(z) {
                   h('td', { class: 'nota' }, k === 'Otros destinos' && otrosDetalle.length ? otrosDetalle.map(d=>h('div',{},d.nombre+' · código '+(d.codigo||'sin código')+' · '+t(d.ton)+' t')) : k === 'Evaluación · destino pendiente' ? 'Requiere asignación' : manualD.has(k) ? 'Asignación física manual' : equivRdpTxt(k, mina)),
                   h('td', { class: 'num' }, p ? t(p) : '–'), h('td', { class: 'num' }, rr ? t(rr) : '–'), h('td', { class: 'num ' + (rr - p < 0 ? 'neg' : 'pos') }, t(rr - p))); }))));
           })() : h('p', { class: 'vacio' }, 'Proyecto solo de evaluación: todo lo extraído es recuperado.'),
-          h('p', { class: 'nota', style: { marginTop: '.6rem' } }, 'El tonelaje real a Plantas 3 y 4 proviene del CCM. Todo el tonelaje del modelo, incluida Evaluación, suma al plan total. La ruta física asignada manualmente se muestra aparte de la clase del modelo; lo pendiente aún requiere decisión. Los destinos del modelo que van a la misma cancha (Stk Ox-Fe y Stk To-Fe → C-274) se muestran juntos, porque el RDP solo anota el código de la cancha.'))),
+          h('p', { class: 'nota', style: { marginTop: '.6rem' } }, 'El tonelaje real a Plantas 3 y 4 proviene del CCM. Todo el tonelaje del modelo, incluida Evaluación, suma al plan total. La ruta física asignada manualmente se muestra aparte de la clase del modelo; lo pendiente aún requiere decisión. Los destinos del modelo que van a la misma cancha (Stk Ox-Fe y Stk To-Fe → C-274) se muestran juntos, porque el RDP solo anota el código de la cancha.')))),
       h('section', { class: 'panel panel-lienzo' },
         h('div', { class: 'cab-lienzo' },
           h('h3', {}, `Plano de cumplimiento · ${minaModeloNombre(partesModelo(m.codigo).mina)} · banco ${partesModelo(m.codigo).banco}`),
-          h('span', { class: 'nota' }, 'clic en un bloque para ver su proyecto'), mapaConc.ctrl),
-        mapaConc.nodo),
+          h('span', { class: 'nota' }, 'clic en un bloque: se marca en la tabla'), mapaConc.ctrl),
+        mapaConc.nodo)),
       );
     const cambioMina = sincronizarMapaConc(m.codigo);
     if (!mapaArrancado) { mapaArrancado = true; mapaConc.arrancar(); alRedimensionar = () => mapaConc.dibujar(); }
