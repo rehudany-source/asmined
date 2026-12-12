@@ -1092,7 +1092,7 @@ function vProduccionDiariaSemanal(z) {
 function vAnalisisDiario(z,periodo){
  let fecha=ymdIso(YMAX),desde=periodo?.desde||periodoAnalisis.desde||fecha,hasta=periodo?.hasta||periodoAnalisis.hasta||fecha,datos=null,res=null,solicitud=0;
  let agrupacionInforme='mina',origenInforme='';
- let cmpVista='resumen',cmpSoloRevisar=false,cmpOrigen='',cmpModo='acumulado',cmpOrigenProy='';
+ let cmpVista='simple',cmpSoloRevisar=false,cmpOrigen='',cmpModo='acumulado',cmpOrigenProy='';
  const fechaDesde=h('input',{type:'date',value:desde,'aria-label':'Fecha desde',onchange:e=>{desde=e.target.value;}}),fechaHasta=h('input',{type:'date',value:hasta,'aria-label':'Fecha hasta',onchange:e=>{hasta=e.target.value;}});
  const cuerpo=h('div',{class:'ad-contenido'}),estado=h('p',{class:'nota',role:'status'});
  const num=v=>v==null?'—':t(Number(v)),ley=v=>v==null?'—':Number(v).toFixed(2);
@@ -1255,7 +1255,35 @@ function vAnalisisDiario(z,periodo){
        h('p',{class:'nota'},'Ley CCM ponderada por POBL y POAL, sin corrección de drycobbing. Es una referencia del CCM, no un nuevo ensayo del RDP.'),contenido];
    }
 
-   const VISTAS_CMP=[['resumen','Resumen',vistaResumen],['proyecto','Por proyecto',vistaProyecto],['leyes','Leyes',vistaLeyes]];
+   function vistaSimple(){
+     const caja=h('div'),soloDif=h('input',{type:'checkbox',checked:cmpSoloRevisar||null,onchange:e=>{cmpSoloRevisar=e.target.checked;dibujar();}});
+     const sel=h('select',{'aria-label':'Filtrar por origen',onchange:e=>{cmpOrigenProy=e.target.value;dibujar();}},h('option',{value:''},'Todos los orígenes'),
+       ['14','14A','5','C101','STOCKP4'].map(m=>h('option',{value:m,selected:cmpOrigenProy===m},m==='C101'?'C-101 (cancha)':m==='STOCKP4'?'Stock P4 (cancha)':'Mina '+m)));
+     function dibujar(){
+       const filas=res.cuadro.filter(r=>!cmpOrigenProy||adNorm(r.origen)===cmpOrigenProy),m=new Map();
+       for(const r of filas){const pr=String(r.rp||r.cp||'—'),f=r.fecha||datos.desde,k=[f,adNorm(r.origen),pr].join('|');
+         if(!m.has(k))m.set(k,{fecha:f,origen:r.origen,proy:pr,rdp:null,ccm:null});
+         const g=m.get(k);if(r.rt!=null)g.rdp=(g.rdp||0)+r.rt;if(r.ct!=null)g.ccm=(g.ccm||0)+r.ct;}
+       const lista=[...m.values()].sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))||String(adNorm(a.origen)).localeCompare(String(adNorm(b.origen)))||a.proy.localeCompare(b.proy,'es',{numeric:true}));
+       for(const g of lista){g.dif=g.rdp==null||g.ccm==null?null:g.ccm-g.rdp;g.dist=g.dif!=null&&Math.abs(g.dif)>=0.05;}
+       const dia=new Map();for(const g of lista){const k=g.fecha+'|'+adNorm(g.origen);if(!dia.has(k))dia.set(k,[]);dia.get(k).push(g);}
+       const texto=g=>{
+         if(g.rdp==null)return ['mal','Falta el RDP'];if(g.ccm==null)return ['mal','Falta cargar el CCM'];
+         if(!g.dist)return ['bien','Cuadra'];
+         const hermanos=dia.get(g.fecha+'|'+adNorm(g.origen)).filter(x=>x!==g&&x.dist),sumaDif=hermanos.reduce((a,x)=>a+x.dif,g.dif);
+         if(hermanos.length&&Math.abs(sumaDif)<1)return ['mal',(g.dif>0?'El CCM trae más':'El CCM trae menos')+' · se compensa con el proyecto '+hermanos.map(x=>x.proy).join(', ')];
+         return ['mal',g.dif>0?'El CCM trae más':'El CCM trae menos'];};
+       const ver=lista.filter(g=>!cmpSoloRevisar||g.dist||g.rdp==null||g.ccm==null),amb=ver.filter(g=>g.rdp!=null&&g.ccm!=null),suma=k=>amb.reduce((a,g)=>a+g[k],0);
+       reemplazar(caja,h('div',{class:'tabla-caja'},h('table',{},cabeza(['Día','Origen','Proyecto','RDP (t)','CCM (t)','Diferencia (t)','Qué pasa'],[3,4,5]),
+         h('tbody',{},ver.length?ver.map(g=>{const t_=texto(g);return h('tr',{},h('td',{},g.fecha),h('td',{},origenTxt(g.origen)),h('td',{},g.proy),h('td',{class:'num'},num(g.rdp)),h('td',{class:'num'},num(g.ccm)),h('td',{class:'num'},g.dif==null?'—':num(g.dif)),h('td',{},chip(t_[0],t_[1])));}):h('tr',{},h('td',{colspan:7},'Sin registros para esta selección.'))),
+         amb.length?h('tfoot',{},h('tr',{},h('th',{colspan:3},'Total de las filas con ambas fuentes'),h('th',{class:'num'},num(suma('rdp'))),h('th',{class:'num'},num(suma('ccm'))),h('th',{class:'num'},num(suma('ccm')-suma('rdp'))),h('th',{}))):null)),
+         h('p',{class:'nota'},'Una fila por día, origen y proyecto. Banco, bloque y leyes están en las pestañas "Por proyecto" y "Leyes".'));
+     }
+     dibujar();
+     return [h('div',{class:'filtros cmp-barra'},h('label',{},'Origen ',sel),h('label',{},soloDif,'Solo diferencias')),caja];
+   }
+
+   const VISTAS_CMP=[['simple','Simple',vistaSimple],['resumen','Resumen',vistaResumen],['proyecto','Por proyecto',vistaProyecto],['leyes','Leyes',vistaLeyes]];
    const cuerpoCmp=h('div'),pestanas=h('nav',{class:'filtros cmp-barra','aria-label':'Vistas de la comparación RDP y CCM'});
    function mostrar(id){
      cmpVista=id;
@@ -3916,7 +3944,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 151, APP_ETIQUETA = '12.31';
+const APP_VERSION = 152, APP_ETIQUETA = '12.32';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
