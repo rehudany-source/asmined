@@ -3944,7 +3944,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 160, APP_ETIQUETA = '12.40';
+const APP_VERSION = 161, APP_ETIQUETA = '12.41';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -6458,7 +6458,7 @@ function vCanchasLeyes(z){
         E.ok='Guardado el bloque del CCM en '+n+' proyecto'+(n===1?'':'s')+'.';}
       catch(err){E.aviso=(n?'Se guardaron '+n+'. ':'')+mensajeError(err);}
       CN.datos=await rpc('am_canchas');E.guardando='';pintar();};
-    const mostrar=lista.filter(g=>E.foco?g.proy===E.foco:(!E.soloFalta||!soloDe(g)));
+    const mostrar=lista.filter(g=>CN.fProy?g.proy===CN.fProy:E.foco?g.proy===E.foco:(!E.soloFalta||!soloDe(g)));
     const filas=mostrar.map(g=>{
       const l=soloDe(g),bs=bloquesDe(g),p=sugDe(g),ocupado=E.guardando===g.proy||E.guardando==='todos';
       const idl='sm-'+x.s.c+'-'+g.proy,asignados=new Set(l?l.bloques:[]);
@@ -6488,10 +6488,10 @@ function vCanchasLeyes(z){
       h('p',{class:'nota'},'Toca el bloque de cada proyecto y listo. La ley no cambia: sigue la del CCM. ★ = lo que dice el CCM. Se puede quitar cuando quieras.'),
       !puedeG?h('p',{class:'nota'},avisoSinPermiso('am_cancha_ley_guardar')):null,
       h('div',{class:'filtros',style:{alignItems:'center'}},
-        h('strong',{},resumen),
-        h('label',{},h('input',{type:'checkbox',checked:E.soloFalta,onchange:ev=>{E.soloFalta=ev.target.checked;E.foco='';pintar();}}),' Solo los que faltan'),
-        E.foco?h('button',{class:'btn btn-mini',onclick:()=>{E.foco='';pintar();}},'Ver todos'):null,
-        !puedeG||!conCCM.length?null:(E.conf?[h('span',{class:'cn-pend'},'¿Poner el bloque del CCM en '+conCCM.length+' proyecto'+(conCCM.length===1?'':'s')+'?'),h('button',{class:'btn btn-pri btn-mini',onclick:todosCCM},'Sí'),h('button',{class:'btn btn-mini',onclick:()=>{E.conf=false;pintar();}},'No')]
+        CN.fProy?null:h('strong',{},resumen),
+        CN.fProy?null:h('label',{},h('input',{type:'checkbox',checked:E.soloFalta,onchange:ev=>{E.soloFalta=ev.target.checked;E.foco='';pintar();}}),' Solo los que faltan'),
+        E.foco&&!CN.fProy?h('button',{class:'btn btn-mini',onclick:()=>{E.foco='';pintar();}},'Ver todos'):null,
+        CN.fProy||!puedeG||!conCCM.length?null:(E.conf?[h('span',{class:'cn-pend'},'¿Poner el bloque del CCM en '+conCCM.length+' proyecto'+(conCCM.length===1?'':'s')+'?'),h('button',{class:'btn btn-pri btn-mini',onclick:todosCCM},'Sí'),h('button',{class:'btn btn-mini',onclick:()=>{E.conf=false;pintar();}},'No')]
           :h('button',{class:'btn',onclick:()=>{E.conf=true;pintar();}},'Usar el CCM en todos ('+conCCM.length+')')),
         E.cargando?h('span',{class:'nota'},'Leyendo el CCM…'):null,
         miRol()==='admin'?h('button',{class:'btn btn-mini',title:'Pantalla con día por día, plan y ley (administrador)',onclick:()=>{CN.vista='asig2';CN.asig={};pintar();}},'Pantalla avanzada'):null),
