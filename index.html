@@ -3944,7 +3944,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 156, APP_ETIQUETA = '12.36';
+const APP_VERSION = 157, APP_ETIQUETA = '12.37';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -5407,12 +5407,13 @@ const estMapaN = { mina: '', banco: '', proy: '', forzar: true, capa: 'conc', to
 let mapaNivel = null, mapaNivelListo = false;
 function panelConciliacionNivel() {
   const nodo = h('div', { style: { display: 'flex', flexDirection: 'column', gap: '1rem' } });
-  if (!mapaNivel) mapaNivel = crearMapa(estMapaN, { sinSelector: true, sinLateral: true, alto: 'alto', pista: 'Toca un nivel de la tabla para ver su plano.' });
+  if (!mapaNivel) mapaNivel = crearMapa(estMapaN, { sinLateral: true, alto: 'alto', pista: 'Toca un nivel de la tabla para ver su plano.' });
   /* El plano sigue al nivel elegido: solo mina y nivel, con todos sus proyectos. */
   const irAlNivel = async n => {
     const cambio = estMapaN.minaPrev !== n.mina;
     Object.assign(estMapaN, { mina: n ? n.mina : '', banco: n ? n.banco : '', proy: '' });
     if (cambio) { estMapaN.minaPrev = n.mina; estMapaN.topo = ''; }
+    mapaNivel.pintarControles();
     if (!mapaNivelListo) { mapaNivelListo = true; await mapaNivel.arrancar(); } else await mapaNivel.aplicarTopo(cambio);
     mapaNivel.irASeleccion();
   };
