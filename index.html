@@ -3944,7 +3944,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 152, APP_ETIQUETA = '12.32';
+const APP_VERSION = 153, APP_ETIQUETA = '12.33';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -6007,7 +6007,7 @@ function panelStockA(m,L,repintar){
       h('strong',{},'A* enviado a '+g.s.n),h('span',{class:'nota'},t(g.ton)+' t · '+g.primera+(g.ultima!==g.primera?' al '+g.ultima:'')+(g.conLey>0.5?' · '+t(g.conLey)+' t ya con bloque por ley asignada':'')),
       l?h('span',{class:'cn-ok'},'Bloque '+l.bloques.map((b,i)=>b+(l.toneladas?' '+t(Number(l.toneladas[i]))+' t':'')).join(' + ')):h('span',{class:'cn-pend'},'Sin bloque'),
       !puedeG||e.abierto===g.s.c?null:h('button',{class:'btn btn-pri',onclick:()=>{e.abierto=g.s.c;e.ed={cerrar:()=>{e.abierto='';e.ed=null;}};repintar();}},l?'Cambiar bloques':'Asignar bloques'),
-      miRol()==='admin'?h('button',{class:'btn',title:'Pantalla nueva de prueba (solo administrador)',onclick:()=>{CN.cancha=g.s.c;CN.vista='asig';CN.asig={pedido:cnClave(m.proy)};ir('stockpiles');}},'Asignar (nuevo)'):null,
+      miRol()==='admin'?h('button',{class:'btn',title:'Pantalla nueva de prueba (solo administrador)',onclick:()=>{CN.cancha=g.s.c;CN.vista='asig';CN.asig={pedido:cnClave(m.proy)};ir('stockpiles');}},'Asignar bloque'):null,
       l&&puedeQ?(e.quitar===l.id?[h('button',{class:'btn btn-mini',onclick:()=>quitar(l)},'Sí, quitar'),h('button',{class:'btn btn-mini',onclick:()=>{e.quitar=null;repintar();}},'No')]
         :h('button',{class:'btn btn-mini',onclick:()=>{e.quitar=l.id;repintar();}},'Quitar')):null,
       e.abierto===g.s.c&&e.ed?h('div',{style:{flexBasis:'100%'}},cnEditorSolo({cancha:g.s.c,proy:m.proy,primera:g.primera,total:g.ton,gbs,actual:l,st:e.ed,repintar})):null);
@@ -6344,7 +6344,7 @@ function vCanchasLeyes(z){
       return h('div',{class:'as-bloque'+(b.gb===sugerido?' sug':''),style:{background:fondo}},
         h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'baseline'}},h('span',{style:{fontSize:'1.3rem',fontWeight:'600'}},b.gb),h('span',{style:{fontSize:'.8rem'}},'Fe '+cnFmt(b.fe,2))),
         h('div',{style:{fontSize:'.78rem'}},String(b.dest||b.destino||'')+(b.gb===sugerido?' · sugerido':'')),
-        h('div',{class:'as-plan'},h('i',{style:{display:'block',width:(plan?Math.min(100,yb/plan*100):0)+'%',background:col}}),barras[b.gb]),textos[b.gb],
+        
         h('input',{inputmode:'decimal',placeholder:'toneladas','aria-label':'Toneladas al bloque '+b.gb,value:S.v[b.gb]?String(Math.round(S.v[b.gb]*10)/10):'',
           oninput:ev=>{const q=Number(String(ev.target.value).replace(/[,\s]/g,''));S.v[b.gb]=Number.isFinite(q)&&q>0?q:0;upd();}}),
         h('button',{class:'btn',style:{width:'100%',marginTop:'.4rem'},onclick:()=>poner({[b.gb]:TOTAL})},'Todo aquí'));
@@ -6378,7 +6378,7 @@ function vCanchasLeyes(z){
         h('b',{},z.proy),h('span',{},t(z.ton)+' t'),h('small',{class:'as-'+est[1]},est[0]));}));
     const der=h('div',{class:'as-panel'},
       h('div',{style:{display:'flex',justifyContent:'space-between',flexWrap:'wrap',gap:'.4rem'}},h('strong',{style:{fontSize:'1.15rem'}},g.proy+' en '+x.s.n),h('span',{class:'nota'},'entró del '+g.primera+' al '+g.ent.map(e=>e.fecha).sort().pop()+(m?' · '+m.codigo:' · sin modelo'))),
-      grande,grandeTxt,barra,
+      grande,grandeTxt,
       S.ok?h('p',{class:'as-ok',role:'status'},S.ok):null,
       h('div',{class:'filtros',style:{margin:'.6rem 0'}},
         h('button',{class:'btn as-verde',disabled:!prop||!prop.cubre?'':null,onclick:()=>poner(S.ley==='ccm'?{...prop.porB}:Object.fromEntries(Object.entries(prop.porB).map(([k,v])=>[k,v*Math.min(1,g.pend/Math.max(g.ton,1))])))},
@@ -6386,6 +6386,7 @@ function vCanchasLeyes(z){
         h('button',{class:'btn',onclick:()=>poner({})},'Empezar de cero'),
         solo?h('button',{class:'btn',onclick:quitarSolo,title:'Quita el bloque guardado (solo bloque) de este proyecto en esta cancha'},'Quitar lo guardado'):null),
       !m?h('p',{class:'cn-pend'},'Este proyecto no tiene modelo vigente: no hay bloques para elegir.'):h('div',{class:'as-bloques'},tarjetas),
+      h('details',{style:{marginTop:'.7rem'},open:S.ley!=='ccm'?'':null},h('summary',{},'Más opciones: cambiar la ley o ver el día por día'),
       prop&&prop.dias.length?h('details',{style:{marginTop:'.7rem'}},h('summary',{},'Ver día por día (lo que reportó el CCM)'),
         h('div',{class:'tabla-caja'},h('table',{},h('thead',{},h('tr',{},['Día','Turno','t','Bloque en el CCM'].map(c=>h('th',{},c)))),
           h('tbody',{},prop.dias.map(d=>h('tr',{},h('td',{},d.fecha),h('td',{},d.turno),h('td',{class:'num'},t(d.ton)),h('td',{},d.bloques.length?d.bloques.join('+')+' · '+d.de:h('span',{class:'nota'},'sin dato')))))))):null,
@@ -6394,11 +6395,12 @@ function vCanchasLeyes(z){
         h('button',{class:'btn as-ley'+(S.ley===k?' on':''),'aria-pressed':String(S.ley===k),onclick:()=>{if(S.ley!==k)S.v=k==='ccm'?null:{};S.ley=k;S.aviso='';S.ok='';pintar();}},h('b',{},a),h('small',{},b)))),
       S.ley==='mano'?h('div',{class:'filtros',style:{marginTop:'.5rem'}},[...LM.map(k=>[k,k==='sfes'?'S/FeS':k==='fe'?'Fe % *':k==='feo'?'FeO %':k.charAt(0).toUpperCase()+k.slice(1)+' %']),['fuente','Fuente']].map(([k,n_])=>
         h('label',{},n_+' ',h('input',{inputmode:k==='fuente'?'text':'decimal',value:S.manual[k]??'',style:{width:k==='fuente'?'11rem':'5.5rem'},placeholder:k==='fuente'?'Blastholes, geología…':'',oninput:ev=>{S.manual[k]=ev.target.value;}})))):null,
+      ),
       resumen,
       S.aviso?h('p',{class:'cn-pend',role:'alert'},S.aviso):null,
       h('div',{class:'filtros',style:{justifyContent:'flex-end',marginTop:'.6rem'}},h('button',{class:'btn btn-pri',style:{minWidth:'9rem'},disabled:S.guardando?'':null,onclick:guardar},S.guardando?'Guardando…':'Guardar')));
     upd();
-    return coPanel(x.s.n+' · asignar A* (prueba)',tabs,h('p',{class:'nota'},'Pantalla de prueba, solo la ve el administrador. Guarda en los mismos registros que "Leyes por proyecto" y "Bloque del A*".'),h('div',{class:'as-rejilla'},izq,der));
+    return coPanel(x.s.n+' · asignar bloque del A*',tabs,h('p',{class:'nota'},'Elige un proyecto, reparte sus toneladas entre los bloques y guarda.'),h('div',{class:'as-rejilla'},izq,der));
   }
   /* PROTOTIPO Centro de conciliación A* (solo administrador, datos de ejemplo, no guarda nada). */
   const CEN={sel:0,filas:null};
@@ -6429,7 +6431,7 @@ function vCanchasLeyes(z){
       h('div',{class:'as-rejilla'},h('div',{class:'as-lista'},kp('A* del periodo',all),kp('Validado',tot('validado')),kp('Propuesto',tot('propuesto')),kp('Sin resolver',tot('sin'))),h('div',{},tabla,evid)));
   }
   function detalle(x){
-    const tabs=h('nav',{class:'filtros','aria-label':'Detalle de la cancha'},[['proy','Leyes por proyecto'],['dia','Acumulado por día'],['bloq','Bloque del A*'],...(miRol()==='admin'?[['asig','Asignar A* (prueba)'],['cen','Centro A* (prototipo)']]:[])].map(([v,n])=>h('button',{class:'btn'+(CN.vista===v?' btn-pri':''),'aria-pressed':String(CN.vista===v),onclick:()=>{CN.vista=v;CN.edita=null;pintar();}},n)));
+    const tabs=h('nav',{class:'filtros','aria-label':'Detalle de la cancha'},[['proy','Leyes por proyecto'],['dia','Acumulado por día'],...(miRol()==='admin'?[['asig','Asignar bloque (A*)']]:[['bloq','Bloque del A*']])].map(([v,n])=>h('button',{class:'btn'+(CN.vista===v?' btn-pri':''),'aria-pressed':String(CN.vista===v),onclick:()=>{CN.vista=v;CN.edita=null;pintar();}},n)));
     const base=x.saldo?h('p',{class:'nota'},'Saldo base al '+x.saldo.fecha+': '+t(Number(x.saldo.toneladas))+' t · Fe '+cnFmt(x.saldo.fe,2)+' % · '+x.saldo.fuente+'.')
       :h('p',{class:'nota'},'Esta cancha no tiene saldo base: cuenta las entradas posteriores al '+CN_CIERRE+'. Lo anterior solo admite cambio de bloque (pestaña "Bloque del A*").');
     if(CN.vista==='dia'){
