@@ -3944,7 +3944,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 161, APP_ETIQUETA = '12.41';
+const APP_VERSION = 162, APP_ETIQUETA = '12.42';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -5651,6 +5651,11 @@ function vConciliacion(z) {
     const x = concilia(sel), { m, L } = x;
     const minaModelo = partesModelo(m.codigo).mina;
     const bloquesRDP = [...L.flatMap(bloquesDeFila).reduce((mp, p) => { const k = p.g || '(sin bloque)', e = mp.get(k) || { k, ton: 0, asig: 0 }; e.ton += p.ton; if (p.asignado) e.asig += p.ton; mp.set(k, e); return mp; }, new Map()).values()];
+    /* Lo que sigue sin bloque, por destino y fechas: así se ve a dónde fue y por qué no entra en lo asignado. */
+    const sinDest = new Map();
+    for (const rr of L) for (const pz of bloquesDeFila(rr)) { if (pz.asignado) continue; const k = pz.g || '(sin bloque)'; if (k !== '(sin bloque)' && k !== 'A*') continue;
+      const dn = D.destino[rr[F.DESTINO]] || '?', f = ymdIso(rr[F.YMD]), mk = k + '|' + dn, e = sinDest.get(mk) || { k, dn, ton: 0, d: f, h: f };
+      e.ton += pz.ton; if (f < e.d) e.d = f; if (f > e.h) e.h = f; sinDest.set(mk, e); }
     const asignadas = L.map(cnBloqueAsignado).filter(Boolean), fuentesAsig = [...new Set(asignadas.flatMap(a => a.leyes).map(l => l.fuente + (cnEsParte(l) ? ' · ' + t(l.parte) + ' t' : ' · desde ' + l.desde)))];
     const gbs = [...new Set([...m.bloques.map(b => b.gb), ...bloquesRDP.map(b => b.k)])].sort();
     const fePlan = x.plan ? (m.bloques.reduce((a, b) => a + b.t * (Number.isFinite(Number(b.fe)) ? Number(b.fe) : 0), 0) / x.plan).toFixed(2) : null;
@@ -5688,7 +5693,8 @@ function vConciliacion(z) {
           h('thead', {}, h('tr', {}, ['Bloque', 'Plan (t)', 'Extraído (t)', 'Fe %', 'Clase del modelo', 'Ruta física'].map((c, i) => h('th', { class: i >= 1 && i <= 3 ? 'num' : '' }, c)))),
             h('tbody', {}, gbs.map(g => { const b = m.bloques.find(y => y.gb === g), e = bloquesRDP.find(y => y.k === g);
               return h('tr', { class: gSelConc && adBloque(gSelConc) === adBloque(g) ? 'conc-sel' : null }, h('td', { class: 'mono' }, h('b', {}, g)), h('td', { class: 'num' }, b ? (esEvaluacion(b) ? h('span', { class: 'nota' }, t(b.t) + ' (eval. incluida)') : t(b.t)) : '–'),
-                h('td', { class: 'num' }, e ? t(e.ton) : '–', e && e.asig > 0 ? h('div', { class: 'nota' }, (e.asig < e.ton - 0.05 ? 'incluye ' : '') + t(e.asig) + ' t asignadas') : null), h('td', { class: 'num' }, b && Number.isFinite(Number(b.fe)) ? Number(b.fe).toFixed(2) : '–'),
+                h('td', { class: 'num' }, e ? t(e.ton) : '–', e && e.asig > 0 ? h('div', { class: 'nota' }, (e.asig < e.ton - 0.05 ? 'incluye ' : '') + t(e.asig) + ' t asignadas') : null,
+                  ...[...sinDest.values()].filter(z => z.k === (g || '(sin bloque)')).map(z => h('div', { class: 'nota' }, 'sin asignar → ' + z.dn + ' · ' + t(z.ton) + ' t · ' + z.d + (z.h !== z.d ? ' al ' + z.h : '')))), h('td', { class: 'num' }, b && Number.isFinite(Number(b.fe)) ? Number(b.fe).toFixed(2) : '–'),
                 h('td', {}, b ? h('span', { class: 'pill ' + destModeloClase(b.dest) }, b.dest || 'Sin destino') : g === 'A*' ? h('span', { class: 'pill amb' }, 'Sin designar') : '–'),
                 h('td', {}, b ? h('span', { class: 'pill ' + (destinoPlanBloque(b, minaModelo).includes('pendiente') ? 'amb' : destModeloClase(destinoPlanBloque(b, minaModelo))) }, destinoPlanBloque(b, minaModelo)) : '–')); })))),
           h('p', { class: 'nota', style: { marginTop: '.6rem' } }, 'La clase del modelo y la ruta física son datos separados. A* = la contrata no designó el polígono; ese tonelaje se concilia a nivel de proyecto y por destino.', fuentesAsig.length ? ' El tonelaje A* con bloque asignado (Stockpiles o botadero) pasa a ese bloque: ' + fuentesAsig.join('; ') + '.' : '')   /* recuadro A* oculto (12.29): panelStockA / panelBotadero */),
