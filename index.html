@@ -3944,7 +3944,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 155, APP_ETIQUETA = '12.35';
+const APP_VERSION = 156, APP_ETIQUETA = '12.36';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -5403,10 +5403,21 @@ function concilia(m) {
 }
 /* ---------- Conciliación por nivel: plan del grade control vs. extraído, sumado por mina y nivel (solo toneladas) ---------- */
 let estNivel = { mina: '', abierto: '' };
+const estMapaN = { mina: '', banco: '', proy: '', forzar: true, capa: 'conc', topo: '', minaPrev: null, inter: 10 };
+let mapaNivel = null, mapaNivelListo = false;
 function panelConciliacionNivel() {
   const nodo = h('div', { style: { display: 'flex', flexDirection: 'column', gap: '1rem' } });
+  if (!mapaNivel) mapaNivel = crearMapa(estMapaN, { sinSelector: true, sinLateral: true, alto: 'alto', pista: 'Toca un nivel de la tabla para ver su plano.' });
+  /* El plano sigue al nivel elegido: solo mina y nivel, con todos sus proyectos. */
+  const irAlNivel = async n => {
+    const cambio = estMapaN.minaPrev !== n.mina;
+    Object.assign(estMapaN, { mina: n ? n.mina : '', banco: n ? n.banco : '', proy: '' });
+    if (cambio) { estMapaN.minaPrev = n.mina; estMapaN.topo = ''; }
+    if (!mapaNivelListo) { mapaNivelListo = true; await mapaNivel.arrancar(); } else await mapaNivel.aplicarTopo(cambio);
+    mapaNivel.irASeleccion();
+  };
   const niv = new Map(), vinc = new Set(), vistos = new Set(), mapaMina = new Map();
-  const asegura = (mina, banco) => { const k = mina + '|' + banco; if (!niv.has(k)) niv.set(k, { mina, banco, plan: 0, ex: 0, proy: [] }); return niv.get(k); };
+  const asegura = (mina, banco) => { const k = mina + '|' + banco; if (!niv.has(k)) niv.set(k, { mina, banco, plan: 0, ex: 0, sp: 0, proy: [] }); return niv.get(k); };
   for (const m of MODELOS || []) {
     const q = partesModelo(m.codigo);
     if (!q.mina || !q.banco) continue;
@@ -5423,36 +5434,42 @@ function panelConciliacionNivel() {
     const p = partesProy(k); if (!p.banco) continue;
     const ton = L.reduce((a, r) => a + r[F.TON], 0); if (!(ton > 0)) continue;
     const n = asegura(mapaMina.get(p.mina) || p.mina, p.banco);
-    n.ex += ton; n.proy.push({ cod: '', proy: k, plan: 0, ex: ton, sinPlan: true });
+    n.sp += ton; n.proy.push({ cod: '', proy: k, plan: 0, ex: 0, sp: ton, sinPlan: true });
   }
   const minas = [...new Set([...niv.values()].map(n => n.mina))].sort();
   function pintarN() {
     const lista = [...niv.values()].filter(n => !estNivel.mina || n.mina === estNivel.mina)
       .sort((a, b) => String(a.mina).localeCompare(String(b.mina), 'es', { numeric: true }) || Number(b.banco) - Number(a.banco) || String(b.banco).localeCompare(String(a.banco)));
-    const tot = lista.reduce((a, n) => ({ plan: a.plan + n.plan, ex: a.ex + n.ex, exCon: a.exCon + (n.plan > 0 ? n.ex : 0) }), { plan: 0, ex: 0, exCon: 0 });
+    const tot = lista.reduce((a, n) => ({ plan: a.plan + n.plan, ex: a.ex + n.ex, sp: a.sp + n.sp }), { plan: 0, ex: 0, sp: 0 });
     const cumpl = (ex, plan) => plan > 0 ? (ex / plan * 100).toFixed(1) + ' %' : '–';
     const dif = (ex, plan) => plan > 0 ? h('span', { class: ex - plan < 0 ? 'neg' : 'pos' }, t(ex - plan)) : '–';
     const filas = lista.flatMap(n => {
       const k = n.mina + '|' + n.banco, abre = estNivel.abierto === k;
-      const f = h('tr', { style: { cursor: 'pointer' }, onclick: () => { estNivel.abierto = abre ? '' : k; pintarN(); } },
+      const f = h('tr', { style: { cursor: 'pointer' }, onclick: () => { estNivel.abierto = abre ? '' : k; if (!abre) { Object.assign(estMapaN, { mina: n.mina, banco: n.banco, proy: '' }); } pintarN(); if (!abre) irAlNivel(n); } },
         h('td', {}, (abre ? '▾ ' : '▸ ') + minaModeloNombre(n.mina)), h('td', {}, h('b', {}, n.banco)), h('td', { class: 'num' }, String(n.proy.length)),
-        h('td', { class: 'num' }, n.plan ? t(n.plan) : '–'), h('td', { class: 'num' }, t(n.ex)), h('td', { class: 'num' }, dif(n.ex, n.plan)), h('td', { class: 'num' }, cumpl(n.ex, n.plan)));
+        h('td', { class: 'num' }, n.plan ? t(n.plan) : '–'), h('td', { class: 'num' }, n.ex ? t(n.ex) : '–'), h('td', { class: 'num' }, dif(n.ex, n.plan)), h('td', { class: 'num' }, cumpl(n.ex, n.plan)), h('td', { class: 'num' }, n.sp ? t(n.sp) : '–'));
       if (!abre) return [f];
       const det = n.proy.slice().sort((a, b) => b.plan - a.plan || b.ex - a.ex).map(p => h('tr', { class: 'nota' },
         h('td', {}, ''), h('td', {}, ''), h('td', {}, p.proy || p.cod, p.sinPlan ? h('div', { class: 'nota' }, 'sin plan cargado') : p.sinRdp ? h('div', { class: 'nota' }, 'sin proyecto en el RDP') : null),
-        h('td', { class: 'num' }, p.plan ? t(p.plan) : '–'), h('td', { class: 'num' }, t(p.ex)), h('td', { class: 'num' }, dif(p.ex, p.plan)), h('td', { class: 'num' }, cumpl(p.ex, p.plan))));
+        h('td', { class: 'num' }, p.plan ? t(p.plan) : '–'), h('td', { class: 'num' }, p.ex ? t(p.ex) : '–'), h('td', { class: 'num' }, dif(p.ex, p.plan)), h('td', { class: 'num' }, cumpl(p.ex, p.plan)), h('td', { class: 'num' }, p.sp ? t(p.sp) : '–')));
       return [f, ...det];
     });
-    reemplazar(nodo,
+    const [mi, ba] = String(estNivel.abierto || '').split('|');
+    const plano = h('section', { class: 'panel panel-lienzo' },
+      h('div', { class: 'cab-lienzo' }, h('h3', {}, estNivel.abierto ? 'Plano · ' + minaModeloNombre(mi) + ' · nivel ' + ba : 'Plano del nivel'), mapaNivel.ctrl),
+      mapaNivel.nodo);
+    const tablaSec =
       h('section', { class: 'panel' }, h('div', { class: 'panel-cab' }, h('h3', {}, 'Plan vs. extraído por nivel'),
           h('label', {}, 'Mina ', h('select', { 'aria-label': 'Filtrar por mina', onchange: e => { estNivel.mina = e.target.value; estNivel.abierto = ''; pintarN(); } },
             h('option', { value: '' }, 'Todas'), ...minas.map(mi => h('option', { value: mi, selected: estNivel.mina === mi ? '' : null }, minaModeloNombre(mi)))))),
         lista.length ? h('div', { class: 'tabla-caja' }, h('table', {},
-          h('thead', {}, h('tr', {}, ['Mina', 'Nivel', 'Proyectos', 'Plan (t)', 'Extraído (t)', 'Diferencia (t)', 'Cumplimiento'].map((c, i) => h('th', { class: i >= 2 ? 'num' : '' }, c)))),
+          h('thead', {}, h('tr', {}, ['Mina', 'Nivel', 'Proyectos', 'Plan (t)', 'Extraído (t)', 'Diferencia (t)', 'Cumpl.', 'Sin plan (t)'].map((c, i) => h('th', { class: i >= 2 ? 'num' : '' }, c)))),
           h('tbody', {}, filas),
-          h('tfoot', {}, h('tr', {}, h('td', {}, h('b', {}, 'Total')), h('td', {}), h('td', {}), h('td', { class: 'num' }, h('b', {}, t(tot.plan))), h('td', { class: 'num' }, h('b', {}, t(tot.ex))), h('td', {}), h('td', {})),h('tr', {}, h('td', { colspan: '3' }, 'Solo niveles con plan'), h('td', { class: 'num' }, t(tot.plan)), h('td', { class: 'num' }, t(tot.exCon)), h('td', { class: 'num' }, dif(tot.exCon, tot.plan)), h('td', { class: 'num' }, cumpl(tot.exCon, tot.plan))))))
+          h('tfoot', {}, h('tr', {}, h('td', {}, h('b', {}, 'Total')), h('td', {}), h('td', {}), h('td', { class: 'num' }, h('b', {}, t(tot.plan))), h('td', { class: 'num' }, h('b', {}, t(tot.ex))), h('td', { class: 'num' }, dif(tot.ex, tot.plan)), h('td', { class: 'num' }, cumpl(tot.ex, tot.plan)), h('td', { class: 'num' }, t(tot.sp))))))
           : h('p', { class: 'vacio' }, 'No hay modelos cargados.'),
-        h('p', { class: 'nota', style: { marginTop: '.6rem' } }, 'Plan = toneladas del modelo del grade control (incluye Evaluación) de los proyectos del nivel. Extraído = lo del RDP, con el mismo criterio de "Por proyecto". Toca un nivel para ver sus proyectos. Lo extraído de proyectos sin modelo cuenta en su nivel pero sin plan, así que puede subir el extraído sin subir el plan.')));
+        h('p', { class: 'nota', style: { marginTop: '.6rem' } }, 'Plan = toneladas del modelo del grade control (incluye Evaluación) de los proyectos del nivel. Extraído = lo del RDP de los proyectos que tienen modelo, con el mismo criterio de "Por proyecto"; de ahí salen la diferencia y el cumplimiento. Lo extraído de proyectos sin modelo va aparte, en "Extraído sin plan". Toca un nivel para ver sus proyectos y su plano.'));
+    reemplazar(nodo, h('div', { class: 'conc-1p' }, h('div', { class: 'conc-izq' }, tablaSec), plano));
+    mapaNivel.dibujar();
   }
   pintarN();
   return nodo;
@@ -5611,7 +5628,8 @@ function vConciliacion(z) {
     tabProyecto.style.display = cual === 'proyecto' ? 'flex' : 'none';
     tabReporte.style.display = cual === 'reporte' ? 'flex' : 'none';
     tabNivel.style.display = cual === 'nivel' ? 'flex' : 'none';
-    if (cual === 'nivel') reemplazar(tabNivel, panelConciliacionNivel());
+    if (cual === 'nivel') { reemplazar(tabNivel, panelConciliacionNivel()); alRedimensionar = () => mapaNivel && mapaNivel.dibujar(); }
+    else alRedimensionar = () => mapaConc.dibujar();
     if (cual === 'reporte') reporte.open = true;
     reemplazar(pestanas, [['proyecto', 'Por proyecto'], ['nivel', 'Por nivel'], ['reporte', 'Reporte por destino']].map(([k, txt]) =>
       h('button', { class: 'btn' + (cual === k ? ' btn-pri' : ''), 'aria-pressed': String(cual === k),
