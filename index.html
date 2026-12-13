@@ -3944,7 +3944,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 158, APP_ETIQUETA = '12.38';
+const APP_VERSION = 159, APP_ETIQUETA = '12.39';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -6202,9 +6202,9 @@ function vCanchasLeyes(z){
     const proysB=[...new Set(candB.map(f=>f.p.proy))].sort(porNum);
     if(CN.fProy&&!proysB.includes(CN.fProy))CN.fProy='';
     const resB=candB.filter(f=>CN.fProy?f.p.proy===CN.fProy:f.p.sinLey>0).sort((a,b)=>b.p.sinLey-a.p.sinLey);
-    const irA=(f,vista)=>{CN.cancha=f.x.s.c;CN.edita=null;CN.vista=vista;if(vista==='asig'){CN.sim=CN.sim||{};CN.sim.foco=f.p.proy;}pintar();};
+    const irA=(f,vista)=>{CN.cancha=f.x.s.c;CN.edita=null;CN.vista=vista;CN.fProy=f.p.proy;CN.verDetalle=true;CN.sim=CN.sim||{};CN.sim.foco=f.p.proy;pintar();};
     const puedeG2=puede('am_cancha_ley_guardar');
-    const selB=(etq,val,ops,cambia,txtTodos)=>h('label',{},etq+' ',h('select',{'aria-label':etq,onchange:e=>{cambia(e.target.value);pintar();}},h('option',{value:''},txtTodos),...ops.map(([v,n])=>h('option',{value:v,selected:v===val?'':null},n))));
+    const selB=(etq,val,ops,cambia,txtTodos)=>h('label',{},etq+' ',h('select',{'aria-label':etq,onchange:e=>{cambia(e.target.value);CN.verDetalle=false;CN.edita=null;CN.sim=CN.sim||{};CN.sim.foco=CN.fProy||'';pintar();}},h('option',{value:''},txtTodos),...ops.map(([v,n])=>h('option',{value:v,selected:v===val?'':null},n))));
     const buscador=coPanel('Pendientes por asignar',
       h('p',{class:'nota'},'Elige mina, nivel y proyecto: te muestro lo que falta y desde ahí asignas el bloque y la ley.'),
       h('div',{class:'filtros'},
@@ -6220,8 +6220,13 @@ function vCanchasLeyes(z){
               h('td',{class:'filtros'},puedeG2?[h('button',{class:'btn'+(sb?'':' btn-pri'),onclick:()=>irA(f,'asig')},sb?'Cambiar bloque':'Elegir bloque'),
                 h('button',{class:'btn'+(f.p.sinLey>0?' btn-pri':''),onclick:()=>{irA(f,'proy');editar(f.x,f.p);}},f.p.sinLey>0?'Poner ley':'Cambiar ley')]:null));}))))
         :h('p',{class:'nota'},'No falta nada en esta selección.'));
+    /* El detalle (leyes, acumulado por día, asignar bloque) aparece solo cuando se elige un proyecto. */
+    const unaCancha=CN.fProy&&resB.length===1?resB[0].x:null;
+    if(unaCancha)CN.cancha=unaCancha.s.c;
+    const selF=todas.find(x=>x.s.c===CN.cancha);
+    const verDet=!!(selF&&(CN.verDetalle||unaCancha));
     reemplazar(zona,h('div',{class:'filtros'},h('label',{},'Al día ',fecha),h('button',{class:'btn',onclick:()=>cnCargar(pintar)},'Actualizar leyes'),h('button',{class:'btn',onclick:csv},'Descargar diario (CSV)')),
-      buscador,resumen,sel?detalle(sel):h('p',{class:'nota'},'No hay material en canchas hasta esa fecha.'));
+      buscador,verDet?detalle(selF):null);
   }
   function formulario(x,p){
     const previa=p.vigente||p.leyes[p.leyes.length-1];
@@ -6661,7 +6666,7 @@ function vCanchasLeyes(z){
     if(CN.vista==='asig2'&&miRol()==='admin')return asigPantalla(x,tabs);
     if(CN.vista==='cen'&&miRol()==='admin')return cenPantalla(x,tabs);
     if(CN.vista==='bloq')return panelSoloBloque(x,tabs);
-    const lista=x.r.proyectos.filter(p=>!CN.soloPend||p.sinLey>0);
+    const lista=x.r.proyectos.filter(p=>(!CN.soloPend||p.sinLey>0)&&(!CN.fProy||p.proy===CN.fProy));
     const puedeGuardar=puede('am_cancha_ley_guardar');
     const cab_=['Proyecto','Material RDP','Entradas (t)','Sin ley (t)','Última entrada','Bloque disponible','Fe','FeO','S','Cu','Zn','Vale desde · fuente',''];
     const cuerpo=lista.flatMap(p=>{
