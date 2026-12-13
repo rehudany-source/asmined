@@ -3944,7 +3944,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 157, APP_ETIQUETA = '12.37';
+const APP_VERSION = 158, APP_ETIQUETA = '12.38';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -6190,8 +6190,38 @@ function vCanchasLeyes(z){
       h('div',{class:'tabla-caja'},h('table',{},h('thead',{},h('tr',{},cabecera.map(c=>h('th',{},c)))),h('tbody',{},todas.map(filaRes)))));
     const csv=()=>descargar(`canchas_diario_${CN.corte}.csv`,aCSV(['Cancha','Fecha','Entrada (t)',...CN_LEYES.map(x=>x[1]+' entrada'),'Acumulado (t)',...CN_LEYES.map(x=>x[1]+' acumulado'),'% acumulado con ley Fe'],
       todas.flatMap(x=>x.r.diario.map(d=>[x.s.n,d.fecha,d.dia.ton,...CN_LEYES.map(([k,,n])=>cnFmt(cnProm(d.dia,k),n)),d.acum.ton,...CN_LEYES.map(([k,,n])=>cnFmt(cnProm(d.acum,k),n)),cnFmt(cnPct(d.acum),1)]))));
+    /* Buscador de pendientes: mina, nivel y proyecto -> lo que falta asignar (bloque y ley), con salto directo a la pantalla de cada cosa. */
+    const F0=todas.flatMap(x=>x.r.proyectos.map(p=>({x,p,q:partesProy(p.proy)})));
+    const etqMina=m=>m==='22'?'14A (22)':m;
+    const porNum=(a,b)=>String(a).localeCompare(String(b),'es',{numeric:true});
+    const minasB=[...new Set(F0.map(f=>f.q.mina))].sort(porNum);
+    if(CN.fMina&&!minasB.includes(CN.fMina))CN.fMina='';
+    const nivelesB=[...new Set(F0.filter(f=>f.q.mina===CN.fMina).map(f=>f.q.banco))].sort((a,b)=>Number(b)-Number(a));
+    if(CN.fNivel&&!nivelesB.includes(CN.fNivel))CN.fNivel='';
+    const candB=F0.filter(f=>CN.fMina&&f.q.mina===CN.fMina&&(!CN.fNivel||f.q.banco===CN.fNivel));
+    const proysB=[...new Set(candB.map(f=>f.p.proy))].sort(porNum);
+    if(CN.fProy&&!proysB.includes(CN.fProy))CN.fProy='';
+    const resB=candB.filter(f=>CN.fProy?f.p.proy===CN.fProy:f.p.sinLey>0).sort((a,b)=>b.p.sinLey-a.p.sinLey);
+    const irA=(f,vista)=>{CN.cancha=f.x.s.c;CN.edita=null;CN.vista=vista;if(vista==='asig'){CN.sim=CN.sim||{};CN.sim.foco=f.p.proy;}pintar();};
+    const puedeG2=puede('am_cancha_ley_guardar');
+    const selB=(etq,val,ops,cambia,txtTodos)=>h('label',{},etq+' ',h('select',{'aria-label':etq,onchange:e=>{cambia(e.target.value);pintar();}},h('option',{value:''},txtTodos),...ops.map(([v,n])=>h('option',{value:v,selected:v===val?'':null},n))));
+    const buscador=coPanel('Pendientes por asignar',
+      h('p',{class:'nota'},'Elige mina, nivel y proyecto: te muestro lo que falta y desde ahí asignas el bloque y la ley.'),
+      h('div',{class:'filtros'},
+        selB('Mina',CN.fMina||'',minasB.map(m=>[m,'Mina '+etqMina(m)]),v=>{CN.fMina=v;CN.fNivel='';CN.fProy='';},'Elige…'),
+        selB('Nivel',CN.fNivel||'',nivelesB.map(b=>[b,b]),v=>{CN.fNivel=v;CN.fProy='';},CN.fMina?'Todos':'—'),
+        selB('Proyecto',CN.fProy||'',proysB.map(pr=>[pr,pr]),v=>{CN.fProy=v;},CN.fMina?'Todos':'—')),
+      !CN.fMina?h('p',{class:'nota'},'Elige una mina para empezar.')
+        :resB.length?h('div',{class:'tabla-caja'},h('table',{},h('thead',{},h('tr',{},['Cancha','Proyecto','Sin ley (t)','Bloque asignado',''].map(c=>h('th',{},c)))),
+          h('tbody',{},resB.map(f=>{const sb=((CN.datos&&CN.datos.bloques)||[]).find(b=>b.cancha===f.x.s.c&&cnClave(b.proyecto)===f.p.proy);
+            return h('tr',{class:f.p.sinLey>0?'cn-falta':''},h('td',{},f.x.s.n),h('td',{},h('strong',{},f.p.proy)),
+              h('td',{class:'num'},f.p.sinLey>0?h('span',{class:'cn-pend'},t(f.p.sinLey)):h('span',{class:'cn-ok'},'Completo')),
+              h('td',{},sb?sb.bloques.join(' + '):'—'),
+              h('td',{class:'filtros'},puedeG2?[h('button',{class:'btn'+(sb?'':' btn-pri'),onclick:()=>irA(f,'asig')},sb?'Cambiar bloque':'Elegir bloque'),
+                h('button',{class:'btn'+(f.p.sinLey>0?' btn-pri':''),onclick:()=>{irA(f,'proy');editar(f.x,f.p);}},f.p.sinLey>0?'Poner ley':'Cambiar ley')]:null));}))))
+        :h('p',{class:'nota'},'No falta nada en esta selección.'));
     reemplazar(zona,h('div',{class:'filtros'},h('label',{},'Al día ',fecha),h('button',{class:'btn',onclick:()=>cnCargar(pintar)},'Actualizar leyes'),h('button',{class:'btn',onclick:csv},'Descargar diario (CSV)')),
-      resumen,sel?detalle(sel):h('p',{class:'nota'},'No hay material en canchas hasta esa fecha.'));
+      buscador,resumen,sel?detalle(sel):h('p',{class:'nota'},'No hay material en canchas hasta esa fecha.'));
   }
   function formulario(x,p){
     const previa=p.vigente||p.leyes[p.leyes.length-1];
