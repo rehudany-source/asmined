@@ -3944,7 +3944,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 162, APP_ETIQUETA = '12.42';
+const APP_VERSION = 163, APP_ETIQUETA = '12.43';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -5649,6 +5649,7 @@ function vConciliacion(z) {
       return;
     }
     const x = concilia(sel), { m, L } = x;
+    cargarCCM101(L, pintar);
     const minaModelo = partesModelo(m.codigo).mina;
     const bloquesRDP = [...L.flatMap(bloquesDeFila).reduce((mp, p) => { const k = p.g || '(sin bloque)', e = mp.get(k) || { k, ton: 0, asig: 0 }; e.ton += p.ton; if (p.asignado) e.asig += p.ton; mp.set(k, e); return mp; }, new Map()).values()];
     /* Lo que sigue sin bloque, por destino y fechas: así se ve a dónde fue y por qué no entra en lo asignado. */
@@ -6155,7 +6156,37 @@ function cnBloqueAsignado(r){
   return partes.length?{leyes,partes,resto}:solo();
 }
 /* Reparto de una fila por bloque: el del RDP o, si es A*, el asignado en Stockpiles. */
-function bloquesDeFila(r){const a=cnBloqueAsignado(r),ton=Number(r[F.TON])||0,orig=D.bloque[r[F.BLOQUE]]||'';if(!a)return [{g:orig,ton,asignado:false}];
+/* A* enviado a C-101: el bloque sale del CCM del frente (mismo día y turno o el día más cercano), igual que la ley. */
+const CCM101={ix:null,rango:'',cargando:false,memo:new Map()};
+function bloquesC101(r){
+  if(!CCM101.ix||D.cancha[r[F.CANCHA]]||adBloque(D.bloque[r[F.BLOQUE]]))return null;
+  if(destTipoR(r)!=='stockpile'||trCanchaClave(D.destino[r[F.DESTINO]])!=='101')return null;
+  if(CCM101.memo.has(r))return CCM101.memo.get(r);
+  let out=null;
+  const proy=D.proy[r[F.PROY]]||'',[pm,pb,pn]=proy.split('-');
+  if(pn){
+    const mina=adNorm(D.origen[r[F.ORIGEN]]||pm||''),banco=String(D.banco[r[F.BANCO]]||pb||'').trim(),num=String(Number(pn));
+    const em=String(D.empresa[r[F.EMP]]||'').trim(),tu=String(D.turno[r[F.TURNO]]||'').trim();
+    const cf=trCCMFrente(CCM101.ix,ymdIso(r[F.YMD]),TR_TURNO[em]?.[tu]||tu,mina,banco,num,'');
+    if(cf){const m=new Map();for(const x of cf.rows){const g=adBloque(x.bloque);if(g)m.set(g,(m.get(g)||0)+(Number(x.ton)||0));}
+      const T=[...m.values()].reduce((q,v)=>q+v,0);if(m.size)out=[...m].map(([g,v])=>[g,T>0?v/T:1/m.size]);}
+  }
+  CCM101.memo.set(r,out);return out;
+}
+function cargarCCM101(L,repintar){
+  if(CCM101.cargando||!conectado())return;
+  const ys=L.filter(r=>destTipoR(r)==='stockpile'&&trCanchaClave(D.destino[r[F.DESTINO]])==='101').map(r=>r[F.YMD]);
+  if(!ys.length)return;
+  const d0=ymdIso(Math.min(...ys)),d1=ymdIso(Math.max(...ys)),rango=d0+'|'+d1;
+  if(CCM101.rango===rango)return;
+  const dd=(iso,n)=>{const x=new Date(iso+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10);};
+  CCM101.cargando=true;CCM101.ix=null;CCM101.memo=new Map();
+  rpc('am_ccm_filas',{p_desde:dd(d0,-30),p_hasta:dd(d1,30)}).then(d=>{
+    CCM101.ix=trIndiceCCM((d||[]).map(x=>({fecha:x[0],origen:x[1],banco:x[2],proyecto:x[3],bloque:x[4],ton:x[5],pobl_t:x[6],poal_t:x[7],fe_insitu_bl:x[8],fe_insitu_al:x[9],feo_insitu_bl:x[10],feo_insitu_al:x[11],s_cab:x[12],cu:x[13],zn:x[14],sfes:x[15],s10:x[16],s100:x[17],insol:x[18],turno:x[19]})));
+  }).catch(()=>{}).finally(()=>{CCM101.rango=rango;CCM101.cargando=false;if(CCM101.ix)repintar();});
+}
+function bloquesDeFila(r){const a=cnBloqueAsignado(r),ton=Number(r[F.TON])||0,orig=D.bloque[r[F.BLOQUE]]||'';
+  if(!a){const c=bloquesC101(r);if(c)return c.map(([g,f])=>({g,ton:ton*f,asignado:true,ccm:true}));return [{g:orig,ton,asignado:false}];}
   const out=a.partes.map(([g,f])=>({g,ton:ton*f,asignado:true}));if(a.resto>1e-9)out.push({g:orig,ton:ton*a.resto,asignado:false});return out;}
 function cnFmt(v,d){return v===null||v===undefined||v===''?'—':Number(v).toFixed(d);}
 const cnPct=a=>a.ton>0?Math.floor(a.t_fe/a.ton*1000)/10:null;
@@ -6198,6 +6229,15 @@ function vCanchasLeyes(z){
       todas.flatMap(x=>x.r.diario.map(d=>[x.s.n,d.fecha,d.dia.ton,...CN_LEYES.map(([k,,n])=>cnFmt(cnProm(d.dia,k),n)),d.acum.ton,...CN_LEYES.map(([k,,n])=>cnFmt(cnProm(d.acum,k),n)),cnFmt(cnPct(d.acum),1)]))));
     /* Buscador de pendientes: mina, nivel y proyecto -> lo que falta asignar (bloque y ley) en canchas y botaderos. */
     const F0=todas.flatMap(x=>x.r.proyectos.map(p=>({x,p,q:partesProy(p.proy)})));
+    /* A* de fechas anteriores al cierre (o de canchas sin acumulado): solo admite elegir bloque; también se muestra aquí. */
+    {const asigF=cnAsignacionFilas(),sb=(CN.datos&&CN.datos.bloques)||[];
+      for(const s of cnCanchas()){const g=new Map();
+        for(const e of cnEntradas(s)){if(e.traspaso||e.fecha>CN.corte||adBloque(D.bloque[e.r[F.BLOQUE]]))continue;
+          if(!g.has(e.proy))g.set(e.proy,{ton:0,con:0});const o=g.get(e.proy);o.ton+=e.ton;const pz=asigF.get(e.r);if(pz)for(const q of pz)if(q.ley&&(q.ley.bloques||[]).length)o.con+=q.ton;}
+        for(const [k,o] of g){if(sb.some(b=>b.cancha===s.c&&cnClave(b.proyecto)===k))continue;
+          if(F0.some(f=>f.x.s.c===s.c&&f.p.proy===k))continue;if(o.ton-o.con<0.5)continue;
+          const x=todas.find(y=>y.s.c===s.c)||{s,r:calc(s),saldo:saldoDe(s.c)};
+          F0.push({x,p:{proy:k,sinLey:o.ton-o.con,soloBloque:true},q:partesProy(k)});}}}
     /* Proyectos con A* enviado a botadero (desmonte): también se les asigna bloque aquí. */
     const gB=new Map();for(const r of cnFilasBotadero()){const k=cnClave(D.proy[r[F.PROY]]);if(!gB.has(k))gB.set(k,[]);gB.get(k).push(r);}
     const B0=[...gB].map(([proy,L])=>({proy,L,q:partesProy(proy),pend:cnBotaderoPendiente(L).pend})).filter(b=>b.pend>0.5||(CN.datos.leyes||[]).some(l=>l.cancha===CN_BOT&&cnClave(l.proyecto)===b.proy));
@@ -6230,10 +6270,10 @@ function vCanchasLeyes(z){
         :(resB.length||(!CN.fProy&&resBot.length))?h('div',{class:'tabla-caja'},h('table',{},h('thead',{},h('tr',{},['Destino','Proyecto','Pendiente (t)','Bloque asignado',''].map(c=>h('th',{},c)))),
           h('tbody',{},resB.map(f=>{const sb=((CN.datos&&CN.datos.bloques)||[]).find(b=>b.cancha===f.x.s.c&&cnClave(b.proyecto)===f.p.proy);
             return h('tr',{class:f.p.sinLey>0?'cn-falta':''},h('td',{},f.x.s.n),h('td',{},h('strong',{},f.p.proy)),
-              h('td',{class:'num'},f.p.sinLey>0?h('span',{class:'cn-pend'},t(f.p.sinLey)+' sin ley'):h('span',{class:'cn-ok'},'Completo')),
+              h('td',{class:'num'},f.p.sinLey>0?h('span',{class:'cn-pend'},t(f.p.sinLey)+(f.p.soloBloque?' sin bloque':' sin ley')):h('span',{class:'cn-ok'},'Completo')),
               h('td',{},sb?sb.bloques.join(' + '):'—'),
               h('td',{class:'filtros'},puedeG2?[h('button',{class:'btn'+(sb?'':' btn-pri'),onclick:()=>irA(f,'asig')},sb?'Cambiar bloque':'Elegir bloque'),
-                h('button',{class:'btn'+(f.p.sinLey>0?' btn-pri':''),onclick:()=>{irA(f,'proy');editar(f.x,f.p);}},f.p.sinLey>0?'Poner ley':'Cambiar ley')]:null));}),
+                f.p.soloBloque?null:h('button',{class:'btn'+(f.p.sinLey>0?' btn-pri':''),onclick:()=>{irA(f,'proy');editar(f.x,f.p);}},f.p.sinLey>0?'Poner ley':'Cambiar ley')]:null));}),
             CN.fProy?null:resBot.map(b=>h('tr',{class:'cn-falta'},h('td',{},'Botaderos (desmonte)'),h('td',{},h('strong',{},b.proy)),
               h('td',{class:'num'},b.pend>0.5?h('span',{class:'cn-pend'},t(b.pend)+' sin bloque'):h('span',{class:'cn-ok'},'Completo')),h('td',{},'—'),
               h('td',{},puedeG2?h('button',{class:'btn btn-pri',onclick:()=>{CN.fProy=b.proy;CN.verDetalle=false;CN.sim=CN.sim||{};CN.sim.foco=b.proy;pintar();}},'Elegir bloque'):null))))))
@@ -6242,7 +6282,7 @@ function vCanchasLeyes(z){
     /* El detalle (leyes, acumulado por día, asignar bloque) aparece solo cuando se elige un proyecto. */
     const unaCancha=CN.fProy&&resB.length===1?resB[0].x:null;
     if(unaCancha)CN.cancha=unaCancha.s.c;
-    const selF=todas.find(x=>x.s.c===CN.cancha);
+    const selF=todas.find(x=>x.s.c===CN.cancha)||(()=>{const s=CN.cancha&&cnCanchas().find(y=>y.c===CN.cancha);return s?{s,r:calc(s),saldo:saldoDe(s.c)}:null;})();
     const verDet=!!(selF&&(CN.verDetalle||unaCancha));
     reemplazar(zona,h('div',{class:'filtros'},h('label',{},'Al día ',fecha),h('button',{class:'btn',onclick:()=>cnCargar(pintar)},'Actualizar leyes'),h('button',{class:'btn',onclick:csv},'Descargar diario (CSV)')),
       buscador,verDet?detalle(selF):null);
