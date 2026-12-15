@@ -3944,7 +3944,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 163, APP_ETIQUETA = '12.43';
+const APP_VERSION = 164, APP_ETIQUETA = '12.44';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -5872,6 +5872,8 @@ function spMezcla(ingresos,salidas,inicial,validador=adLeyValida){
 }
 /* ---------- Canchas: leyes por proyecto y acumulado al día (sin C101 ni Stock P4) ---------- */
 const CN_CIERRE='2026-11-17';   /* hasta esta fecha manda el stock con leyes ya subido; las asignaciones rigen después */
+/* Marginal de proyectos sin bloque marginal: promedio de los blastholes del grade control con Fe 20-30 % (minas 5, 9, 14 y 14A; 2024-2026). */
+const CN_LEY_COMUN={fe:25.03,feo:6.12,s:1.92,cu:0.122,zn:0.108,fuente:'Ley común de marginal: promedio grade control (Fe 20-30 %)'};
 const CN_LEYES=[['fe','Fe',2],['feo','FeO',2],['s','S',2],['cu','Cu',3],['zn','Zn',3]];
 const CN={datos:null,cargando:false,error:'',cancha:'',corte:'',edita:null,soloPend:false,vista:'proy'};
 /* '5-742-2', '05-0742-02' y '5-742-02' son el mismo proyecto. */
@@ -5967,6 +5969,8 @@ function cnCambioModelo(l){
    y la ley con origen "bloque" que rige en esa fecha. Varios bloques se reparten por las toneladas del modelo. */
 /* Botadero: el A* que va a botadero se asigna a bloques del modelo desde Conciliación, siempre por toneladas. */
 const CN_BOT='BOTADERO';
+/* Desmonte de proyectos sin bloque de desmonte: promedio de los blastholes del grade control con Fe < 20 % (minas 5, 9, 14 y 14A; 2024-2026). */
+const CN_LEY_DESM={fe:14.26,feo:3.04,s:0.92,cu:0.076,zn:0.067,fuente:'Ley común de desmonte: promedio grade control (Fe < 20 %)'};
 const cnEsA=r=>!D.cancha[r[F.CANCHA]]&&!adBloque(D.bloque[r[F.BLOQUE]]);
 function cnFilasBotadero(){return filas.filter(r=>cnEsA(r)&&D.proy[r[F.PROY]]&&destTipoR(r)==='botadero');}
 function cnBotaderoPendiente(L){
@@ -5989,9 +5993,18 @@ function panelBotadero(m,L,repintar){
   const lista=asign.map(l=>h('div',{class:'cn-parte'},t(l.parte)+' t → '+l.fuente+' ',
     !puedeQ?null:e.quitar===l.id?[h('button',{class:'btn btn-mini',onclick:()=>quitar(l)},'Sí, quitar'),h('button',{class:'btn btn-mini',onclick:()=>{e.quitar=null;repintar();}},'No')]
       :h('button',{class:'btn btn-mini',onclick:()=>{e.quitar=l.id;repintar();}},'Quitar')));
+  const ldesm=async()=>{e.guardando=true;repintar();
+    try{await rpc('am_cancha_ley_guardar',{p:{cancha:CN_BOT,proyecto:m.proy,desde:primera,origen:'manual',fuente:CN_LEY_DESM.fuente,fe:CN_LEY_DESM.fe,feo:CN_LEY_DESM.feo,s:CN_LEY_DESM.s,cu:CN_LEY_DESM.cu,zn:CN_LEY_DESM.zn,sfes:null,parte:Math.round(pend*1000)/1000}});
+      CN.bot=null;await recargar();}
+    catch(err){e.guardando=false;e.confLC=false;e.aviso=mensajeError(err);}
+    repintar();};
   const cab=h('div',{class:'filtros cn-reparto'},h('strong',{},'A* enviado a botadero'),
     h('span',{class:pend>0.5?'cn-pend':'cn-ok'},pend>0.5?t(pend)+' t sin bloque':'Todo asignado'),
-    pend>0.5&&puedeG&&!e.abierto?h('button',{class:'btn btn-pri',onclick:()=>{e.abierto=true;e.aviso='';repintar();}},'Asignar bloque'):null);
+    pend>0.5&&puedeG&&!e.abierto&&(m.bloques||[]).length?h('button',{class:'btn btn-pri',onclick:()=>{e.abierto=true;e.aviso='';repintar();}},'Asignar bloque'):null,
+    pend>0.5&&puedeG&&!e.abierto&&!(m.bloques||[]).some(b=>b.dest==='Botadero')?(e.confLC
+      ?[h('span',{class:'nota'},'Fe '+CN_LEY_DESM.fe+' · FeO '+CN_LEY_DESM.feo+' · S '+CN_LEY_DESM.s+' · Cu '+CN_LEY_DESM.cu+' · Zn '+CN_LEY_DESM.zn+' a '+t(pend)+' t. ¿Confirmas?'),
+        h('button',{class:'btn btn-pri',disabled:e.guardando?'':null,onclick:ldesm},e.guardando?'Guardando…':'Sí, aplicar'),h('button',{class:'btn',onclick:()=>{e.confLC=false;repintar();}},'Cancelar')]
+      :h('button',{class:'btn',title:'Este proyecto no tiene bloque de desmonte en el modelo: se le pone la ley promedio del grade control para Fe < 20 %.',onclick:()=>{e.confLC=true;e.aviso='';repintar();}},'Ley común de desmonte')):null);
   if(!e.abierto||pend<0.5||!puedeG)return h('div',{class:'cn cn-bot'},cab,lista,e.aviso?h('p',{class:'cn-pend'},e.aviso):null);
   const bloques=(m.bloques||[]).map(b=>({...b,coincide:b.dest==='Botadero'})).sort((a,b)=>(b.coincide-a.coincide)||String(a.gb).localeCompare(String(b.gb)));
   const elegidos=bloques.filter(b=>e.sel.has(b.gb)),reparte=elegidos.length>1;
@@ -6259,7 +6272,7 @@ function vCanchasLeyes(z){
     const selB=(etq,val,ops,cambia,txtTodos)=>h('label',{},etq+' ',h('select',{'aria-label':etq,onchange:e=>{cambia(e.target.value);CN.verDetalle=false;CN.edita=null;CN.sim=CN.sim||{};CN.sim.foco=CN.fProy||'';pintar();}},h('option',{value:''},txtTodos),...ops.map(([v,n])=>h('option',{value:v,selected:v===val?'':null},n))));
     /* Botaderos del proyecto elegido: el mismo panel de Conciliación, con su modelo. */
     const mBot=CN.fProy?MODELOS.find(mm=>mm.proy&&cnClave(mm.proy)===CN.fProy):null;
-    const nodoBot=CN.fProy&&resBot.length?(mBot?panelBotadero(mBot,resBot[0].L,pintar):h('p',{class:'nota'},'Este proyecto envió A* a botadero, pero no tiene modelo cargado: no hay bloques para asignar.')):null;
+    const nodoBot=CN.fProy&&resBot.length?(mBot?panelBotadero(mBot,resBot[0].L,pintar):panelBotadero({codigo:'SIN-MODELO',proy:CN.fProy,bloques:[]},resBot[0].L,pintar)):null;
     const buscador=coPanel('Pendientes por asignar',
       h('p',{class:'nota'},'Elige mina, nivel y proyecto: te muestro lo que falta (canchas y botaderos) y desde ahí asignas el bloque y la ley.'),
       h('div',{class:'filtros'},
@@ -6748,7 +6761,9 @@ function vCanchasLeyes(z){
             !puede('am_cancha_ley_anular')?null:CN.quitar===l.id?[h('button',{class:'btn btn-mini',onclick:()=>quitarParte(l)},'Sí, quitar'),h('button',{class:'btn btn-mini',onclick:()=>{CN.quitar=null;pintar();}},'No')]
               :h('button',{class:'btn btn-mini',onclick:()=>{CN.quitar=l.id;CN.avisoQuitar='';pintar();}},'Quitar'))),
           CN.avisoQuitar&&p.partes.some(l=>l.id===CN.quitar)?h('div',{class:'cn-pend'},CN.avisoQuitar):null),
-        h('td',{},puedeGuardar?h('button',{class:'btn'+(p.sinLey>0?' btn-pri':''),onclick:()=>editar(x,p)},v&&!p.sinLey?'Cambiar ley':'Poner ley'):null));
+        h('td',{},puedeGuardar?h('button',{class:'btn'+(p.sinLey>0?' btn-pri':''),onclick:()=>editar(x,p)},v&&!p.sinLey?'Cambiar ley':'Poner ley'):null,
+          puedeGuardar&&p.sinLey>0&&CN_MARGINALES.includes(x.s.c)&&!p.proy.startsWith('Traspaso')?h('button',{class:'btn',title:'Llena el formulario con la ley promedio del grade control para marginales (Fe 25.03, FeO 6.12, S 1.92, Cu 0.122, Zn 0.108). Tú confirmas con Guardar.',
+            onclick:()=>{editar(x,p);CN.edita.modo='manual';Object.assign(CN.edita.v,{fe:String(CN_LEY_COMUN.fe),feo:String(CN_LEY_COMUN.feo),s:String(CN_LEY_COMUN.s),cu:String(CN_LEY_COMUN.cu),zn:String(CN_LEY_COMUN.zn),fuente:CN_LEY_COMUN.fuente});pintar();}},'Ley común de marginal'):null));
       return CN.edita&&CN.edita.cancha===x.s.c&&CN.edita.proy===p.proy?[fila_,h('tr',{},h('td',{colspan:String(cab_.length)},formulario(x,p)))]:[fila_];
     });
     return coPanel(x.s.n+' · leyes por proyecto',tabs,base,
