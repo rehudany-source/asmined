@@ -18,6 +18,7 @@
 .as-seguido-cuerpo{margin-top:.8rem}
 .as-seguido>summary,.as-seguido details>summary{cursor:pointer}
 .cn td.num{text-align:right;white-space:nowrap}.cn tr.cn-sel td{background:var(--rejilla)}.cn tr.cn-falta td:first-child{box-shadow:inset 4px 0 0 var(--naranja)}
+.cn tr.cn-hecho td{background:var(--verde-fondo)}.cn tr.cn-hecho td:first-child{box-shadow:inset 4px 0 0 var(--verde)}.cn tr.cn-hecho .pill.ok{border:1px solid var(--verde)}.cn-chk{color:var(--verde)}.cn-dlg{max-width:460px;border:1px solid var(--borde);border-radius:12px;padding:1.2rem 1.4rem;background:var(--panel);color:var(--texto)}.cn-dlg::backdrop{background:rgba(10,20,35,.55)}.cn-dlg h3{margin:.3rem 0 .7rem}.cn-dlg p{margin:.35rem 0}.cn-dlg .filtros{margin-top:1rem}.cn-dlg .cn-rojo{background:#b3261e;border-color:#b3261e;color:#fff}
 .cn-pend{color:var(--mal);font-weight:700}.cn-ok{color:var(--texto);opacity:.7}.cn .cn-parte { margin-top: .25rem; }
 .cn-bot { margin-top: .8rem; padding-top: .6rem; border-top: 1px solid var(--borde); }
 .cn .btn-mini { padding: .1rem .45rem; font-size: .8rem; margin-left: .25rem; }
@@ -344,6 +345,13 @@ tfoot td { font-weight: 700; background: var(--cab-tabla); }
 .tira-alarma.amb { border-left-color: var(--amb); background: var(--amb-fondo); }
 .tira-alarma b { color: var(--texto); }
 .tira-alarma .btn { margin-left: auto; }
+.rp{--rp-antes:#9dbce6;--rp-ahora:#1f5fb8}.rp h2{margin:0;font-size:1.3rem}.rp header p{margin:.1rem 0 0;color:var(--suave)}.rp h3{margin:0 0 .3rem}.rp-frase{font-size:1.05rem;margin:.8rem 0}
+.rp .pill{justify-self:start}.panel.rp{margin-top:1rem}.rp-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.7rem;margin:.8rem 0 1.1rem}.rp-kpi{background:var(--gris-fondo);border-radius:8px;padding:.6rem .8rem}.rp-kpi span,.rp-kpi small{display:block;color:var(--suave);font-size:.8rem}.rp-kpi strong{font-size:1.5rem}
+.rp-cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1.6rem}.rp-fila{display:grid;grid-template-columns:5.6rem 5.4rem minmax(0,1fr) 3.4rem 6.6rem;gap:.7rem;align-items:center;padding:.45rem 0;border-top:1px solid var(--borde)}
+.rp-barra,.rp-dest{display:flex;height:11px;border-radius:6px;overflow:hidden;background:var(--gris-fondo)}.rp-dest{height:20px}.rp-barra i,.rp-dest i{display:block;height:100%}.rp-aten{padding:.45rem 0;border-top:1px solid var(--borde)}.rp-aten p{margin:.15rem 0 0;color:var(--suave);font-size:.88rem}.rp-ley{display:flex;gap:1rem;flex-wrap:wrap;margin:.4rem 0}
+.rp-print{--texto:#1b2433;--suave:#526176;--borde:#dbe2ea;--gris-fondo:#eef1f5;--verde-fondo:#dff3e6;--verde:#1b7a43;--amb-fondo:#fdf0d5;--amb:#8a5200;--mal-fondo:#fbe4e4;--mal:#b02f2f;--primario-fondo:#e2edfb;--primario:#1a56b0;font-size:12px}
+@media screen and (max-width:900px){.rp-cols{grid-template-columns:minmax(0,1fr)}.rp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rp-fila{grid-template-columns:5.6rem minmax(0,1fr) 6.6rem}.rp-fila .rp-barra{grid-column:1/3;grid-row:2}}
+@media print{.rp-print .rp-cols{gap:1.2rem}.rp-print .rp-fila,.rp-print .rp-aten{padding:.28rem 0;break-inside:avoid}.rp-print .rp-kpis{margin:.4rem 0 .6rem}.rp-print .rp-kpi{padding:.35rem .6rem}.rp-print .rp-aten p{font-size:11px;line-height:1.3;margin:0}.rp-print .nota{font-size:10px;margin:.2rem 0}.rp-print .rp-frase{margin:.4rem 0}}
 .pill { display: inline-block; padding: .1rem .55rem; border-radius: 5px; font-size: .74rem; font-weight: 600; white-space: nowrap; }
 .pill.ok { background: var(--verde-fondo); color: var(--verde); }
 .pill.amb { background: var(--amb-fondo); color: var(--amb); }
@@ -1057,10 +1065,86 @@ function panelChancadoZonaNueva(){
  return panel;
 }
 
-let modoProduccion = 'diario';
+/* ---------- Mineral a Planta 3 y 4: reporte semanal de avance por proyecto ---------- */
+const eRP={lunes:'',todos:false};
+const RP_PARADO=3,RP_OLVIDO=30;
+const rpLunes=iso=>{const d=new Date(iso+'T00:00:00Z');return psDia(iso,-((d.getUTCDay()+6)%7));};
+const rpDias=(a,b)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5);
+const rpCorta=iso=>{const [,m,d]=iso.split('-');return Number(d)+' '+['ene','feb','mar','abr','may','jun','jul','ago','set','oct','nov','dic'][m-1];};
+const rpTon=x=>x>=1e6?(x/1e6).toFixed(2)+' Mt':x>=1e3?Math.round(x/1e3).toLocaleString('en-US')+' mil t':Math.round(x)+' t';
+/* Solo mineral a Planta 3 y 4. Plan de mineral: bloques a chancadora; si el modelo no trae destino, los de Fe de 40 % o más. */
+const rpEsMineral=b=>{const d=String(b.dest||'').trim();return /^(chancadora|planta)/i.test(d)||((!d||/^(sin |null)/i.test(d))&&Number(b.fe)>=40);};
+const rpMina=o=>{const a=String(o||'').trim();return a==='22'||a==='14A'?'14A':/^(5|14|9)$/.test(a)?a:'';};
+function rpDatos(lunes){
+  const fin=psDia(lunes,6),ymax=ymdIso(YMAX),corte=fin<ymax?fin:ymax,dias=rpDias(lunes,corte)+1;
+  const a0=psDia(lunes,-7),a1=psDia(a0,dias-1),n=x=>Number(x.replace(/-/g,''));
+  const [L0,C,A0,A1]=[n(lunes),n(corte),n(a0),n(a1)];
+  const plan=new Map();for(const m of MODELOS||[])if(m.proy)plan.set(m.proy,(plan.get(m.proy)||0)+m.bloques.filter(rpEsMineral).reduce((a,b)=>a+b.t,0));
+  const G=new Map(),planta={3:0,4:0},mina={},P=[];let total=0,previo=0,ccm=0,sinProy=0,olvidados=0;
+  for(const r of filasOficiales){
+    if(!r.fuenteCCM&&!esAlimentacionCCM(r))continue;
+    const y=r[F.YMD],x=Number(r[F.TON])||0,pr=D.proy[r[F.PROY]]||'',con=pr&&partesProy(pr).banco;
+    if(r.fuenteCCM&&y>ccm)ccm=y;if(y>C||!(x>0))continue;
+    if(y>=L0){total+=x;planta[D.destino[r[F.DESTINO]]]+=x;const mi=(con&&rpMina(partesProy(pr).mina))||'canchas';mina[mi]=(mina[mi]||0)+x;if(!con)sinProy+=x;}else if(y>=A0&&y<=A1)previo+=x;
+    if(!con)continue;
+    if(!G.has(pr))G.set(pr,{sem:0,ac:0,ult:0,pt:new Set()});const g=G.get(pr);g.ac+=x;if(y>g.ult)g.ult=y;if(y>=L0){g.sem+=x;g.pt.add(D.destino[r[F.DESTINO]]);}
+  }
+  for(const [proy,g] of G){
+    const pl=plan.get(proy)||0,c=pl?g.ac/pl:null,quieto=rpDias(ymdIso(g.ult),corte);
+    const est=estaCerrado(proy)?'cerrado':c==null?'sinplan':c>1.1?'paso':c>=.9?'cerrar':quieto>=RP_PARADO?'parado':'avanza';
+    if(!(g.sem>0)){if(est!=='parado')continue;if(quieto>RP_OLVIDO){olvidados++;continue;}}
+    P.push({proy,sem:g.sem,ac:g.ac,pl,c,c0:pl?(g.ac-g.sem)/pl:null,quieto,est,pt:[...g.pt].sort().join(' y ')});
+  }
+  P.sort((a,b)=>b.sem-a.sem||a.quieto-b.quieto);
+  return {lunes,fin,corte,dias,P,movidos:P.filter(x=>x.sem>0),total,previo,planta,mina,sinProy,olvidados,ccm:ccm?ymdIso(ccm):''};
+}
+const RP_EST={cerrado:['Cerrado','g'],sinplan:['Sin plan','g'],paso:['Pasó el plan','mal'],cerrar:['Por cerrar','ok'],parado:['Parado','amb'],avanza:['Avanzando','azul']};
+function rpInforme(x,impreso){
+  const nom=q=>{const a=partesProy(q);return (a.mina==='22'?'14A':a.mina)+'-'+a.banco+'-'+a.num;},cuenta=e=>x.P.filter(p=>p.est===e).length;
+  const dif=x.previo?(x.total/x.previo-1)*100:null,comp=dif==null?'':Math.abs(dif)<1?'casi igual que':Math.round(Math.abs(dif))+' % '+(dif>0?'más':'menos')+' que';
+  const aten=x.P.filter(p=>p.est==='paso'||p.est==='parado'||p.est==='sinplan').map(p=>p.est==='paso'?{p,peso:p.ac-p.pl,txt:'Envió '+n(p.ac-p.pl)+' t más de mineral que el plan. Revisar el límite o si ya se cierra.'}
+    :p.est==='parado'?{p,peso:p.pl-p.ac,txt:p.quieto+' días sin enviar a planta. Faltan '+n(p.pl-p.ac)+' t de mineral del plan.'}
+    :{p,peso:p.sem,txt:'Envió '+n(p.sem)+' t, pero no tiene plan de mineral cargado o vinculado.'}).sort((a,b)=>b.peso-a.peso);
+  const ver=impreso?6:(eRP.todos?aten.length:6),filasP=x.movidos.slice(0,impreso?14:50);
+  const barra=p=>{if(p.c==null)return h('span',{class:'nota'},'sin plan de mineral');const a=Math.min(100,p.c0*100),b=Math.min(100,p.c*100);
+    return h('div',{class:'rp-barra'},h('i',{style:{width:a+'%',background:'var(--rp-antes)'}}),h('i',{style:{width:Math.max(b-a,a<100?1:0)+'%',background:'var(--rp-ahora)'}}));};
+  const pil=p=>h('span',{class:'pill '+RP_EST[p.est][1]},RP_EST[p.est][0]);
+  const kpi=(a,b,c)=>h('div',{class:'rp-kpi'},h('span',{},a),h('strong',{},b),h('small',{},c));
+  const pc=v=>(x.total?(v/x.total*100).toFixed(1):'0')+' %';
+  const DD=[['5','Mina 5','#1d9e75'],['14','Mina 14','#ef9f27'],['14A','Mina 14A','#7f77dd'],['9','Mina 9','#d4537e'],['canchas','Canchas o sin proyecto','#878787']].filter(([k])=>x.mina[k]>0);
+  return h('article',{class:'rp'+(impreso?' ccm-informe rp-print':' panel')},
+    h('header',{},h('h2',{},'Mineral a Planta 3 y 4 por proyecto'),h('p',{},'Semana del '+rpCorta(x.lunes)+' al '+rpCorta(x.fin)+' de '+x.fin.slice(0,4)+(x.dias<7?' · con datos hasta el '+rpCorta(x.corte):''))),
+    h('p',{class:'rp-frase'},'Se enviaron '+n(x.total)+' t de mineral a planta desde '+x.movidos.length+' proyectos'+(comp?', '+comp+(x.dias<7?' los mismos días de':'')+' la semana anterior':'')+'. '+(aten.length?aten.length+(aten.length===1?' proyecto necesita':' proyectos necesitan')+' atención.':'Ningún proyecto necesita atención.')),
+    x.ccm&&x.ccm<x.corte?h('p',{class:'amb'},'Falta el CCM desde el '+rpCorta(psDia(x.ccm,1))+': esos días aún no están sumados.'):null,
+    h('div',{class:'rp-kpis'},kpi('Planta 3',n(x.planta[3])+' t',pc(x.planta[3])+' del mineral'),kpi('Planta 4',n(x.planta[4])+' t',pc(x.planta[4])+' del mineral'),kpi('Avanzando',cuenta('avanza'),'siguen enviando'),kpi('Por cerrar',cuenta('cerrar'),'entre 90 y 110 % del plan'),kpi('Parados',cuenta('parado'),RP_PARADO+' días o más sin enviar')),
+    h('div',{class:'rp-cols'},
+      h('section',{},h('h3',{},'Avance del mineral por proyecto'),h('p',{class:'nota'},h('b',{style:{color:'var(--rp-antes)'}},'■'),' lo que ya se había enviado  ',h('b',{style:{color:'var(--rp-ahora)'}},'■'),' lo enviado esta semana'),
+        ...filasP.map(p=>h('div',{class:'rp-fila'},h('strong',{},nom(p.proy)),h('span',{class:'num'},n(p.sem)+' t'),barra(p),h('span',{class:'num'},p.c==null?'—':Math.round(p.c*100)+' %'),pil(p))),
+        x.movidos.length>filasP.length?h('p',{class:'nota'},'Y '+(x.movidos.length-filasP.length)+' más en la lista completa.'):null),
+      h('section',{},h('h3',{},'Necesitan atención'),
+        aten.length?aten.slice(0,ver).map(({p,txt})=>h('div',{class:'rp-aten'},h('div',{},h('strong',{},nom(p.proy)),' ',pil(p)),h('p',{},txt))):h('p',{class:'nota'},'Nada pendiente esta semana.'),
+        aten.length>6?(impreso?h('p',{class:'nota'},'Y '+(aten.length-6)+' más en la lista completa.'):h('button',{class:'btn',onclick:()=>{eRP.todos=!eRP.todos;eRP.pintar();}},eRP.todos?'Ver menos':'Ver los '+aten.length)):null,
+        h('h3',{style:{marginTop:'1rem'}},'De dónde vino'),
+        h('div',{class:'rp-dest'},DD.map(([k,,c])=>h('i',{style:{width:(x.total?x.mina[k]/x.total*100:0)+'%',background:c}}))),
+        h('p',{class:'rp-ley'},DD.map(([k,nm,c])=>h('span',{},h('b',{style:{color:c}},'■'),' '+nm+' '+pc(x.mina[k])))))),
+    h('p',{class:'nota'},'Fuente: CCM. Solo mineral a Planta 3 y 4; no incluye canchas ni botaderos. Avance = mineral enviado hasta el '+rpCorta(x.corte)+' entre el mineral del plan (bloques a chancadora; si el modelo no trae destino, bloques con Fe de 40 % o más).'+(x.sinProy>0?' '+n(x.sinProy)+' t llegaron sin proyecto.':'')+(x.olvidados?' No se listan '+x.olvidados+' proyectos sin cerrar con más de '+RP_OLVIDO+' días sin enviar.':'')));
+}
+function vProyectosMinados(z){
+  const ultimo=ymdIso(YMAX),lunUlt=rpLunes(ultimo);
+  if(!eRP.lunes)eRP.lunes=psDia(lunUlt,6)<=ultimo?lunUlt:psDia(lunUlt,-7);
+  const pintar=()=>{const x=rpDatos(eRP.lunes),ir7=n=>{eRP.lunes=psDia(eRP.lunes,n);eRP.todos=false;pintar();};
+    reemplazar(z,h('div',{class:'filtros'},h('button',{class:'btn','aria-label':'Semana anterior',onclick:()=>ir7(-7)},'‹ Anterior'),
+      h('label',{},'Semana del ',h('input',{type:'date',value:eRP.lunes,max:ultimo,onchange:e=>{if(e.target.value&&e.target.value<=ultimo){eRP.lunes=rpLunes(e.target.value);eRP.todos=false;}pintar();}})),
+      h('button',{class:'btn',disabled:eRP.lunes>=lunUlt,onclick:()=>ir7(7)},'Siguiente ›'),
+      h('button',{class:'btn btn-pri',disabled:!x.movidos.length,onclick:()=>abrirInformeImprimible(rpInforme(x,true),'Vista previa de mineral a planta')},'Descargar PDF'),
+      h('button',{class:'btn',disabled:!x.P.length,onclick:()=>descargar('mineral_a_planta_'+x.lunes+'_'+x.corte+'.csv',aCSV(['Proyecto','Estado','Planta','Enviado en la semana (t)','Enviado acumulado (t)','Mineral del plan (t)','Avance %','Días sin enviar'],x.P.map(p=>[p.proy,RP_EST[p.est][0],p.pt,p.sem.toFixed(1),p.ac.toFixed(1),p.pl?p.pl.toFixed(1):'',p.c==null?'':(p.c*100).toFixed(1),p.quieto])))},'Lista completa (CSV)')),
+      x.movidos.length?rpInforme(x,false):h('p',{class:'vacio'},'No hay mineral enviado a planta en esa semana.'));};
+  eRP.pintar=pintar;pintar();
+}
+let modoProduccion = 'proyectos';
 const periodoAnalisis = {desde:'',hasta:''};
 function vProduccionDiariaSemanal(z) {
- const PESTANAS=[['diario','Análisis diario','analisis'],['semanal','Programa semanal','programa'],['kpi','KPI de calidad','kpi-calidad'],['chancado','Chancado mensual','ccm-historico']];
+ const PESTANAS=[['proyectos','Mineral a planta','analisis'],['diario','Análisis diario','analisis'],['semanal','Programa semanal','programa'],['kpi','KPI de calidad','kpi-calidad'],['chancado','Chancado mensual','ccm-historico']];
  const zonas=Object.fromEntries(PESTANAS.map(([id])=>[id,h('div')])), montado=new Set();
  const selector=h('nav',{class:'filtros','aria-label':'Vista de producción'});
  const activo=()=>actual==='analisis'&&selector.isConnected;
@@ -1078,6 +1162,7 @@ function vProduccionDiariaSemanal(z) {
    }
    if(montado.has(modo))return;
    montado.add(modo);
+   if(modo==='proyectos')vProyectosMinados(zonas.proyectos);
    if(modo==='semanal')vPrograma(zonas.semanal,(desde,hasta)=>{
      abrir('diario',{desde,hasta});
      window.scrollTo(0,0);
@@ -2027,7 +2112,7 @@ let actual = 'dashboard';
 let modoCarga='rdp';
 function rutaVistaActual() {
  if(actual==='importar'&&modoCarga==='ccm')return 'ccm';
- if(actual==='analisis'&&modoProduccion!=='diario')return {semanal:'programa',kpi:'kpi-calidad',chancado:'ccm-historico'}[modoProduccion];
+ if(actual==='analisis'&&modoProduccion!=='proyectos')return {diario:'analisis-diario',semanal:'programa',kpi:'kpi-calidad',chancado:'ccm-historico'}[modoProduccion];
  return actual;
 }
 function vReportesRdpCcm(z) {
@@ -2067,7 +2152,7 @@ function ir(id) {
   if (id === 'poligonos') id = 'mapa';
   if (id === 'ccm') { modoCarga='ccm'; id='importar'; }
   else if (id === 'importar') modoCarga='rdp';
-  const pestanaProd = { programa: 'semanal', 'kpi-calidad': 'kpi', 'ccm-historico': 'chancado', analisis: 'diario' }[id];
+  const pestanaProd = { programa: 'semanal', 'kpi-calidad': 'kpi', 'ccm-historico': 'chancado', 'analisis-diario': 'diario', analisis: 'proyectos' }[id];
   if (pestanaProd) { modoProduccion = pestanaProd; id = 'analisis'; }
   if (id === 'seguimiento') { eD.modo = 'seguimiento'; id = 'dashboard'; }
   if (id === 'flujo') id = 'control';
@@ -2146,7 +2231,7 @@ function irProyecto(p) {
 /* ---------- Dashboard ---------- */
 const eD = { modo: 'general', mina: '', banco: '', proy: '', sp: '' };
 function vDashboard(z) {
- z.append(h('div',{class:'panel-cab'},h('button',{class:'btn btn-pri',onclick:()=>ir('control')},'Abrir control operativo'),h('button',{class:'btn',onclick:()=>ir('analisis')},'Tonelaje y leyes RDP / CCM')));
+ z.append(h('div',{class:'panel-cab'},h('button',{class:'btn btn-pri',onclick:()=>ir('control')},'Abrir control operativo'),h('button',{class:'btn',onclick:()=>ir('analisis-diario')},'Tonelaje y leyes RDP / CCM')));
   const zona = h('div', { style: { display: 'flex', flexDirection: 'column', gap: '1rem' } });
   /* El plano va al centro del tablero y sigue la misma selección de mina / banco / proyecto.
      Se crea una sola vez: al repintar, el nodo se mueve y conserva la topografía ya decodificada.
@@ -3944,7 +4029,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 165, APP_ETIQUETA = '12.45';
+const APP_VERSION = 166, APP_ETIQUETA = '12.46';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -5980,6 +6065,37 @@ function cnBotaderoPendiente(L){
     if(sin>1e-6){pend+=sin;const f=ymdIso(r[F.YMD]);if(!primera||f<primera)primera=f;}}
   return {pend,primera};
 }
+/* Cambiar o quitar algo ya asignado se pregunta dos veces. Todos los guardados de Stockpiles y Conciliación pasan por aquí. */
+function cnPreguntar(pasos){
+  return new Promise(ok=>{
+    let i=0,res=false;const d=h('dialog',{class:'cn-dlg','aria-label':'Confirmar cambio'});
+    const fin=v=>{res=v;d.close();};
+    const paso=()=>{const x=pasos[i],no=h('button',{class:'btn',type:'button',onclick:()=>fin(false)},'No, dejarlo como está');
+      reemplazar(d,h('p',{class:'nota'},pasos.length>1?'Pregunta '+(i+1)+' de '+pasos.length:'Última confirmación'),h('h3',{},x.titulo),...x.lineas.map(l=>h('p',{},l)),
+        h('div',{class:'filtros'},no,h('button',{class:'btn '+(i===pasos.length-1?'cn-rojo':'btn-pri'),type:'button',onclick:()=>{if(++i<pasos.length)paso();else fin(true);}},x.si)));no.focus();};
+    d.addEventListener('close',()=>{d.remove();ok(res);});document.body.append(d);d.showModal();paso();
+  });
+}
+const cnNomCancha=c=>c===CN_BOT?'Botadero':(cnCanchas().find(x=>x.c===c)||{}).n||c;
+const cnCancelado=()=>new Error('No se cambió nada: la asignación sigue igual.');
+async function cnGuardarLey(o){
+  const p=o.p,D0=CN.datos||{},mismo=l=>l.cancha===p.cancha&&cnClave(l.proyecto)===cnClave(p.proyecto);
+  const solo=p.origen==='solo_bloque',antes=solo?(D0.bloques||[]).find(mismo):p.parte!=null?null:(D0.leyes||[]).filter(l=>mismo(l)&&l.parte==null).pop();
+  if(antes){
+    const a=solo?'Bloque '+antes.bloques.join(' + '):'Fe '+cnFmt(antes.fe,2)+' % · '+(antes.fuente||''),n0=solo?'Bloque '+(p.bloques||[]).join(' + '):p.origen==='bloque'?'Ley del bloque '+(p.bloques||[]).join(' + '):'Fe '+cnFmt(p.fe,2)+' % · '+(p.fuente||'');
+    const que=solo?'bloque asignado':'ley asignada',donde=p.proyecto+' en '+cnNomCancha(p.cancha);
+    if(!await cnPreguntar([{titulo:donde+' ya tiene '+que,lineas:['Ahora: '+a,'Nuevo: '+n0,'¿Quieres cambiarlo?'],si:'Sí, cambiar'},
+      {titulo:'¿Seguro que quieres cambiar '+donde+'?',lineas:['Pasará de «'+a+'» a «'+n0+'». Las toneladas de la conciliación pueden moverse.'],si:'Confirmar el cambio'}]))throw cnCancelado();
+  }
+  return rpc('am_cancha_ley_guardar',o);
+}
+async function cnAnularLey(o,directo){
+  const D0=CN.datos||{},l=[...(D0.leyes||[]),...(D0.bloques||[])].find(x=>x.id===o.p_id);
+  const txt=l?l.proyecto+' en '+cnNomCancha(l.cancha)+(l.parte!=null?' · '+t(l.parte)+' t':'')+(l.fuente?' · '+l.fuente:''):'';
+  if(!await cnPreguntar([...(directo?[{titulo:'¿Quitar lo asignado?',lineas:[txt].filter(Boolean),si:'Sí, quitar'}]:[]),{titulo:'¿Seguro que quieres quitar esta asignación?',lineas:[txt,'Ese tonelaje volverá a quedar pendiente.'].filter(Boolean),si:'Confirmar, quitar'}]))throw cnCancelado();
+  return rpc('am_cancha_ley_anular',o);
+}
+const cnListo=txt=>h('span',{class:'pill ok'},'✓ '+txt);
 function panelBotadero(m,L,repintar){
   if(!m.proy||!CN.datos)return null;
   const {pend,primera}=cnBotaderoPendiente(L);
@@ -5989,17 +6105,17 @@ function panelBotadero(m,L,repintar){
   if(!CN.bot||CN.bot.modelo!==m.codigo)CN.bot={modelo:m.codigo,sel:new Set(),ton:{},parte:'',aviso:'',abierto:false,quitar:null};
   const e=CN.bot;
   const recargar=async()=>{CN.datos=await rpc('am_canchas');};
-  const quitar=async l=>{try{await rpc('am_cancha_ley_anular',{p_id:l.id});e.quitar=null;await recargar();}catch(err){e.aviso=mensajeError(err);}repintar();};
-  const lista=asign.map(l=>h('div',{class:'cn-parte'},t(l.parte)+' t → '+l.fuente+' ',
+  const quitar=async l=>{try{await cnAnularLey({p_id:l.id});e.quitar=null;await recargar();}catch(err){e.aviso=mensajeError(err);}repintar();};
+  const lista=asign.map(l=>h('div',{class:'cn-parte'},h('b',{class:'cn-chk'},'✓ '),t(l.parte)+' t → '+l.fuente+' ',
     !puedeQ?null:e.quitar===l.id?[h('button',{class:'btn btn-mini',onclick:()=>quitar(l)},'Sí, quitar'),h('button',{class:'btn btn-mini',onclick:()=>{e.quitar=null;repintar();}},'No')]
       :h('button',{class:'btn btn-mini',onclick:()=>{e.quitar=l.id;repintar();}},'Quitar')));
   const ldesm=async()=>{e.guardando=true;repintar();
-    try{await rpc('am_cancha_ley_guardar',{p:{cancha:CN_BOT,proyecto:m.proy,desde:primera,origen:'manual',fuente:CN_LEY_DESM.fuente,fe:CN_LEY_DESM.fe,feo:CN_LEY_DESM.feo,s:CN_LEY_DESM.s,cu:CN_LEY_DESM.cu,zn:CN_LEY_DESM.zn,sfes:null,parte:Math.round(pend*1000)/1000}});
+    try{await cnGuardarLey({p:{cancha:CN_BOT,proyecto:m.proy,desde:primera,origen:'manual',fuente:CN_LEY_DESM.fuente,fe:CN_LEY_DESM.fe,feo:CN_LEY_DESM.feo,s:CN_LEY_DESM.s,cu:CN_LEY_DESM.cu,zn:CN_LEY_DESM.zn,sfes:null,parte:Math.round(pend*1000)/1000}});
       CN.bot=null;await recargar();}
     catch(err){e.guardando=false;e.confLC=false;e.aviso=mensajeError(err);}
     repintar();};
   const cab=h('div',{class:'filtros cn-reparto'},h('strong',{},'A* enviado a botadero'),
-    h('span',{class:pend>0.5?'cn-pend':'cn-ok'},pend>0.5?t(pend)+' t sin bloque':'Todo asignado'),
+    pend>0.5?h('span',{class:'cn-pend'},t(pend)+' t sin bloque'):cnListo('Todo asignado'),
     pend>0.5&&puedeG&&!e.abierto&&(m.bloques||[]).length?h('button',{class:'btn btn-pri',onclick:()=>{e.abierto=true;e.aviso='';repintar();}},'Asignar bloque'):null,
     pend>0.5&&puedeG&&!e.abierto&&!(m.bloques||[]).some(b=>b.dest==='Botadero')?(e.confLC
       ?[h('span',{class:'nota'},'Fe '+CN_LEY_DESM.fe+' · FeO '+CN_LEY_DESM.feo+' · S '+CN_LEY_DESM.s+' · Cu '+CN_LEY_DESM.cu+' · Zn '+CN_LEY_DESM.zn+' a '+t(pend)+' t. ¿Confirmas?'),
@@ -6020,7 +6136,7 @@ function panelBotadero(m,L,repintar){
     if(reparte&&Math.abs(falta)>1){e.aviso='El reparto suma '+t(repartido)+' t, pero vas a asignar '+t(objetivo)+' t.';repintar();return;}
     e.guardando=true;repintar();
     try{
-      await rpc('am_cancha_ley_guardar',{p:{cancha:CN_BOT,proyecto:m.proy,desde:primera,origen:'bloque',modelo:m.codigo,bloques:elegidos.map(b=>b.gb),
+      await cnGuardarLey({p:{cancha:CN_BOT,proyecto:m.proy,desde:primera,origen:'bloque',modelo:m.codigo,bloques:elegidos.map(b=>b.gb),
         parte:Math.round(objetivo*1000)/1000,...(reparte?{toneladas:Object.fromEntries(elegidos.map(b=>[b.gb,tonDe(b)]))}:{})}});
       CN.bot=null;await recargar();
     }catch(err){e.guardando=false;e.aviso=mensajeError(err);}
@@ -6062,7 +6178,7 @@ function cnEditorSolo(o){
     if(elegidos.some(g=>!(num(st.v[g])>0))){st.aviso='Las toneladas deben ser números mayores que cero.';repintar();return;}
     if(suma>total+1){st.aviso='Asignas '+t(suma)+' t, pero el A* es '+t(total)+' t.';repintar();return;}
     st.guardando=true;st.aviso='';repintar();
-    try{await rpc('am_cancha_ley_guardar',{p:{cancha,proyecto:proy,desde:primera,origen:'solo_bloque',bloques:elegidos,
+    try{await cnGuardarLey({p:{cancha,proyecto:proy,desde:primera,origen:'solo_bloque',bloques:elegidos,
         toneladas:Object.fromEntries(elegidos.map(g=>[g,Math.round(num(st.v[g])*1000)/1000])),fuente:'Bloque asignado a mano'}});
       CN.datos=await rpc('am_canchas');st.cerrar&&st.cerrar();}
     catch(err){st.aviso=mensajeError(err);}st.guardando=false;repintar();};
@@ -6096,9 +6212,9 @@ function panelStockA(m,L,repintar){
   const guardar=async g=>{const bq=String(e.v[g.s.c]||'').trim().toUpperCase();
     if(!bq){e.aviso='Elige el bloque para '+g.s.n+'.';repintar();return;}
     e.guardando=g.s.c;e.aviso='';repintar();
-    try{await rpc('am_cancha_ley_guardar',{p:{cancha:g.s.c,proyecto:m.proy,desde:g.primera,origen:'solo_bloque',bloques:[bq],fuente:'Bloque asignado a mano'}});delete e.v[g.s.c];CN.datos=await rpc('am_canchas');}
+    try{await cnGuardarLey({p:{cancha:g.s.c,proyecto:m.proy,desde:g.primera,origen:'solo_bloque',bloques:[bq],fuente:'Bloque asignado a mano'}});delete e.v[g.s.c];CN.datos=await rpc('am_canchas');}
     catch(err){e.aviso=mensajeError(err);}e.guardando='';repintar();};
-  const quitar=async l=>{try{await rpc('am_cancha_ley_anular',{p_id:l.id});e.quitar=null;CN.datos=await rpc('am_canchas');}catch(err){e.aviso=mensajeError(err);}repintar();};
+  const quitar=async l=>{try{await cnAnularLey({p_id:l.id});e.quitar=null;CN.datos=await rpc('am_canchas');}catch(err){e.aviso=mensajeError(err);}repintar();};
   const filasS=[...porC.values()].map(g=>{
     const l=(CN.datos.bloques||[]).find(b=>b.cancha===g.s.c&&cnClave(b.proyecto)===cnClave(m.proy));
     return h('div',{class:'filtros cn-reparto'},
@@ -6276,21 +6392,21 @@ function vCanchasLeyes(z){
     const mBot=CN.fProy?MODELOS.find(mm=>mm.proy&&cnClave(mm.proy)===CN.fProy):null;
     const nodoBot=CN.fProy&&resBot.length?(mBot?panelBotadero(mBot,resBot[0].L,pintar):panelBotadero({codigo:'SIN-MODELO',proy:CN.fProy,bloques:[]},resBot[0].L,pintar)):null;
     const buscador=coPanel('Pendientes por asignar',
-      h('p',{class:'nota'},'Elige mina, nivel y proyecto: te muestro lo que falta (canchas y botaderos) y desde ahí asignas el bloque y la ley.'),
+      h('p',{class:'nota'},'Elige mina, nivel y proyecto: te muestro lo que falta (canchas y botaderos) y desde ahí asignas el bloque y la ley. En la lista de proyectos, ✓ es completo y ● le falta algo.'),
       h('div',{class:'filtros'},
         selB('Mina',CN.fMina||'',minasB.map(m=>[m,'Mina '+etqMina(m)]),v=>{CN.fMina=v;CN.fNivel='';CN.fProy='';},'Elige…'),
         selB('Nivel',CN.fNivel||'',nivelesB.map(b=>[b,b]),v=>{CN.fNivel=v;CN.fProy='';},CN.fMina?'Todos':'—'),
-        selB('Proyecto',CN.fProy||'',proysB.map(pr=>[pr,pr]),v=>{CN.fProy=v;},CN.fMina?'Todos':'—')),
+        selB('Proyecto',CN.fProy||'',proysB.map(pr=>[pr,(candB.some(f=>f.p.proy===pr&&faltaF(f)>0)||candBot.some(b=>b.proy===pr&&b.pend>0.5)?'● ':'✓ ')+pr]),v=>{CN.fProy=v;},CN.fMina?'Todos':'—')),
       !CN.fMina?h('p',{class:'nota'},'Elige una mina para empezar.')
         :(resB.length||(!CN.fProy&&resBot.length))?h('div',{class:'tabla-caja'},h('table',{},h('thead',{},h('tr',{},['Destino','Proyecto','Pendiente (t)','Bloque asignado',''].map(c=>h('th',{},c)))),
           h('tbody',{},resB.map(f=>{const sb=((CN.datos&&CN.datos.bloques)||[]).find(b=>b.cancha===f.x.s.c&&cnClave(b.proyecto)===f.p.proy);
-            return h('tr',{class:faltaF(f)>0?'cn-falta':''},h('td',{},f.x.s.n),h('td',{},h('strong',{},f.p.proy)),
-              h('td',{class:'num'},faltaF(f)>0?[f.p.sinLey>0?h('div',{},h('span',{class:'cn-pend'},t(f.p.sinLey)+(f.p.soloBloque?' sin bloque':' sin ley'))):null,f.p.pendBloque>0.5&&!f.p.soloBloque?h('div',{},h('span',{class:'cn-pend'},t(f.p.pendBloque)+' sin bloque')):null]:h('span',{class:'cn-ok'},'Completo')),
-              h('td',{},sb?sb.bloques.join(' + '):'—'),
+            return h('tr',{class:faltaF(f)>0?'cn-falta':'cn-hecho'},h('td',{},f.x.s.n),h('td',{},h('strong',{},f.p.proy)),
+              h('td',{class:'num'},faltaF(f)>0?[f.p.sinLey>0?h('div',{},h('span',{class:'cn-pend'},t(f.p.sinLey)+(f.p.soloBloque?' sin bloque':' sin ley'))):null,f.p.pendBloque>0.5&&!f.p.soloBloque?h('div',{},h('span',{class:'cn-pend'},t(f.p.pendBloque)+' sin bloque')):null]:cnListo('Completo')),
+              h('td',{},sb?(f.p.pendBloque>0.5?sb.bloques.join(' + '):cnListo('Bloque '+sb.bloques.join(' + '))):'—'),
               h('td',{class:'filtros'},puedeG2?[h('button',{class:'btn'+(sb&&!(f.p.pendBloque>0.5)?'':' btn-pri'),onclick:()=>irA(f,'asig')},sb?'Cambiar bloque':'Elegir bloque'),
                 f.p.soloBloque?null:h('button',{class:'btn'+(f.p.sinLey>0?' btn-pri':''),onclick:()=>{irA(f,'proy');editar(f.x,f.p);}},f.p.sinLey>0?'Poner ley':'Cambiar ley')]:null));}),
-            CN.fProy?null:resBot.map(b=>h('tr',{class:'cn-falta'},h('td',{},'Botaderos (desmonte)'),h('td',{},h('strong',{},b.proy)),
-              h('td',{class:'num'},b.pend>0.5?h('span',{class:'cn-pend'},t(b.pend)+' sin bloque'):h('span',{class:'cn-ok'},'Completo')),h('td',{},'—'),
+            CN.fProy?null:resBot.map(b=>h('tr',{class:b.pend>0.5?'cn-falta':'cn-hecho'},h('td',{},'Botaderos (desmonte)'),h('td',{},h('strong',{},b.proy)),
+              h('td',{class:'num'},b.pend>0.5?h('span',{class:'cn-pend'},t(b.pend)+' sin bloque'):cnListo('Completo')),h('td',{},'—'),
               h('td',{},puedeG2?h('button',{class:'btn btn-pri',onclick:()=>{CN.fProy=b.proy;CN.verDetalle=false;CN.sim=CN.sim||{};CN.sim.foco=b.proy;pintar();}},'Elegir bloque'):null))))))
         :(CN.fProy&&nodoBot?null:h('p',{class:'nota'},'No falta nada en esta selección.')),
       nodoBot);
@@ -6320,7 +6436,7 @@ function vCanchasLeyes(z){
     const repartido=elegidos.reduce((a,b)=>a+(tonDe(b)||0),0),falta=objetivo-repartido;
     const enviar=async cuerpo=>{
       e.guardando=true;e.aviso='';pintar();
-      try{await rpc('am_cancha_ley_guardar',{p:cuerpo});CN.edita=null;CN.datos=await rpc('am_canchas');}
+      try{await cnGuardarLey({p:cuerpo});CN.edita=null;CN.datos=await rpc('am_canchas');}
       catch(err){e.guardando=false;e.aviso=mensajeError(err);}
       pintar();
     };
@@ -6397,7 +6513,7 @@ function vCanchasLeyes(z){
       h('div',{class:'filtros'},h('button',{class:'btn btn-pri',type:'submit',disabled:e.guardando||(e.modo==='bloque'&&!bloques.length)?'':null},e.guardando?'Guardando…':'Guardar ley'),h('button',{class:'btn',type:'button',onclick:()=>{CN.edita=null;pintar();}},'Cancelar')));
   }
   async function quitarParte(l){
-    try{await rpc('am_cancha_ley_anular',{p_id:l.id});CN.quitar=null;CN.datos=await rpc('am_canchas');}
+    try{await cnAnularLey({p_id:l.id});CN.quitar=null;CN.datos=await rpc('am_canchas');}
     catch(err){CN.avisoQuitar=mensajeError(err);}
     pintar();
   }
@@ -6427,9 +6543,9 @@ function vCanchasLeyes(z){
     const guardar=async g=>{const bq=String(E.v[g.proy]||'').trim().toUpperCase();
       if(!/^[A-Z0-9][A-Z0-9_.\- ]{0,19}$/.test(bq)||adBloque(bq)===''){E.aviso='Escribe o elige un bloque válido para '+g.proy+' (ej.: A, B, C).';pintar();return;}
       E.guardando=g.proy;E.aviso='';pintar();
-      try{await rpc('am_cancha_ley_guardar',{p:{cancha:x.s.c,proyecto:g.proy,desde:g.primera,origen:'solo_bloque',bloques:[bq],fuente:'Bloque asignado a mano'}});delete E.v[g.proy];CN.datos=await rpc('am_canchas');}
+      try{await cnGuardarLey({p:{cancha:x.s.c,proyecto:g.proy,desde:g.primera,origen:'solo_bloque',bloques:[bq],fuente:'Bloque asignado a mano'}});delete E.v[g.proy];CN.datos=await rpc('am_canchas');}
       catch(err){E.aviso=mensajeError(err);}E.guardando='';pintar();};
-    const quitar=async l=>{try{await rpc('am_cancha_ley_anular',{p_id:l.id});E.quitar=null;CN.datos=await rpc('am_canchas');}catch(err){E.aviso=mensajeError(err);}pintar();};
+    const quitar=async l=>{try{await cnAnularLey({p_id:l.id});E.quitar=null;CN.datos=await rpc('am_canchas');}catch(err){E.aviso=mensajeError(err);}pintar();};
     const filasT=lista.map(g=>{
       const l=((CN.datos&&CN.datos.bloques)||[]).find(b=>b.cancha===x.s.c&&cnClave(b.proyecto)===g.proy);
       const bs=cnBloques(x.s.c,g.proy,g.mats),idl='sb-'+x.s.c+'-'+g.proy;
@@ -6506,16 +6622,16 @@ function vCanchasLeyes(z){
     const guardar=async(g,bl,tons)=>{
       E.guardando=g.proy;E.aviso='';E.ok='';pintar();
       try{const p={cancha:x.s.c,proyecto:g.proy,desde:g.primera,origen:'solo_bloque',bloques:bl,fuente:'Bloque asignado a mano'};if(tons)p.toneladas=tons;
-        await rpc('am_cancha_ley_guardar',{p});CN.datos=await rpc('am_canchas');E.ok='Guardado: '+g.proy+' → bloque '+bl.join(' + ')+'.';}
+        await cnGuardarLey({p});CN.datos=await rpc('am_canchas');E.ok='Guardado: '+g.proy+' → bloque '+bl.join(' + ')+'.';}
       catch(err){E.aviso=mensajeError(err);}
       E.guardando='';pintar();};
     const usarCCM=(g,p)=>{const en=Object.entries(p.porB).filter(([,v])=>v>0);
       return guardar(g,en.map(([k])=>k),en.length>1?Object.fromEntries(en.map(([k,v])=>[k,Math.round(v*1000)/1000])):null);};
-    const quitar=async l=>{try{await rpc('am_cancha_ley_anular',{p_id:l.id});E.quitar=null;E.ok='Se quitó el bloque.';CN.datos=await rpc('am_canchas');}catch(err){E.aviso=mensajeError(err);}pintar();};
+    const quitar=async l=>{try{await cnAnularLey({p_id:l.id});E.quitar=null;E.ok='Se quitó el bloque.';CN.datos=await rpc('am_canchas');}catch(err){E.aviso=mensajeError(err);}pintar();};
     const faltan=lista.filter(g=>!soloDe(g)),conCCM=faltan.filter(g=>sugDe(g));
     const todosCCM=async()=>{E.guardando='todos';E.aviso='';E.ok='';E.conf=false;pintar();let n=0;
       try{for(const g of conCCM){const p=sugDe(g),en=Object.entries(p.porB).filter(([,v])=>v>0);
-          await rpc('am_cancha_ley_guardar',{p:{cancha:x.s.c,proyecto:g.proy,desde:g.primera,origen:'solo_bloque',bloques:en.map(([k])=>k),...(en.length>1?{toneladas:Object.fromEntries(en.map(([k,v])=>[k,Math.round(v*1000)/1000]))}:{}),fuente:'Bloque asignado a mano'}});n++;}
+          await cnGuardarLey({p:{cancha:x.s.c,proyecto:g.proy,desde:g.primera,origen:'solo_bloque',bloques:en.map(([k])=>k),...(en.length>1?{toneladas:Object.fromEntries(en.map(([k,v])=>[k,Math.round(v*1000)/1000]))}:{}),fuente:'Bloque asignado a mano'}});n++;}
         E.ok='Guardado el bloque del CCM en '+n+' proyecto'+(n===1?'':'s')+'.';}
       catch(err){E.aviso=(n?'Se guardaron '+n+'. ':'')+mensajeError(err);}
       CN.datos=await rpc('am_canchas');E.guardando='';pintar();};
@@ -6656,18 +6772,18 @@ function vCanchasLeyes(z){
       S.guardando=true;S.aviso='';pintar();
       try{
         if(S.ley==='ccm'){
-          await rpc('am_cancha_ley_guardar',{p:{cancha:x.s.c,proyecto:g.proy,desde:g.primera,origen:'solo_bloque',bloques:el.map(b=>b.gb),toneladas:Object.fromEntries(el.map(b=>[b.gb,Math.round(Number(S.v[b.gb])*1000)/1000])),fuente:'Bloque asignado a mano'}});
+          await cnGuardarLey({p:{cancha:x.s.c,proyecto:g.proy,desde:g.primera,origen:'solo_bloque',bloques:el.map(b=>b.gb),toneladas:Object.fromEntries(el.map(b=>[b.gb,Math.round(Number(S.v[b.gb])*1000)/1000])),fuente:'Bloque asignado a mano'}});
         }else for(const b of el){
           const p={cancha:x.s.c,proyecto:g.proy,desde:g.primeraPend,parte:Math.round(Number(S.v[b.gb])*1000)/1000};
           if(S.ley==='bloque')Object.assign(p,{origen:'bloque',modelo:m.codigo,bloques:[b.gb]});
           else{Object.assign(p,{origen:'manual',bloques:[b.gb],fuente:String(S.manual.fuente||'').trim()||'A mano'});for(const k of LM){const q=String(S.manual[k]??'').trim();p[k]=q===''?null:Number(q);}}
-          await rpc('am_cancha_ley_guardar',{p});
+          await cnGuardarLey({p});
         }
         CN.datos=await rpc('am_canchas');S.v=null;S.ok='Guardado: '+t(su)+' t de '+g.proy+'.';
       }catch(err){S.aviso=mensajeError(err);}
       S.guardando=false;pintar();
     };
-    const quitarSolo=async()=>{if(!solo)return;try{await rpc('am_cancha_ley_anular',{p_id:solo.id});CN.datos=await rpc('am_canchas');S.v=null;S.ok='Se quitó el bloque asignado de '+g.proy+'.';}catch(err){S.aviso=mensajeError(err);}pintar();};
+    const quitarSolo=async()=>{if(!solo)return;try{await cnAnularLey({p_id:solo.id},true);CN.datos=await rpc('am_canchas');S.v=null;S.ok='Se quitó el bloque asignado de '+g.proy+'.';}catch(err){S.aviso=mensajeError(err);}pintar();};
     const izq=h('div',{class:'as-lista'},h('div',{class:'nota'},x.s.n+' · con A*'),lista.map(z=>{
       const pr=S.ccm?proponer(z):null,sz=((CN.datos&&CN.datos.bloques)||[]).find(b=>b.cancha===x.s.c&&cnClave(b.proyecto)===z.proy);
       const est=sz?['Con bloque','ok']:pr&&pr.cubre>0.5?['Propuesta del CCM','ok']:S.ccm?['Sin datos','gris']:['…','gris'];
