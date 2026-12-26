@@ -659,8 +659,30 @@ const nombreDestino = (c, serie) => { const tipo = destTipo(c, serie);
   if (tipo === 'planta') return /planta/i.test(CAT.destino[c] || '') ? CAT.destino[c] : 'Planta ' + c;
   return 'Botadero ' + c; };
 let YMIN, YMAX, RDP_DE_PROY, PROYECTOS;
+/* El RDP a veces escribe el mismo proyecto como 14-440-02 y otras como 14-440-2. Se tratan como uno solo:
+   manda el código que tiene modelo; si ninguno lo tiene, el más completo. */
+let PROY_ALIAS = new Map();
+function unificarProyectos() {
+  PROY_ALIAS = new Map();
+  const G = new Map(), conModelo = new Set(MODELOS.map(m => m.proy).filter(Boolean));
+  const ver = c => { if (!c) return; const k = cnClave(c); if (!G.has(k)) G.set(k, new Set()); G.get(k).add(c); };
+  D.proy.forEach(ver); conModelo.forEach(ver);
+  if (Array.isArray(ALIMENTACION_CCM)) ALIMENTACION_CCM.forEach(c => ver(c.proyecto));
+  for (const v of G.values()) {
+    if (v.size < 2) continue;
+    const L = [...v].sort((a, b) => conModelo.has(b) - conModelo.has(a) || b.length - a.length);
+    L.slice(1).forEach(c => PROY_ALIAS.set(c, L[0]));
+  }
+  if (!PROY_ALIAS.size) return;
+  const destino = new Map();
+  D.proy.forEach((c, i) => { const bueno = PROY_ALIAS.get(c); if (!bueno) return;
+    const j = D.proy.indexOf(bueno); if (j < 0) { D.proy[i] = bueno; return; } destino.set(i, j); });
+  if (destino.size) { filas.forEach(r => { if (destino.has(r[F.PROY])) r[F.PROY] = destino.get(r[F.PROY]); }); destino.forEach((j, i) => { D.proy[i] = ''; }); }
+  if (Array.isArray(ALIMENTACION_CCM)) ALIMENTACION_CCM = ALIMENTACION_CCM.map(c => PROY_ALIAS.has(c.proyecto) ? { ...c, proyecto: PROY_ALIAS.get(c.proyecto) } : c);
+}
 function prepararDatos(vivo) {
   D = S.dic; filas = S.filas;
+  unificarProyectos();
   filas.forEach(r => { const m = S.meses[r[F.MES]]; r[F.YMD] = m.anio * 10000 + m.mes * 100 + r[F.DIA]; });
   reconstruirEjecucion();
   const fechas = [...filas, ...filasOficiales].map(r => r[F.YMD]);
@@ -4029,7 +4051,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 168, APP_ETIQUETA = '12.48';
+const APP_VERSION = 169, APP_ETIQUETA = '12.49';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -4232,7 +4254,7 @@ async function cargarCierres() {
   if (!conectado()) { CIERRES = new Map(); return; }
   try {
     const l = await rpc('am_cierres');
-    CIERRES = new Map((Array.isArray(l) ? l : []).map(x => [x.proy, x]));
+    CIERRES = new Map((Array.isArray(l) ? l : []).map(x => [PROY_ALIAS.get(x.proy) || x.proy, x]));
   } catch (e) { CIERRES = new Map(); }
 }
 
