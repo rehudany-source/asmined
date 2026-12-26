@@ -37,9 +37,6 @@
 </style>
 <style>
 .co-periodo{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem;margin-bottom:1rem}
-.co-desplegable{margin:1rem 0}
-.co-desplegable>summary{cursor:pointer;font-weight:600}
-.co-desplegable[open]>.co-cuerpo{margin-top:.75rem}
 </style>
 <style>
 .rec-semana-tendencia{display:grid;gap:.8rem;margin:.8rem 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
@@ -49,12 +46,8 @@
 .rec-semana-serie .rec-ccm::-webkit-meter-optimum-value{background:#167a60}
 </style>
 <style>
-.co-detalle-contenido{display:grid;gap:.85rem;margin-top:.85rem}
 .co-historial>summary{cursor:pointer}
 .co-historial[open]>summary{margin-bottom:.6rem}
-.co-revisar{padding:0;background:transparent;border:0;text-align:left}
-.co-revisar .kpi{height:100%;outline-offset:-2px}
-.co-revisar:hover .kpi{outline:1px solid var(--primario)}
 </style>
 <style>
 nav[aria-label="Alarmas y seguimiento"]{margin-bottom:1rem}
@@ -1542,7 +1535,6 @@ function vAnalisisDiario(z,periodo){
 
     panelComparacion(),
     panel('Alimentación / chancado · leyes CCM separadas',tabla(['Origen CCM','Tonelaje CCM (t)','Fe (%)','FeO (%)','S cabecera (%)','Cu (%)','Zn (%)'],ccmResumen),h('p',{class:'nota'},'* Promedio parcial: hay tonelaje sin esa ley. Estos valores reportados por CCM no sustituyen las leyes in situ del minado.')),
-    panel('Trazabilidad CCM',puede('am_ccm_importar')?h('button',{class:'btn',onclick:()=>ir('ccm')},'Importar Excel CCM'):null,h('p',{class:'nota'},(datos.fuentes||[]).map(f=>f.nombre_archivo+' · '+f.hoja_datos+' · '+f.periodo_desde+' a '+f.periodo_hasta).join(' | ')||'Sin archivo CCM importado.'),h('details',{},h('summary',{},'Ver '+datos.ccm.length+' registros originales del período'),tabla(['Fila Excel','Turno','Origen','Banco','Proyecto','Bloque','CCM (t)','POBL (t)','Fe BL in situ','POAL (t)','Fe AL in situ','Fe reportado','Observaciones'],datos.ccm.map(r=>[r.fila_excel,r.turno,r.origen,r.banco,r.proyecto,r.bloque,num(r.ton),num(r.pobl_t),ley(r.fe_insitu_bl),num(r.poal_t),ley(r.fe_insitu_al),ley(r.fe_rep),(r.observaciones||[]).join('; ')]))))
    );
  }
  async function cargar(){const id=++solicitud;estado.textContent='Consultando RDP y CCM…';reemplazar(cuerpo);datos=null;res=null;exportar.disabled=true;exportarDiferencias.disabled=true;informePDF.disabled=true;try{
@@ -1554,7 +1546,7 @@ function vAnalisisDiario(z,periodo){
    if(id!==solicitud||actual!=='analisis'||!z.isConnected)return;if(!Array.isArray(lista)||!lista.every(x=>Array.isArray(x.datos?.rdp)&&Array.isArray(x.datos?.ccm)))throw Error('Respuesta incompleta del servidor.');
    const dias=lista.map(x=>({fecha:x.fecha,datos:{...x.datos,ccm:x.datos.ccm.filter(c=>['14','14A','5','C101','STOCKP4'].includes(adNorm(c.origen)))}}));datos={desde,hasta,dias,ccm:dias.flatMap(x=>x.datos.ccm),ccmCompleto:lista.flatMap(x=>x.datos.ccm),fuentes:dias[0]?.datos.fuentes||[]};fecha=desde;pintar();exportar.disabled=false;exportarDiferencias.disabled=false;informePDF.disabled=false;estado.textContent='Período: '+desde+' al '+hasta+' · '+dias.length+' días · '+datos.ccmCompleto.length+' registros CCM. Los días sin registros no se consideran cero.';
  }catch(e){if(id===solicitud&&actual==='analisis'&&z.isConnected)estado.textContent=mensajeError(e);}}
- const exportar=h('button',{class:'btn',disabled:true,onclick:()=>{if(!res)return;const filas=[['ANÁLISIS DEL PERÍODO',datos.desde,datos.hasta],['EMISIÓN',new Date().toLocaleString('es-PE')],['FUENTE','RDP y CCM · Supabase'],['ESTADO',ESTADO.tipo==='vivo'?'En vivo':'Copia local'],['ALIMENTACIÓN A PLANTA RDP (t)',res.total],['CON FE ASOCIADO (t)',res.cobertura],['SIN LEY (t)',res.total-res.cobertura],['SALIDA DE C-101 A PLANTA 3 (t)',res.cancha],['FE PONDERADO SOLO CON LEY (%)',res.fe],[],['COMPARATIVO POR RUTA'],['Ruta','RDP (t)','CCM (t)','CCM menos RDP (t)'],...res.comparativo.map(r=>[r.nombre,r.rdp,r.ccm,r.rdp==null||r.ccm==null?null:r.ccm-r.rdp]),[],cabComparativo,...res.cuadro.map(filaComparativo),[],columnas,...res.detalle.map(valores),[],['CCM: LEYES REPORTADAS SEPARADAS'],['Fila Excel','Fecha','Origen','Banco','Proyecto','Bloque','Tonelaje CCM','Fe reportado','FeO reportado','S cabecera','Cu','Zn'],...datos.ccm.map(r=>[r.fila_excel,r.fecha,r.origen,r.banco,r.proyecto,r.bloque,r.ton,r.fe_rep,r.feo_rep,r.s_cab,r.cu,r.zn]),[],['Criterio','Ley de mina in situ por unidad y día; C-101 es ley asignada CCM por cancha y día. Vacíos = sin datos. Sin corrección de drycobbing.'],...(datos.fuentes||[]).map(f=>['Fuente CCM',f.nombre_archivo,f.hoja_datos,f.periodo_desde,f.periodo_hasta])];descargar('reporte_RDP_CCM_'+datos.desde+'_al_'+datos.hasta+'.csv',aCSV(filas[0],filas.slice(1)));}},'Exportar comparativo CSV');
+ const exportar=h('button',{class:'btn',disabled:true,onclick:()=>{if(!res)return;const filas=[['ANÁLISIS DEL PERÍODO',datos.desde,datos.hasta],['EMISIÓN',new Date().toLocaleString('es-PE')],['FUENTE','RDP y CCM · Supabase'],['ESTADO',ESTADO.tipo==='vivo'?'En vivo':'Copia local'],['ALIMENTACIÓN A PLANTA RDP (t)',res.total],['CON FE ASOCIADO (t)',res.cobertura],['SIN LEY (t)',res.total-res.cobertura],['SALIDA DE C-101 A PLANTA 3 (t)',res.cancha],['FE PONDERADO SOLO CON LEY (%)',res.fe],[],['COMPARATIVO POR RUTA'],['Ruta','RDP (t)','CCM (t)','CCM menos RDP (t)'],...res.comparativo.map(r=>[r.nombre,r.rdp,r.ccm,r.rdp==null||r.ccm==null?null:r.ccm-r.rdp]),[],cabComparativo,...res.cuadro.map(filaComparativo),[],columnas,...res.detalle.map(valores),[],['CCM: LEYES REPORTADAS SEPARADAS'],['Fila Excel','Fecha','Origen','Banco','Proyecto','Bloque','Tonelaje CCM','Fe reportado','FeO reportado','S cabecera','Cu','Zn','Turno','POBL (t)','Fe BL in situ','POAL (t)','Fe AL in situ','Observaciones'],...datos.ccm.map(r=>[r.fila_excel,r.fecha,r.origen,r.banco,r.proyecto,r.bloque,r.ton,r.fe_rep,r.feo_rep,r.s_cab,r.cu,r.zn,r.turno,r.pobl_t,r.fe_insitu_bl,r.poal_t,r.fe_insitu_al,(r.observaciones||[]).join('; ')]),[],['Criterio','Ley de mina in situ por unidad y día; C-101 es ley asignada CCM por cancha y día. Vacíos = sin datos. Sin corrección de drycobbing.'],...(datos.fuentes||[]).map(f=>['Fuente CCM',f.nombre_archivo,f.hoja_datos,f.periodo_desde,f.periodo_hasta])];descargar('reporte_RDP_CCM_'+datos.desde+'_al_'+datos.hasta+'.csv',aCSV(filas[0],filas.slice(1)));}},'Exportar comparativo CSV');
  function esDiferenciaAnalisis(r){
    return r.rt==null||r.ct==null||Math.abs(r.ct-r.rt)>=0.05;
  }
@@ -1652,7 +1644,7 @@ function coDatos(lista){
   if(r[F.OBS])agregar('Observación RDP: '+(D.obs[r[F.OBS]]||'Sin detalle'),r);
   if(!cancha&&!D.proy[r[F.PROY]])agregar('Sin proyecto RDP',r);
   else if(!cancha&&!modelos.has(D.proy[r[F.PROY]]))agregar('Proyecto sin modelo vinculado',r);
-  if(!cancha&&['','A*','—'].includes(String(D.bloque[r[F.BLOQUE]]||''))&&!((a=>a&&a.resto<1e-6)(cnBloqueAsignado(r))))agregar('Bloque sin identificar',r);
+  if(!cancha&&modelos.has(D.proy[r[F.PROY]])&&!esAlimentacionCCM(r)&&!bloquesC101(r)&&['','A*','—'].includes(String(D.bloque[r[F.BLOQUE]]||''))&&!((a=>a&&a.resto<1e-6)(cnBloqueAsignado(r))))agregar('Bloque sin identificar',r);
   if(!D.destino[r[F.DESTINO]])agregar('Sin destino RDP',r);
  }
  const stocks=STOCKPILES.map(s=>{const e=lista.filter(r=>s.rdp.includes(D.destino[r[F.DESTINO]])),o=lista.filter(r=>D.cancha[r[F.CANCHA]]===s.c),total=x=>x.reduce((n,r)=>n+Number(r[F.TON]),0);return {...s,entrada:total(e),salida:total(o),neto:total(e)-total(o)};});
@@ -1660,100 +1652,6 @@ function coDatos(lista){
 }
 function coTabla(headers,rows){return h('div',{class:'tabla-caja'},h('table',{},h('thead',{},h('tr',{},headers.map(x=>h('th',{},x)))),h('tbody',{},rows.length?rows.map(row=>h('tr',{},row.map(v=>h('td',{},v instanceof Node?v:String(v??'—'))))):h('tr',{},h('td',{colspan:headers.length},'Sin registros en el período.')))));}
 function coPanel(titulo,...contenido){return h('section',{class:'panel'},h('h3',{},titulo),...contenido);}
-function periodoControlOperativo(){
- return {desde:Math.max(YMIN,Number(psDia(ymdIso(YMAX),-6).replaceAll('-',''))),hasta:YMAX};
-}
-function detalleControlOperativo(est,abrirReportes){
- const modos=[['movimientos','Movimientos'],['registros','Registros RDP'],['revision','Incidencias y cargas'],['reportes','Reportes RDP']];
- let modo=abrirReportes?'reportes':'movimientos',vistas={},reportes=null,historial=null,pendiente=true;
- const nav=h('div',{class:'filtros','aria-label':'Detalle del control operativo',role:'group'});
- const contenido=h('div',{class:'co-detalle-contenido'});
- const desplegable=h('details',{class:'panel co-desplegable',open:abrirReportes},
-   h('summary',{},'Ver detalle'),h('div',{class:'co-cuerpo'},nav,contenido));
- function pintar(){
-   if(!desplegable.open)return;
-   pendiente=false;
-   reemplazar(nav,modos.map(([id,texto])=>h('button',{class:'btn'+(id===modo?' btn-pri':''),
-     'aria-pressed':String(id===modo),onclick:()=>seleccionar(id,true)},texto)));
-   const crear=vistas[modo];
-   if(modo==='reportes'){
-     if(!reportes)reportes=crearReportesOperativos(est);
-     else reportes.pintar();
-     reemplazar(contenido,reportes.nodo);
-   }else if(modo==='revision'){
-     if(!historial){
-       historial=h('details',{class:'co-historial'},h('summary',{},'Historial de cargas RDP · todos los archivos vigentes'));
-       historial.addEventListener('toggle',()=>{if(historial.open&&historial.childElementCount===1)vHistorialRdp(historial);});
-     }
-     reemplazar(contenido,crear?.(),historial);
-   }else reemplazar(contenido,crear?.());
- }
- function seleccionar(id,enfocar=false){
-   modo=id;
-   desplegable.open=true;
-   pintar();
-   if(enfocar){
-     nav.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
-     desplegable.scrollIntoView({block:'nearest'});
-   }
- }
- desplegable.addEventListener('toggle',()=>{if(pendiente)pintar();});
- return {nodo:desplegable,contenido,seleccionar,actualizar:nuevas=>{vistas=nuevas;pendiente=true;pintar();}};
-}
-function crearCentroOperativo(modo='control',periodoCompartido=null,abrirReportes=false,abrirIncidencias=false){
- const est=periodoCompartido||periodoControlOperativo(),zona=h('div',{class:'ad-contenido'});
- const raiz=h('div',{},periodoCompartido?null:rangoFechas(est,pintar),zona);
- const detallePanel=modo==='control'?detalleControlOperativo(est,abrirReportes):null;
- let lista=[],datos=null;
- const btn=(nombre,id)=>h('button',{class:'btn',onclick:()=>ir(id)},nombre);
- function detalle(rows){const vista=h('div',{class:'panel'});let pagina=1;function mostrar(){const nPag=50,parte=rows.slice((pagina-1)*nPag,pagina*nPag);reemplazar(vista,h('div',{class:'panel-cab'},h('h3',{},'Movimientos de origen'),h('button',{class:'btn',onclick:()=>vista.remove()},'Cerrar')),coTabla(['Fecha','Origen','Proyecto / cancha','Destino','Tonelaje (t)','Archivo','Fila'],parte.map(r=>[ymdIso(r[F.YMD]),D.origen[r[F.ORIGEN]],D.cancha[r[F.CANCHA]]||D.proy[r[F.PROY]],D.destino[r[F.DESTINO]],t(r[F.TON]),r.fuenteCCM?'CCM vigente':S.meses[r[F.MES]]?.archivo,r.fuenteCCM?'—':r[F.FILA]])),h('p',{class:'nota'},'Detalle '+parte.length+' de '+rows.length+' registros.'),paginacion(rows.length,pagina,nPag,p=>{pagina=p;mostrar();}));}mostrar();(detallePanel?.contenido||zona).prepend(vista);vista.scrollIntoView({block:'nearest'});}
- function pintar(){if(est.desde>est.hasta){reemplazar(zona,h('p',{class:'amb',role:'status'},'Desde debe ser igual o anterior a Hasta.'));return;}const fuente=modo==='calidad'||modo==='stock'?filas:filasOficiales;lista=fuente.filter(r=>r[F.YMD]>=est.desde&&r[F.YMD]<=est.hasta);datos=coDatos(lista);if(fuente!==filas){const origenRdp=filas.filter(r=>r[F.YMD]>=est.desde&&r[F.YMD]<=est.hasta);const controlRdp=coDatos(origenRdp);datos.stocks=controlRdp.stocks;datos.problemas=controlRdp.problemas;}const suma=x=>x.reduce((n,r)=>n+r.ton,0),nuevas=datos.flujos.filter(f=>f.tipo==='Salida de mina'),rem=datos.flujos.filter(f=>f.tipo==='Remanejo de cancha'),planta=lista.filter(r=>destTipoR(r)==='planta'&&['3','4','PLANTA3','PLANTA4'].includes(normalizarCodigoDestino(D.destino[r[F.DESTINO]])));
- const fuenteResumen=fuente===filas?'RDP vigente':notaEjecucionCCM();
- const flujoCab=['Movimiento','Origen','Destino','Tonelaje (t)','Viajes'];
- const flujos=datos.flujos.map(f=>[f.tipo,f.origen,f.destino,f.ton,f.viajes]);
- const canchaCab=['Cancha','Entrada (t)','Salida (t)','Neto del período (t)'];
- const canchas=datos.stocks.map(s=>[s.n,s.entrada,s.salida,s.neto]);
- const revisionCab=['Motivo','Registros','Tonelaje afectado (t)'];
- const revisiones=[...datos.problemas].map(([k,rs])=>[k,rs.length,rs.reduce((n,r)=>n+r[F.TON],0)]);
- const secciones=[['Flujo de mineral',flujoCab,flujos],['Movimientos de stockpiles · RDP',canchaCab,canchas],['Incidencias · RDP',revisionCab,revisiones]];
- const exportar=()=>{
-   const rows=[['Desde',ymdIso(est.desde)],['Hasta',ymdIso(est.hasta)],['Fuente de flujo',fuenteResumen],['Emisión',new Date().toLocaleString('es-PE')],['Estado',ESTADO.tipo],...secciones.flatMap(([titulo,cab,filas])=>[[],[titulo],cab,...filas])];
-   descargar('reporte_operativo_'+ymdIso(est.desde)+'_'+ymdIso(est.hasta)+'.csv',aCSV(['REPORTE OPERATIVO'],rows));
- };
- const pdf=()=>{
-   const informe=h('article',{class:'ccm-informe'},
-     h('header',{class:'ccm-cabecera'},h('div',{class:'ccm-marca'},'AS-MINED'),h('h1',{},'Reporte operativo'),h('p',{},ymdIso(est.desde)+' al '+ymdIso(est.hasta))),
-     h('div',{class:'ccm-meta'},h('span',{},fuenteResumen),h('span',{},'Emisión '+new Date().toLocaleString('es-PE')+' · '+ESTADO.tipo)),
-     secciones.map(([titulo,cab,filas])=>h('section',{class:'ccm-detalle'},h('h2',{},titulo),coTabla(cab,filas.map(f=>f.map((v,i)=>typeof v==='number'?(cab[i].includes('(t)')?t(v):n(v)):v))))),
-     h('footer',{class:'ccm-metodo'},h('p',{},'El neto es entrada menos salida. Una fila RDP puede tener varios motivos de revisión.')));
-   abrirInformeImprimible(informe,'Vista previa del reporte operativo');
- };
- const controles=h('div',{class:'filtros'},h('details',{class:'prod-acciones'},h('summary',{class:'btn'},'Exportar resumen'),h('div',{class:'filtros'},
-   h('button',{class:'btn',onclick:exportar},'Descargar CSV'),h('button',{class:'btn',onclick:pdf},'Vista previa PDF'))),
-   btn('RDP frente a CCM y leyes','analisis'),btn('Programa frente a ejecutado','programa'));
- const tarjetas=h('div',{class:'kpis'},kpi('camion','i-azul',t(suma(nuevas))+' t','Salidas de mina · todos los destinos'),kpi('capas','i-verde',t(suma(rem))+' t','Remanejo desde canchas'),kpi('camion','i-azul',t(planta.reduce((s,r)=>s+(Number(r[F.TON])||0),0))+' t','Ingresos reportados a Plantas 3 y 4'),detallePanel&&datos.problemas.size
-   ?h('button',{class:'btn co-revisar',onclick:()=>detallePanel.seleccionar('revision',true)},kpi('lista','i-naranja',n(datos.problemas.size),'Motivos de revisión'))
-   :kpi('lista','i-naranja',n(datos.problemas.size),'Motivos de revisión'));
- const flujo=()=>coPanel('Flujo de mineral · origen y destino',h('p',{class:'nota'},'Las salidas de mina y el remanejo son etapas diferentes. ' + notaEjecucionCCM()),coTabla(['Movimiento','Origen','Destino','Tonelaje (t)','Viajes','Revisar'],datos.flujos.map(f=>[f.tipo,f.origen,f.destino,t(f.ton),n(f.viajes),h('button',{class:'btn',onclick:()=>detalle(f.filas)},'Ver movimientos')])));
- const calidad=()=>coPanel('Calidad de datos RDP y vinculación con modelos',h('p',{class:'nota'},'Un registro puede tener varios motivos. No sumes sus impactos como toneladas únicas. Las diferencias con CCM se revisan en Análisis diario.'),coTabla(['Motivo','Registros','Tonelaje afectado (t)','Detalle'],[...datos.problemas].map(([k,rs])=>[k,n(rs.length),t(rs.reduce((n,r)=>n+r[F.TON],0)),h('button',{class:'btn',onclick:()=>detalle(rs)},'Revisar')])));
- const stock=()=>coPanel('Balance de movimientos de stockpiles',coTabla(['Cancha','Tipo','Entrada (t)','Salida (t)','Neto período (t)','Inventario real'],datos.stocks.map(s=>[s.n,s.dinamica?'Dinámica':'Stockpile',t(s.entrada),t(s.salida),t(s.neto),'Pendiente de saldo inicial / medición'])),h('p',{class:'nota'},'Saldo final = saldo inicial + entradas − salidas ± ajustes topográficos. Un neto negativo puede consumir saldo anterior; no demuestra por sí solo un error. Las leyes de salida C-101 se consultan en CCM; no se asigna esa ley a todo el inventario.'));
- if(detallePanel)detallePanel.actualizar({movimientos:()=>[flujo(),stock()],registros:()=>registrosRdp(est),revision:calidad});
- reemplazar(zona,tarjetas,controles,...(modo==='flujo'?[flujo()]:modo==='calidad'?[calidad()]:modo==='stock'?[stock()]:[
-   h('p',{class:'nota'},n(lista.length)+' registros en el período · '+fuenteResumen),
-   detallePanel.nodo
- ]));
- }
- pintar();if(abrirIncidencias)detallePanel?.seleccionar(abrirIncidencias===true?'revision':abrirIncidencias);
- return periodoCompartido?{nodo:raiz,pintar}:raiz;
-}
-function vControl(z,abrirReportes=false,abrirIncidencias=false){
- const est=periodoControlOperativo();
- const resumen=crearCentroOperativo('control',est,abrirReportes,abrirIncidencias);
- z.append(cab('Control operativo y reportes','Revisa los movimientos y prepara reportes para el mismo período.'),
-   h('div',{class:'panel co-periodo'},h('strong',{},'Período de operación'),rangoFechas(est,resumen.pintar)),
-   resumen.nodo);
-}
-
 /* Vista de consulta: no modifica modelos, asignaciones ni movimientos. */
 const TABLA_BLOQUES_CAB = ['Mes','Última fecha','Mina','Banco','Proyecto','Bloque','Proyecto GC','Parcial','Toneladas GC (t)','Fe GC (%)','FeO GC (%)','S/FeS GC','Toneladas extraídas (t)','Fe in situ CCM (%)','FeO in situ CCM (%)','S/FeS CCM','Saldo del plan (t)','Avance (%)','Estado','Observaciones','Destino planta','Destino stock','Otros destinos','CCM con Fe (t)','CCM con FeO (t)','CCM con S/FeS (t)'];
 const eTablaBloques={mina:'',banco:'',proy:'',bloque:'',estado:'',busca:'',hasta:'',pagina:1,orden:6,asc:true};
@@ -2245,7 +2143,7 @@ function vTablaBloques(z){
 
 /* ---------- Navegación ---------- */
 const VISTAS = [
-  ['dashboard', 'Dashboard', vDashboard], ['control', 'Control operativo y reportes', vControl], ['tabla', 'Tabla', vTabla], ['alarmas', 'Alarmas', vVistaAlarmas], ['importar', 'Reportes RDP y CCM', vReportesRdpCcm], ['analisis', 'Producción diaria y semanal', vProduccionDiariaSemanal],
+  ['dashboard', 'Dashboard', vDashboard], ['tabla', 'Tabla', vTabla], ['alarmas', 'Alarmas', vVistaAlarmas], ['importar', 'Reportes RDP y CCM', vReportesRdpCcm], ['analisis', 'Producción diaria y semanal', vProduccionDiariaSemanal],
   ['mapa', 'Mapa y modelos', vMapa], ['conciliacion', 'Conciliación', vConciliacion],
   ['stockpiles', 'Stockpiles', vStockpiles], ['admin', 'Administración', vAdmin],
 ];
@@ -2253,26 +2151,61 @@ let actual = 'dashboard';
 let modoCarga='rdp';
 function rutaVistaActual() {
  if(actual==='importar'&&modoCarga==='ccm')return 'ccm';
+ if(actual==='importar'&&modoCarga==='datos')return 'revisar-datos';
  if(actual==='analisis'&&modoProduccion!=='proyectos')return {diario:'analisis-diario',semanal:'programa',kpi:'kpi-calidad',chancado:'ccm-historico',saldo:'saldo-poligonos'}[modoProduccion];
  return actual;
 }
+/* Revisar datos: qué vino mal o incompleto en los RDP cargados. Solo lectura. */
+const RD_QUE=[[/^Sin proyecto/,'Sin proyecto','El RDP no trae el proyecto o no se pudo leer. Corrige el Excel y vuelve a subirlo.'],
+  [/^Proyecto sin modelo/,'Proyecto sin modelo','Falta cargar su modelo. En zonas de desmonte que no se muestrean es normal.'],
+  [/^Bloque sin identificar/,'Sin bloque','El RDP vino con A* o vacío y el proyecto sí tiene modelo. Asígnalo en Stockpiles.'],
+  [/^Sin destino/,'Sin destino','El RDP no dice a dónde fue. Corrige el Excel y vuelve a subirlo.'],
+  [/Tonelaje ≠/,'El tonelaje no coincide con viajes × capacidad','Revisa los viajes y la capacidad del camión en el Excel.'],
+  [/BANCO no num/,'El banco no es un número','Puede que una columna esté corrida en el Excel. Revisa esas filas.']];
+const eRD={desde:0,hasta:0,motivo:'',pag:1};
+function vRevisarDatos(z){
+  if(!eRD.tocado||eRD.hasta>YMAX||!eRD.desde){eRD.tocado=false;eRD.hasta=YMAX;eRD.desde=Math.max(YMIN,Number(psDia(ymdIso(YMAX),-6).replace(/-/g,'')));}
+  const zona=h('div'),historial=h('details',{class:'panel co-historial',style:{marginTop:'1rem'}},h('summary',{},'Historial de cargas RDP'));
+  historial.addEventListener('toggle',()=>{if(historial.open&&historial.childElementCount===1)vHistorialRdp(historial);});
+  const cab=['Fecha','Origen','Proyecto','Bloque','Destino','Pala','Viajes','Toneladas','Archivo','Fila del Excel'];
+  const val=r=>[ymdIso(r[F.YMD]),D.cancha[r[F.CANCHA]]||D.origen[r[F.ORIGEN]]||'—',D.proy[r[F.PROY]]||'—',D.bloque[r[F.BLOQUE]]||'—',D.destino[r[F.DESTINO]]||'—',D.pala[r[F.PALA]]||'—',r[F.VIAJES],r[F.TON],S.meses[r[F.MES]]?.archivo||'—',r[F.FILA]];
+  function pintar(){
+    if(eRD.desde>eRD.hasta){reemplazar(zona,h('p',{class:'amb',role:'status'},'La fecha inicial debe ser igual o anterior a la final.'));return;}
+    const L=filas.filter(r=>r[F.YMD]>=eRD.desde&&r[F.YMD]<=eRD.hasta),suma=l=>l.reduce((a,r)=>a+(Number(r[F.TON])||0),0);
+    const M=[...coDatos(L).problemas].map(([k,l])=>{const q=RD_QUE.find(x=>x[0].test(k.replace(/^Observación RDP: /,'')));return {k,l,ton:suma(l),nom:q?q[1]:k.replace(/^Observación RDP: /,''),que:q?q[2]:'Revisa estas filas en el Excel.'};}).sort((a,b)=>b.ton-a.ton);
+    cargarCCM101(L,pintar);
+    const con=new Set(M.flatMap(m=>m.l)).size,sel=M.find(m=>m.k===eRD.motivo);
+    const por=25;if(sel)eRD.pag=Math.min(eRD.pag,Math.max(1,Math.ceil(sel.l.length/por)));
+    reemplazar(zona,h('p',{},!L.length?'No hay registros RDP en esas fechas.':M.length?n(con)+' de '+n(L.length)+' registros tienen algo por revisar.':'Los '+n(L.length)+' registros del período están completos.'),
+      M.length?h('div',{class:'tabla-caja'},h('table',{},h('thead',{},h('tr',{},['Qué pasó y qué hacer','Registros','Toneladas',''].map((c,i)=>h('th',{class:i===1||i===2?'num':''},c)))),
+        h('tbody',{},M.map(m=>h('tr',{},h('td',{style:{whiteSpace:'normal'}},h('strong',{},m.nom),h('div',{class:'nota'},m.que)),h('td',{class:'num'},n(m.l.length)),h('td',{class:'num'},n(m.ton)),h('td',{},h('button',{class:'btn btn-mini','aria-expanded':String(sel===m),onclick:()=>{eRD.motivo=sel===m?'':m.k;eRD.pag=1;pintar();}},sel===m?'Ocultar':'Ver filas'))))))):null,
+      M.length?h('p',{class:'nota'},'Un registro puede tener más de un motivo: no sumes las toneladas.'):null,
+      sel?h('section',{style:{marginTop:'1rem'}},h('div',{class:'panel-cab'},h('h3',{},sel.nom),h('button',{class:'btn',onclick:()=>descargar('revisar_datos_'+ymdIso(eRD.desde)+'_'+ymdIso(eRD.hasta)+'.csv',aCSV(['Motivo',...cab],sel.l.map(r=>[sel.nom,...val(r)])))},'Descargar CSV')),
+        h('div',{class:'tabla-caja'},h('table',{},h('thead',{},h('tr',{},cab.map((c,i)=>h('th',{class:i===6||i===7?'num':''},c)))),h('tbody',{},sel.l.slice((eRD.pag-1)*por,eRD.pag*por).map(r=>h('tr',{},val(r).map((v,i)=>h('td',{class:i===6||i===7?'num':''},i===6||i===7?n(Number(v)||0):String(v)))))))),
+        sel.l.length>por?h('div',{class:'panel-cab'},h('span',{class:'nota'},n((eRD.pag-1)*por+1)+'–'+n(Math.min(eRD.pag*por,sel.l.length))+' de '+n(sel.l.length)),paginacion(sel.l.length,eRD.pag,por,q=>{eRD.pag=q;pintar();})):null):null);
+  }
+  z.append(h('section',{class:'panel'},h('h3',{},'Revisar datos del RDP'),h('p',{class:'nota'},'Lo que vino mal o incompleto en los RDP cargados.'),h('div',{class:'filtros',style:{margin:'.6rem 0'}},rangoFechas(eRD,()=>{eRD.tocado=true;eRD.pag=1;pintar();})),zona),historial);
+  pintar();
+}
 function vReportesRdpCcm(z) {
  const selector=h('nav',{class:'filtros','aria-label':'Fuente del reporte'});
- const rdp=h('div'), ccm=h('div');
+ const rdp=h('div'), ccm=h('div'), revisar=h('div');
  const montado=new Set();
  function mostrar(modo) {
    modoCarga=modo;
-   rdp.hidden=modo!=='rdp';ccm.hidden=modo!=='ccm';
+   rdp.hidden=modo!=='rdp';ccm.hidden=modo!=='ccm';revisar.hidden=modo!=='datos';
    reemplazar(selector,
      h('button',{class:'btn'+(modo==='rdp'?' btn-pri':''),'aria-pressed':String(modo==='rdp'),onclick:()=>mostrar('rdp')},'Importar RDP'),
-     h('button',{class:'btn'+(modo==='ccm'?' btn-pri':''),'aria-pressed':String(modo==='ccm'),onclick:()=>mostrar('ccm')},'Chancado (CCM)'));
+     h('button',{class:'btn'+(modo==='ccm'?' btn-pri':''),'aria-pressed':String(modo==='ccm'),onclick:()=>mostrar('ccm')},'Chancado (CCM)'),
+     h('button',{class:'btn'+(modo==='datos'?' btn-pri':''),'aria-pressed':String(modo==='datos'),onclick:()=>mostrar('datos')},'Revisar datos'));
    try{history.replaceState(null,'','#'+rutaVistaActual());}catch(e){}
    if(montado.has(modo))return;
    montado.add(modo);
-   if(modo==='rdp')vImportar(rdp);
+   if(modo==='datos')vRevisarDatos(revisar);
+   else if(modo==='rdp')vImportar(rdp);
    else vCCM(ccm);
  }
- z.append(cab('Reportes RDP y CCM','Carga los reportes RDP de las contratas y el CCM.'),selector,rdp,ccm);
+ z.append(cab('Reportes RDP y CCM','Carga los reportes RDP de las contratas y el CCM, y revisa qué vino mal.'),selector,rdp,ccm,revisar);
  mostrar(modoCarga);
 }
 /* Un único manejador de resize para toda la app: la vista activa deja aquí lo que quiere redibujar.
@@ -2286,21 +2219,19 @@ function pintarMenu() {
       : null) : h('div', { class: 'sep' })));
 }
 function ir(id) {
-  const abrirReportes=id==='reportes';
-  const abrirIncidencias=id==='calidad'?'revision':id==='produccion'?'registros':false;
-  if(abrirIncidencias)id='control';
-  if(abrirReportes)id='control';
-  if (id === 'poligonos') id = 'mapa';
+  const pedido = id;
+  /* Las rutas antiguas de Control operativo llevan a Revisar datos. */
+  if (['control','calidad','produccion','flujo','reportes','revisar-datos'].includes(id)) { modoCarga='datos'; id='importar'; }
+  else if (id === 'poligonos') id = 'mapa';
   if (id === 'ccm') { modoCarga='ccm'; id='importar'; }
-  else if (id === 'importar') modoCarga='rdp';
+  else if (id === 'importar' && pedido === 'importar') modoCarga='rdp';
   const pestanaProd = { programa: 'semanal', 'kpi-calidad': 'kpi', 'ccm-historico': 'chancado', 'analisis-diario': 'diario', 'saldo-poligonos': 'saldo', analisis: 'proyectos' }[id];
   if (pestanaProd) { modoProduccion = pestanaProd; id = 'analisis'; }
   if (id === 'seguimiento') { eD.modo = 'seguimiento'; id = 'dashboard'; }
-  if (id === 'flujo') id = 'control';
   if (id === 'proyectos') { pestanaConciliacion = 'proyecto'; id = 'conciliacion'; }
   actual = id; alRedimensionar = null; pintarMenu();
   try { history.replaceState(null, '', '#' + rutaVistaActual()); } catch (e) {}
-  const z = document.getElementById('vista'); reemplazar(z, ); VISTAS.find(v => v && v[0] === id)[2](z,abrirReportes,abrirIncidencias);
+  const z = document.getElementById('vista'); reemplazar(z, ); VISTAS.find(v => v && v[0] === id)[2](z);
   window.scrollTo(0, 0);
 }
 /* Vuelve a dibujar la vista actual sin moverse de sitio (para filtros que están en la cabecera). */
@@ -2372,7 +2303,7 @@ function irProyecto(p) {
 /* ---------- Dashboard ---------- */
 const eD = { modo: 'general', mina: '', banco: '', proy: '', sp: '' };
 function vDashboard(z) {
- z.append(h('div',{class:'panel-cab'},h('button',{class:'btn btn-pri',onclick:()=>ir('control')},'Abrir control operativo'),h('button',{class:'btn',onclick:()=>ir('analisis-diario')},'Tonelaje y leyes RDP / CCM')));
+ z.append(h('div',{class:'panel-cab'},h('button',{class:'btn btn-pri',onclick:()=>ir('saldo-poligonos')},'Minado y saldo por polígono'),h('button',{class:'btn',onclick:()=>ir('analisis-diario')},'Tonelaje y leyes RDP / CCM')));
   const zona = h('div', { style: { display: 'flex', flexDirection: 'column', gap: '1rem' } });
   /* El plano va al centro del tablero y sigue la misma selección de mina / banco / proyecto.
      Se crea una sola vez: al repintar, el nodo se mueve y conserva la topografía ya decodificada.
@@ -4170,7 +4101,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 174, APP_ETIQUETA = '12.54';
+const APP_VERSION = 175, APP_ETIQUETA = '12.55';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -4481,7 +4412,7 @@ async function cargarEnVivoInterna() {
       await guardarInstantaneaLocal(firmaNube).catch(() => {});
       ESTADO = { tipo: 'vivo', hora: new Date() };
       buscarActualizacion();
-      pintarEstado(); pintarMenu(); if (actual !== 'importar' || modoCarga==='ccm') ir(rutaVistaActual());
+      pintarEstado(); pintarMenu(); if (actual !== 'importar' || modoCarga!=='rdp') ir(rutaVistaActual());
       return true;                                 /* los datos no cambiaron: no volver a bajar las filas */
     }
     /* Las páginas de filas se piden EN PARALELO. Antes iban una tras otra: con 22 000 filas eran
@@ -4546,7 +4477,7 @@ async function cargarEnVivoInterna() {
     ESTADO = restaurada ? { tipo: 'offline', hora: ESTADO.hora, msg } : { tipo: 'error', msg };
   }
   pintarEstado(); pintarMenu();
-  if (actual !== 'importar' || modoCarga==='ccm') ir(rutaVistaActual());
+  if (actual !== 'importar' || modoCarga!=='rdp') ir(rutaVistaActual());
   return ESTADO.tipo === 'vivo';
 }
 function pintarEstado() {
@@ -4616,7 +4547,7 @@ async function iniciarConexion() {
   if (SESION) { await restaurarInstantaneaLocal(); await cargarEnVivo(); }
   else {
     const hayCopia = await restaurarInstantaneaLocal();
-    if (hayCopia) { pintarEstado(); pintarMenu(); if (actual !== 'importar' || modoCarga==='ccm') ir(rutaVistaActual()); }
+    if (hayCopia) { pintarEstado(); pintarMenu(); if (actual !== 'importar' || modoCarga!=='rdp') ir(rutaVistaActual()); }
     else { pintarEstado(); pedirSesion(); }
   }
 }
@@ -4927,55 +4858,6 @@ function vAlarmas(z,alCambiar=()=>{}) {
 
 
 /* ---------- Producción ---------- */
-var eR = { mina: '', banco: '', proy: '', pag: 1, col: 'fecha', asc: true, rango: '' };
-/* Detalle fila por fila del RDP. Usa el período de Control operativo; mina, banco y proyecto se filtran aquí. */
-function registrosRdp(periodoOp) {
-  const filtros = h('div', { class: 'filtros' });
-  const zona = h('div', { style: { display: 'flex', flexDirection: 'column', gap: '1rem' } });
-  const raiz = coPanel('Registros RDP', h('p', { class: 'nota' }, 'Fuente: RDP vigente, incluidas las filas hacia Plantas 3 y 4. Puede diferir de los indicadores de arriba cuando estos toman las plantas del CCM.'), filtros, zona);
-  filtros.style.marginBottom = '1rem';
-  const contrata = c => CONTRATAS.find(x => x[0] === String(c))?.[1] || c;
-  const rango = periodoOp.desde + '-' + periodoOp.hasta;
-  if (eR.rango !== rango) Object.assign(eR, { rango, pag: 1 });
-  function pintarFiltros(foco) {
-    reemplazar(filtros,
-      ...selectorMBP(eR, () => { const id = document.activeElement?.id; eR.pag = 1; pintarFiltros(id); pintar(); }, 'r', null, true),
-      h('button', { class: 'btn', onclick: () => { Object.assign(eR, { mina: '', banco: '', proy: '', pag: 1 }); pintarFiltros(); pintar(); } }, 'Limpiar filtros'));
-    if (foco) filtros.querySelector('#' + foco)?.focus({ preventScroll: true });
-  }
-  const COLS = [['fecha', 'Fecha', r => r[F.YMD] * 10000 + r[F.FILA]], ['proy', 'Proyecto', r => D.proy[r[F.PROY]] || D.cancha[r[F.CANCHA]] || ''], ['banco', 'Banco', r => +D.banco[r[F.BANCO]] || 0], null, ['destino', 'Destino', r => D.destino[r[F.DESTINO]]], ['mat', 'Material', r => D.material[r[F.MAT]]], null, ['viajes', 'Viajes', r => r[F.VIAJES]], ['ton', 'Tonelaje (t)', r => r[F.TON]], null];
-  function pintar() {
-    const L = filas.filter(r => r[F.YMD] >= periodoOp.desde && r[F.YMD] <= periodoOp.hasta && enMBP(r, eR));
-    const cdef = COLS.find(c => c && c[0] === eR.col), s = eR.asc ? 1 : -1;
-    L.sort((a, b) => { const x = cdef[2](a), y = cdef[2](b); return (typeof x === 'string' ? x.localeCompare(y, 'es', { numeric: true }) : x - y) * s; });
-    const ton = L.reduce((a, r) => a + r[F.TON], 0), via = L.reduce((a, r) => a + r[F.VIAJES], 0);
-    const pp = 12, ini = (eR.pag - 1) * pp;
-    const ths = ['Fecha', 'Proyecto', 'Banco', 'Origen', 'Destino', 'Material', 'Pala', 'Viajes', 'Tonelaje (t)', 'Contrata'].map((txt, i) => {
-      const c = COLS[i], num = i >= 7 && i <= 8;
-      return c ? h('th', { 'data-orden': c[0], class: num ? 'num' : '', 'aria-sort': eR.col === c[0] ? (eR.asc ? 'ascending' : 'descending') : null, onclick: () => { Object.assign(eR, { col: c[0], asc: eR.col === c[0] ? !eR.asc : !num, pag: 1 }); pintar(); } }, txt) : h('th', {}, txt);
-    });
-    reemplazar(zona, 
-      h('div', { class: 'rejilla-3' },
-        h('div', { class: 'kpi-simple' }, h('span', {}, 'Tonelaje del filtro'), h('strong', {}, t(ton) + ' t')),
-        h('div', { class: 'kpi-simple' }, h('span', {}, 'Viajes'), h('strong', {}, n(via)), h('small', {}, via ? nf1.format(ton / via) + ' t por viaje' : '')),
-        h('div', { class: 'kpi-simple' }, h('span', {}, 'Registros'), h('strong', {}, n(L.length)), h('small', {}, `${new Set(L.map(r => r[F.YMD])).size} días con datos`))),
-      h('section', { class: 'panel' },
-        h('div', { class: 'tabla-caja' }, h('table', {}, h('thead', {}, h('tr', {}, ths)),
-          h('tbody', {}, L.length ? L.slice(ini, ini + pp).map(r => {
-            const de = D.destino[r[F.DESTINO]], dt = destTipoR(r);
-            return h('tr', {}, h('td', {}, ymdTxt(r[F.YMD])),
-              h('td', { class: 'mono' }, r[F.CANCHA] ? h('span', { class: 'pill c' }, 'Stockpile ' + D.cancha[r[F.CANCHA]]) : D.proy[r[F.PROY]]),
-              h('td', { class: 'num' }, D.banco[r[F.BANCO]]), h('td', {}, CAT.origen[D.origen[r[F.ORIGEN]]] || D.origen[r[F.ORIGEN]]),
-              h('td', { title: nombreDestino(de, serieDeFila(r)) }, dt === 'stockpile' ? (SP_DE[de] || de) : de, h('span', { class: 'pill ' + (dt === 'stockpile' ? 'c' : dt === 'planta' ? 'azul' : 'g'), style: { marginLeft: '.35rem' } }, TIPO_DEST[dt])),
-              h('td', {}, h('span', { class: 'pill ' + (D.material[r[F.MAT]].startsWith('D') ? 'g' : 'azul') }, D.material[r[F.MAT]])),
-              h('td', { class: 'mono' }, D.pala[r[F.PALA]]), h('td', { class: 'num' }, r[F.VIAJES]), h('td', { class: 'num' }, t(r[F.TON])), h('td', { title: 'Código ' + D.empresa[r[F.EMP]] }, contrata(D.empresa[r[F.EMP]])));
-          }) : h('tr', {}, h('td', { colspan: 10, class: 'vacio' }, 'Sin registros para el filtro.'))))),
-        h('div', { class: 'pie-tabla' }, h('span', {}, L.length ? `Mostrando ${ini + 1} a ${Math.min(ini + pp, L.length)} de ${n(L.length)} registros` : ''), paginacion(L.length, eR.pag, pp, p => { eR.pag = p; pintar(); }))));
-  }
-  pintarFiltros();
-  pintar();
-  return raiz;
-}
 
 /* ---------- Modelos y polígonos ---------- */
 function detalleModeloMapa(codigo) {
@@ -7712,108 +7594,6 @@ function psEditor(pintar) {
 
 
 /* ---------- Reportes ---------- */
-function crearReportesOperativos(periodo){
-  const panel = h('section', { class: 'panel' }),
-    modo = {tipo:'semanal',mina:''};
-  const tipos = [['semanal', 'Avance semanal'], ['planta', 'Producción a planta'], ['stockpile', 'Movimientos de stockpiles'],
-    ['dinamica', 'Canchas dinámicas'], ['detalle', 'Detalle de RDP']];
-  const claveMinaFila = r => { const o = String(D.origen[r[F.ORIGEN]] || ''); return MINAM_DE_RDP[o] || o; };
-  const textoMina = mi => mi ? (CAT.origen[mi] || minaModeloNombre(mi)).replace(/\s*\(\d+\)\s*$/, '') : 'Todas las minas';
-  const minas = [...new Set(filas.map(claveMinaFila).filter(Boolean))].sort((a, b) => textoMina(a).localeCompare(textoMina(b), 'es'));
-  const destinoFila = r => equivDe(r, claveMinaFila(r));
-  const categoriaFila = r => {
-    const d = String(destinoFila(r) || ''), s = d.toLowerCase();
-    if (/^botadero$/i.test(d)) return 'botadero';
-    if (/^(planta\b|chancadora\b)/i.test(d)) return 'planta';
-    if (/(stock|stk|cancha|c-101)/i.test(d) || /^14m$/i.test(d)) return 'stockpile';
-    if (destTipoR(r) === 'planta' && !/^otros destinos$/i.test(d)) return 'planta';
-    if (destTipoR(r) === 'stockpile') return 'stockpile';
-    return 'otros';
-  };
-  const cabeceras = (titulos, numeros) => h('thead', {}, h('tr', {}, titulos.map((v, i) => h('th', { class: numeros.includes(i) ? 'num' : '' }, v))));
-  const semanaDe = y => {
-    const d = new Date(Date.UTC(Math.floor(y / 10000), Math.floor(y / 100) % 100 - 1, y % 100));
-    const dow = d.getUTCDay() || 7, lunes = new Date(d); lunes.setUTCDate(d.getUTCDate() - dow + 1);
-    const jueves = new Date(d); jueves.setUTCDate(d.getUTCDate() + 4 - dow);
-    const anio = jueves.getUTCFullYear(), ene4 = new Date(Date.UTC(anio, 0, 4));
-    ene4.setUTCDate(ene4.getUTCDate() - ((ene4.getUTCDay() || 7) - 1));
-    const semana = Math.floor((lunes - ene4) / 604800000) + 1;
-    const domingo = new Date(lunes); domingo.setUTCDate(lunes.getUTCDate() + 6);
-    const cod = q => q.getUTCFullYear() * 10000 + (q.getUTCMonth() + 1) * 100 + q.getUTCDate();
-    return { etiqueta: `${anio}-S${String(semana).padStart(2, '0')}`, desde: cod(lunes), hasta: cod(domingo) };
-  };
-  function construirReporte(L) {
-    if (modo.tipo === 'semanal') {
-      const grupos = new Map();
-      L.forEach(r => {
-        const mi = claveMinaFila(r), w = semanaDe(r[F.YMD]), k = w.etiqueta + '|' + mi;
-        if (!grupos.has(k)) grupos.set(k, { ...w, mina: mi, filas: 0, viajes: 0, t: 0, planta: 0, stock: 0, botadero: 0, otros: 0, proyectos: new Set() });
-        const g = grupos.get(k), c = categoriaFila(r), ton = Number(r[F.TON]) || 0;
-        g.filas++; g.viajes += Number(r[F.VIAJES]) || 0; g.t += ton; g[c === 'planta' ? 'planta' : c === 'stockpile' ? 'stock' : c === 'botadero' ? 'botadero' : 'otros'] += ton;
-        const proy = D.proy[r[F.PROY]]; if (proy) g.proyectos.add(proy);
-      });
-      const data = [...grupos.values()].sort((a, b) => a.desde - b.desde || textoMina(a.mina).localeCompare(textoMina(b.mina), 'es'))
-        .map(g => [g.etiqueta, textoMina(g.mina), ymdTxt(g.desde), ymdTxt(g.hasta), g.proyectos.size, g.filas, g.viajes, g.t, g.planta, g.stock, g.botadero, g.otros]);
-      return { titulo: 'Avance semanal por mina', headers: ['Semana', 'Mina', 'Desde', 'Hasta', 'Proyectos', 'Registros', 'Viajes', 'Total (t)', 'Planta (t)', 'Stockpile y canchas (t)', 'Botadero (t)', 'Otros destinos (t)'], nums: [4, 5, 6, 7, 8, 9, 10, 11], data };
-    }
-    if (modo.tipo === 'planta') {
-      const grupos = new Map();
-      L.forEach(r => { if (categoriaFila(r) !== 'planta') return;
-        const mi = claveMinaFila(r), de = destinoFila(r), k = mi + '|' + de;
-        if (!grupos.has(k)) grupos.set(k, { mina: mi, destino: de, filas: 0, viajes: 0, t: 0, proyectos: new Set() });
-        const g = grupos.get(k); g.filas++; g.viajes += Number(r[F.VIAJES]) || 0; g.t += Number(r[F.TON]) || 0;
-        const p = D.proy[r[F.PROY]]; if (p) g.proyectos.add(p);
-      });
-      const data = [...grupos.values()].sort((a, b) => textoMina(a.mina).localeCompare(textoMina(b.mina), 'es') || a.destino.localeCompare(b.destino, 'es'))
-        .map(g => [textoMina(g.mina), g.destino, g.proyectos.size, g.filas, g.viajes, g.t]);
-      return { titulo: 'Producción recibida por planta', headers: ['Mina', 'Destino de planta', 'Proyectos', 'Registros', 'Viajes', 'Tonelaje (t)'], nums: [2, 3, 4, 5], data };
-    }
-    if (modo.tipo === 'stockpile' || modo.tipo === 'dinamica') {
-      const catalogo = modo.tipo === 'dinamica' ? STOCKPILES.filter(s => s.dinamica || /^(C101|C4)$/i.test(s.c)) : STOCKPILES;
-      const data = catalogo.map(s => {
-        const entra = L.filter(r => (s.rdp || []).includes(D.destino[r[F.DESTINO]]));
-        const sale = L.filter(r => D.cancha[r[F.CANCHA]] === s.c);
-        const fuente = [...new Set(entra.map(claveMinaFila).filter(Boolean))].map(textoMina).join(', ');
-        return [s.n, s.c, fuente || '–', entra.reduce((a, r) => a + (Number(r[F.TON]) || 0), 0),
-          entra.reduce((a, r) => a + (Number(r[F.VIAJES]) || 0), 0), sale.reduce((a, r) => a + (Number(r[F.TON]) || 0), 0),
-          sale.reduce((a, r) => a + (Number(r[F.VIAJES]) || 0), 0),
-          entra.reduce((a, r) => a + (Number(r[F.TON]) || 0), 0) - sale.reduce((a, r) => a + (Number(r[F.TON]) || 0), 0)];
-      }).filter((r, i) => modo.tipo !== 'dinamica' || (r[3] || r[5] || catalogo[i].dinamica));
-      return { titulo: modo.tipo === 'dinamica' ? 'Entradas y salidas de canchas dinámicas' : 'Movimientos por stockpile',
-        headers: ['Stockpile', 'Código', 'Alimentado desde', 'Entrada (t)', 'Viajes de entrada', 'Salida (t)', 'Viajes de salida', 'Neto del periodo (t)'], nums: [3, 4, 5, 6, 7], data };
-    }
-    const data = L.map(r => [ymdTxt(r[F.YMD]), textoMina(claveMinaFila(r)), D.banco[r[F.BANCO]], D.proy[r[F.PROY]] || '—',
-      D.destino[r[F.DESTINO]], destinoFila(r), D.cancha[r[F.CANCHA]] || '—', D.material[r[F.MAT]], D.pala[r[F.PALA]],
-      Number(r[F.VIAJES]) || 0, Number(r[F.TON]) || 0, D.obs[r[F.OBS]] || '']);
-    return { titulo: 'Detalle de movimientos RDP', headers: ['Fecha', 'Mina', 'Banco', 'Proyecto', 'Destino RDP', 'Destino conciliado', 'Cancha de origen', 'Material', 'Pala', 'Viajes', 'Tonelaje (t)', 'Observación'], nums: [9, 10], data };
-  }
-  function pintar() {
-    if(periodo.desde>periodo.hasta){reemplazar(panel,h('p',{class:'nota'},'Corrige el período de operación para ver el reporte.'));return;}
-    const L = filas.filter(r => r[F.YMD] >= periodo.desde && r[F.YMD] <= periodo.hasta && (!modo.mina || claveMinaFila(r) === modo.mina));
-    const rep = construirReporte(L), tons = L.reduce((a, r) => a + (Number(r[F.TON]) || 0), 0), viajes = L.reduce((a, r) => a + (Number(r[F.VIAJES]) || 0), 0);
-    const enteros = modo.tipo === 'semanal' ? [4, 5, 6] : modo.tipo === 'planta' ? [2, 3, 4]
-      : (modo.tipo === 'stockpile' || modo.tipo === 'dinamica') ? [4, 6] : [9];
-    const sel = (actual, opciones, alCambiar, etiqueta) => h('label', {}, etiqueta, h('select', { onchange: e => { alCambiar(e.target.value); pintar(); } }, opciones.map(([v, txt]) => h('option', { value: v, selected: v === actual }, txt))));
-    const vista = rep.data.slice(0, 100);
-    reemplazar(panel,
-      h('div', { class: 'panel-cab' }, h('h3', {}, 'Centro de reportes operativos'), h('span', { class: 'nota' }, 'Filtra, revisa y descarga CSV compatible con Excel')),
-      h('div', { class: 'filtros', style: { margin: '.6rem 0 1rem' } },
-        sel(modo.tipo, tipos, v => modo.tipo = v, 'Reporte:'),
-        sel(modo.mina, [['', 'Todas las minas'], ...minas.map(m => [m, textoMina(m)])], v => modo.mina = v, 'Mina:'),
-        h('button', { class: 'btn btn-pri', style: { marginLeft: 'auto' }, onclick: () => descargar(`assmining_${modo.tipo}_${ymdIso(periodo.desde)}_${ymdIso(periodo.hasta)}.csv`, aCSV(rep.headers,[...rep.data,[],['Período',ymdIso(periodo.desde),ymdIso(periodo.hasta)],['Mina',textoMina(modo.mina)],['Fuente','RDP vigente'],['Emisión',new Date().toLocaleString('es-PE')],['Estado',ESTADO.tipo]])) }, ico('descarga'), 'Descargar CSV')),
-      h('div', { class: 'rejilla-3' },
-        h('div', { class: 'kpi-simple' }, h('span', {}, 'Tonelaje RDP de los registros filtrados'), h('strong', {}, t(tons) + ' t')),
-        h('div', { class: 'kpi-simple' }, h('span', {}, 'Viajes'), h('strong', {}, n(viajes))),
-        h('div', { class: 'kpi-simple' }, h('span', {}, rep.titulo), h('strong', {}, n(rep.data.length)), h('small', {}, modo.tipo === 'detalle' && rep.data.length > 100 ? 'Filas completas en el archivo descargado' : `${n(L.length)} registros fuente`))),
-      h('div', { class: 'panel-cab', style: { marginTop: '.8rem' } }, h('h3', {}, rep.titulo), h('span', { class: 'nota' }, `${ymdTxt(periodo.desde)} – ${ymdTxt(periodo.hasta)} · ${n(L.length)} registros fuente`)),
-      h('div', { class: 'tabla-caja' }, h('table', {}, cabeceras(rep.headers, rep.nums), h('tbody', {}, vista.length ? vista.map(r => h('tr', {}, r.map((v, i) => h('td', { class: rep.nums.includes(i) ? 'num' : '' }, rep.nums.includes(i) ? (enteros.includes(i) ? n(v) : t(v)) : String(v ?? '—'))))) : h('tr', {}, h('td', { colspan: rep.headers.length, class: 'vacio' }, 'No hay movimientos con estos filtros.'))))),
-      rep.data.length > vista.length ? h('p', { class: 'nota', style: { marginTop: '.5rem' } }, `Vista previa de ${n(vista.length)} filas; el CSV descarga las ${n(rep.data.length)}.`) : null,
-      h('p', { class: 'nota', style: { marginTop: '.4rem' } }, 'El neto de un stockpile es entrada menos salida del periodo; no representa inventario porque no incluye el saldo inicial.'));
-  }
-  pintar();
-  return {nodo:panel,pintar};
-}
-
 function vHistorialRdp(z) {
   const porMes = S.meses.map(() => ({ registros: 0, observadas: 0, tonelaje: 0, desde: Infinity, hasta: -Infinity }));
   const porGrupo = new Map(), obs = [];
@@ -7946,7 +7726,7 @@ let temaInicial;try{temaInicial=localStorage.getItem('asmining-tema')}catch(e){}
 botonTema.addEventListener('click',()=>aplicarTema(document.documentElement.dataset.theme==='dark'?'light':'dark'));
 document.getElementById('btn-actualizar').addEventListener('click', () => cargarEnVivo());
 let inicio = 'dashboard';
-try { const hs = location.hash === '#poligonos' ? 'mapa' : location.hash.slice(1); if (['seguimiento','flujo','calidad','produccion','proyectos','programa','ccm','ccm-historico','kpi-calidad','reportes'].includes(hs) || VISTAS.some(v => v && v[0] === hs)) inicio = hs; } catch (e) {}
+try { const hs = location.hash === '#poligonos' ? 'mapa' : location.hash.slice(1); if (['seguimiento','flujo','calidad','produccion','proyectos','programa','ccm','ccm-historico','kpi-calidad','reportes','control','revisar-datos','saldo-poligonos','analisis-diario'].includes(hs) || VISTAS.some(v => v && v[0] === hs)) inicio = hs; } catch (e) {}
 document.querySelectorAll('.version, .version-chip').forEach(e => {
   e.textContent = e.classList.contains('version-chip') ? 'v' + APP_ETIQUETA : 'AS-MINED v' + APP_ETIQUETA;
 });
