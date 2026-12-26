@@ -4051,7 +4051,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 171, APP_ETIQUETA = '12.51';
+const APP_VERSION = 172, APP_ETIQUETA = '12.52';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -6187,6 +6187,22 @@ async function cnAnularLey(o,directo){
   return rpc('am_cancha_ley_anular',o);
 }
 const cnListo=txt=>h('span',{class:'pill ok'},'✓ '+txt);
+/* Propuesta de botadero: solo si el proyecto tiene UN bloque con destino Botadero. Nunca se guarda sola: el usuario acepta.
+   Si con eso el bloque pasa del 110 % de su modelo, no se ofrece aceptar de un clic: hay que revisarlo. */
+function cnPropuestaBot(proy,pend){
+  if(!(pend>0.5))return null;
+  const k=cnClave(proy),ms=(MODELOS||[]).filter(m=>m.proy&&cnClave(m.proy)===k),L=ms.flatMap(m=>m.bloques.filter(b=>b.dest==='Botadero').map(b=>({m,b})));
+  if(L.length!==1)return null;
+  const {m,b}=L[0];let ya=0;
+  for(const l of (CN.datos&&CN.datos.leyes)||[])if(l.cancha===CN_BOT&&cnClave(l.proyecto)===k&&(l.bloques||[]).includes(b.gb))ya+=Number(l.toneladas&&l.toneladas[b.gb])||(l.bloques.length===1?Number(l.parte)||0:0);
+  for(const r of oficialPorProyecto.get(m.proy)||[])if(!cnEsA(r)&&adBloque(D.bloque[r[F.BLOQUE]])===b.gb)ya+=Number(r[F.TON])||0;
+  const plan=Number(b.t)||0,total=ya+pend;
+  return {m,b,ya,total,plan,exceso:total-plan,pasa:total>plan*1.1};
+}
+async function cnAceptarBot(q,pend,primera){
+  await cnGuardarLey({p:{cancha:CN_BOT,proyecto:q.m.proy,desde:primera,origen:'bloque',modelo:q.m.codigo,bloques:[q.b.gb],parte:Math.round(pend*1000)/1000}});
+  CN.datos=await rpc('am_canchas');
+}
 function panelBotadero(m,L,repintar){
   if(!m.proy||!CN.datos)return null;
   const {pend,primera}=cnBotaderoPendiente(L);
@@ -6205,14 +6221,18 @@ function panelBotadero(m,L,repintar){
       CN.bot=null;await recargar();}
     catch(err){e.guardando=false;e.confLC=false;e.aviso=mensajeError(err);}
     repintar();};
+  const prop=puedeG?cnPropuestaBot(m.proy,pend):null;
+  const aceptar=async()=>{e.guardando=true;e.aviso='';repintar();try{await cnAceptarBot(prop,pend,primera);CN.bot=null;}catch(err){e.guardando=false;e.aviso=mensajeError(err);}repintar();};
   const cab=h('div',{class:'filtros cn-reparto'},h('strong',{},'A* enviado a botadero'),
     pend>0.5?h('span',{class:'cn-pend'},t(pend)+' t sin bloque'):cnListo('Todo asignado'),pend<=0.5&&puedeQ&&asign.length?h('button',{class:'btn btn-mini',onclick:()=>{e.corrige=!e.corrige;e.quitar=null;repintar();}},e.corrige?'Listo':'Corregir'):null,
-    pend>0.5&&puedeG&&!e.abierto&&(m.bloques||[]).length?h('button',{class:'btn btn-pri',onclick:()=>{e.abierto=true;e.aviso='';repintar();}},'Asignar bloque'):null,
+    prop&&!e.abierto?h('span',{class:'pill '+(prop.pasa?'amb':'azul')},'Propuesto: bloque '+prop.b.gb):null,prop&&!prop.pasa&&!e.abierto?h('button',{class:'btn btn-pri',disabled:e.guardando?'':null,onclick:aceptar},e.guardando?'Guardando…':'Aceptar'):null,
+    pend>0.5&&puedeG&&!e.abierto&&(m.bloques||[]).length?h('button',{class:'btn'+(prop&&!prop.pasa?'':' btn-pri'),onclick:()=>{e.abierto=true;e.aviso='';if(prop&&prop.pasa)e.sel.add(prop.b.gb);repintar();}},prop?(prop.pasa?'Revisar':'Elegir otro'):'Asignar bloque'):null,
     pend>0.5&&puedeG&&!e.abierto&&!(m.bloques||[]).some(b=>b.dest==='Botadero')?(e.confLC
       ?[h('span',{class:'nota'},'Fe '+CN_LEY_DESM.fe+' · FeO '+CN_LEY_DESM.feo+' · S '+CN_LEY_DESM.s+' · Cu '+CN_LEY_DESM.cu+' · Zn '+CN_LEY_DESM.zn+' a '+t(pend)+' t. ¿Confirmas?'),
         h('button',{class:'btn btn-pri',disabled:e.guardando?'':null,onclick:ldesm},e.guardando?'Guardando…':'Sí, aplicar'),h('button',{class:'btn',onclick:()=>{e.confLC=false;repintar();}},'Cancelar')]
       :h('button',{class:'btn',title:'Este proyecto no tiene bloque de desmonte en el modelo: se le pone la ley promedio del grade control para Fe < 20 %.',onclick:()=>{e.confLC=true;e.aviso='';repintar();}},'Ley común de desmonte')):null);
-  if(!e.abierto||pend<0.5||!puedeG)return h('div',{class:'cn cn-bot'},cab,lista,e.aviso?h('p',{class:'cn-pend'},e.aviso):null);
+  const notaP=prop&&!e.abierto?h('p',{class:prop.pasa?'cn-pend':'nota'},prop.pasa?'Es el único bloque de botadero, pero quedaría con '+t(prop.total)+' t y el modelo tiene '+t(prop.plan)+' t ('+t(prop.exceso)+' t de más). Revísalo antes de asignar.':'Es el único bloque de botadero del modelo. Quedaría con '+t(prop.total)+' de '+t(prop.plan)+' t.'):null;
+  if(!e.abierto||pend<0.5||!puedeG)return h('div',{class:'cn cn-bot'},cab,notaP,lista,e.aviso?h('p',{class:'cn-pend'},e.aviso):null);
   const bloques=(m.bloques||[]).map(b=>({...b,coincide:b.dest==='Botadero',libre:cnLibre(b)})).sort((a,b)=>(b.coincide-a.coincide)||(b.libre-a.libre)||String(a.gb).localeCompare(String(b.gb)));
   const elegidos=bloques.filter(b=>e.sel.has(b.gb)),reparte=elegidos.length>1;
   const num=v=>{const x=Number(String(v??'').trim().replace(/[,\s]/g,''));return String(v??'').trim()===''?null:Number.isFinite(x)?x:NaN;};
@@ -6478,12 +6498,15 @@ function vCanchasLeyes(z){
     const claveF=f=>f.x.s.c+'|'+f.p.proy,corrige=f=>CN.corrige===claveF(f);
     const resB=candB.filter(f=>CN.fProy?f.p.proy===CN.fProy:faltaF(f)>0).sort((a,b)=>faltaF(b)-faltaF(a));
     const resBot=candBot.filter(b=>!CN.fProy||b.proy===CN.fProy);
-    const irA=(f,vista)=>{CN.cancha=f.x.s.c;CN.edita=null;CN.vista=vista;CN.fProy=f.p.proy;CN.verDetalle=true;CN.sim=CN.sim||{};CN.sim.foco=f.p.proy;pintar();};
+    const irA=(f,vista)=>{CN.cancha=f.x.s.c;CN.edita=null;CN.vista=vista;CN.fProy=f.p.proy;CN.verDetalle=true;if(vista==='asig')CN.corrige=claveF(f);CN.sim=CN.sim||{};CN.sim.foco=f.p.proy;
+      if(CN.bot)Object.assign(CN.bot,{abierto:false,confLC:false,corrige:false,quitar:null});
+      pintar();setTimeout(()=>zona.lastElementChild?.scrollIntoView({block:'nearest',behavior:'smooth'}),0);};
+    const pintarBot=()=>{const b=CN.bot;if(b&&(b.abierto||b.confLC||b.corrige))Object.assign(CN,{verDetalle:false,edita:null,corrige:''});pintar();};
     const puedeG2=puede('am_cancha_ley_guardar');
     const selB=(etq,val,ops,cambia,txtTodos)=>h('label',{},etq+' ',h('select',{'aria-label':etq,onchange:e=>{cambia(e.target.value);CN.verDetalle=false;CN.edita=null;CN.corrige='';CN.sim=CN.sim||{};CN.sim.foco=CN.fProy||'';pintar();}},h('option',{value:''},txtTodos),...ops.map(([v,n])=>h('option',{value:v,selected:v===val?'':null},n))));
     /* Botaderos del proyecto elegido: el mismo panel de Conciliación, con su modelo. */
     const mBot=CN.fProy?MODELOS.find(mm=>mm.proy&&cnClave(mm.proy)===CN.fProy):null;
-    const nodoBot=CN.fProy&&resBot.length?(mBot?panelBotadero(mBot,resBot[0].L,pintar):panelBotadero({codigo:'SIN-MODELO',proy:CN.fProy,bloques:[]},resBot[0].L,pintar)):null;
+    const nodoBot=CN.fProy&&resBot.length?(mBot?panelBotadero(mBot,resBot[0].L,pintarBot):panelBotadero({codigo:'SIN-MODELO',proy:CN.fProy,bloques:[]},resBot[0].L,pintarBot)):null;
     const buscador=coPanel('Pendientes por asignar',
       h('p',{class:'nota'},'Elige mina, nivel y proyecto: te muestro lo que falta (canchas y botaderos) y desde ahí asignas el bloque y la ley. En la lista de proyectos, ✓ es completo y ● le falta algo.'),
       h('div',{class:'filtros'},
@@ -6496,19 +6519,21 @@ function vCanchasLeyes(z){
             return h('tr',{class:faltaF(f)>0?'cn-falta':'cn-hecho'},h('td',{},f.x.s.n),h('td',{},h('strong',{},f.p.proy)),
               h('td',{class:'num'},faltaF(f)>0?[f.p.sinLey>0?h('div',{},h('span',{class:'cn-pend'},t(f.p.sinLey)+(f.p.soloBloque?' sin bloque':' sin ley'))):null,f.p.pendBloque>0.5&&!f.p.soloBloque?h('div',{},h('span',{class:'cn-pend'},t(f.p.pendBloque)+' sin bloque')):null]:cnListo('Completo')),
               h('td',{},sb?(f.p.pendBloque>0.5?sb.bloques.join(' + '):cnListo('Bloque '+sb.bloques.join(' + '))):'—'),
-              h('td',{class:'filtros'},!puedeG2?null:!(faltaF(f)>0)&&!corrige(f)?h('button',{class:'btn btn-mini',title:'Mostrar las opciones para cambiar lo ya asignado',onclick:()=>{CN.corrige=claveF(f);irA(f,'proy');}},'Corregir'):[h('button',{class:'btn'+(sb&&!(f.p.pendBloque>0.5)?'':' btn-pri'),onclick:()=>irA(f,'asig')},sb?'Cambiar bloque':'Elegir bloque'),
-                f.p.soloBloque?null:h('button',{class:'btn'+(f.p.sinLey>0?' btn-pri':''),onclick:()=>{irA(f,'proy');editar(f.x,f.p);}},f.p.sinLey>0?'Poner ley':'Cambiar ley'),!(faltaF(f)>0)?h('button',{class:'btn btn-mini',onclick:()=>{CN.corrige='';CN.edita=null;pintar();}},'Listo'):null]));}),
-            CN.fProy?null:resBot.map(b=>h('tr',{class:b.pend>0.5?'cn-falta':'cn-hecho'},h('td',{},'Botaderos (desmonte)'),h('td',{},h('strong',{},b.proy)),
-              h('td',{class:'num'},b.pend>0.5?h('span',{class:'cn-pend'},t(b.pend)+' sin bloque'):cnListo('Completo')),h('td',{},'—'),
-              h('td',{},puedeG2?h('button',{class:'btn btn-pri',onclick:()=>{CN.fProy=b.proy;CN.verDetalle=false;CN.sim=CN.sim||{};CN.sim.foco=b.proy;pintar();}},'Elegir bloque'):null))))))
-        :(CN.fProy&&nodoBot?null:h('p',{class:'nota'},'No falta nada en esta selección.')),
+              h('td',{class:'filtros'},!puedeG2?null:!(faltaF(f)>0)&&!corrige(f)?h('button',{class:'btn btn-mini',title:'Mostrar las opciones para cambiar lo ya asignado',onclick:()=>{CN.corrige=claveF(f);CN.verDetalle=false;CN.edita=null;if(CN.bot)Object.assign(CN.bot,{abierto:false,confLC:false,corrige:false,quitar:null});pintar();}},'Corregir'):[h('button',{class:'btn'+(sb&&!(f.p.pendBloque>0.5)?'':' btn-pri'),onclick:()=>irA(f,'asig')},sb?'Cambiar bloque':'Elegir bloque'),
+                f.p.soloBloque?null:h('button',{class:'btn'+(f.p.sinLey>0?' btn-pri':''),onclick:()=>{irA(f,'proy');editar(f.x,f.p);}},f.p.sinLey>0?'Poner ley':'Cambiar ley'),!(faltaF(f)>0)?h('button',{class:'btn btn-mini',onclick:()=>{CN.corrige='';CN.verDetalle=false;CN.edita=null;pintar();}},'Listo'):null]));}),
+            CN.fProy?null:resBot.map(b=>{const q=puedeG2?cnPropuestaBot(b.proy,b.pend):null,ver=()=>{CN.fProy=b.proy;CN.verDetalle=false;CN.avisoBot='';CN.sim=CN.sim||{};CN.sim.foco=b.proy;pintar();};
+              return h('tr',{class:b.pend>0.5?'cn-falta':'cn-hecho'},h('td',{},'Botaderos (desmonte)'),h('td',{},h('strong',{},b.proy)),
+              h('td',{class:'num'},b.pend>0.5?h('span',{class:'cn-pend'},t(b.pend)+' sin bloque'):cnListo('Completo')),h('td',{},q?h('span',{class:'pill '+(q.pasa?'amb':'azul')},'Propuesto: '+q.b.gb+(q.pasa?' · pasa del modelo':'')):'—'),
+              h('td',{class:'filtros'},!puedeG2?null:q&&!q.pasa?[h('button',{class:'btn btn-pri',disabled:CN.acepta?'':null,onclick:async()=>{CN.acepta=b.proy;CN.avisoBot='';pintar();try{await cnAceptarBot(q,b.pend,cnBotaderoPendiente(b.L).primera);}catch(err){CN.avisoBot=b.proy+': '+mensajeError(err);}CN.acepta='';pintar();}},CN.acepta===b.proy?'Guardando…':'Aceptar '+q.b.gb),h('button',{class:'btn',onclick:ver},'Elegir otro')]
+                :h('button',{class:'btn'+(b.pend>0.5?' btn-pri':''),onclick:ver},b.pend>0.5?(q?'Revisar':'Elegir bloque'):'Ver')));}))))
+        :(CN.fProy&&nodoBot?null:h('p',{class:'nota'},'No falta nada en esta selección.')),CN.avisoBot&&!CN.fProy?h('p',{class:'cn-pend'},CN.avisoBot):null,
       nodoBot);
     /* El detalle (leyes, acumulado por día, asignar bloque) aparece solo cuando se elige un proyecto. */
     const unaCancha=CN.fProy&&resB.length===1?resB[0].x:null;
-    if(unaCancha)CN.cancha=unaCancha.s.c;
+    if(unaCancha&&!CN.verDetalle)CN.cancha=unaCancha.s.c;
     const selF=todas.find(x=>x.s.c===CN.cancha)||(()=>{const s=CN.cancha&&cnCanchas().find(y=>y.c===CN.cancha);return s?{s,r:calc(s),saldo:saldoDe(s.c)}:null;})();
     const filaSel=CN.fProy?resB.find(f=>f.x.s.c===CN.cancha):null;
-    const verDet=!!(selF&&(CN.verDetalle||unaCancha)&&(!filaSel||faltaF(filaSel)>0||corrige(filaSel)));
+    const verDet=!!(selF&&CN.fProy&&CN.verDetalle&&(!filaSel||faltaF(filaSel)>0||corrige(filaSel)));
     reemplazar(zona,h('div',{class:'filtros'},h('label',{},'Al día ',fecha),h('button',{class:'btn',onclick:()=>cnCargar(pintar)},'Actualizar leyes'),h('button',{class:'btn',onclick:csv},'Descargar diario (CSV)')),
       buscador,verDet?detalle(selF):null);
   }
@@ -6530,7 +6555,7 @@ function vCanchasLeyes(z){
     const repartido=elegidos.reduce((a,b)=>a+(tonDe(b)||0),0),falta=objetivo-repartido;
     const enviar=async cuerpo=>{
       e.guardando=true;e.aviso='';pintar();
-      try{await cnGuardarLey({p:cuerpo});CN.edita=null;CN.datos=await rpc('am_canchas');}
+      try{await cnGuardarLey({p:cuerpo});CN.edita=null;if(CN.fProy){CN.verDetalle=false;CN.corrige='';}CN.datos=await rpc('am_canchas');}
       catch(err){e.guardando=false;e.aviso=mensajeError(err);}
       pintar();
     };
@@ -6605,7 +6630,7 @@ function vCanchasLeyes(z){
       cuerpoForm,
       h('p',{class:'nota'},(parteNum!=null?'Las toneladas asignadas por partes no cambian aunque lleguen nuevas entradas; lo nuevo queda sin ley.':'Se aplica a las entradas desde esa fecha hasta que registres otra ley posterior.')+(previa?' Última registrada: Fe '+cnFmt(previa.fe,2)+' desde '+previa.desde+'.':'')),
       e.aviso?h('p',{class:'cn-pend'},e.aviso):null,
-      h('div',{class:'filtros'},h('button',{class:'btn btn-pri',type:'submit',disabled:e.guardando||(e.modo==='bloque'&&!bloques.length)?'':null},e.guardando?'Guardando…':'Guardar ley'),h('button',{class:'btn',type:'button',onclick:()=>{CN.edita=null;pintar();}},'Cancelar')));
+      h('div',{class:'filtros'},h('button',{class:'btn btn-pri',type:'submit',disabled:e.guardando||(e.modo==='bloque'&&!bloques.length)?'':null},e.guardando?'Guardando…':'Guardar ley'),h('button',{class:'btn',type:'button',onclick:()=>{CN.edita=null;if(CN.fProy)CN.verDetalle=false;pintar();}},'Cancelar')));
   }
   async function quitarParte(l){
     try{await cnAnularLey({p_id:l.id});CN.quitar=null;CN.datos=await rpc('am_canchas');}
@@ -6939,7 +6964,7 @@ function vCanchasLeyes(z){
       h('div',{class:'as-rejilla'},h('div',{class:'as-lista'},kp('A* del periodo',all),kp('Validado',tot('validado')),kp('Propuesto',tot('propuesto')),kp('Sin resolver',tot('sin'))),h('div',{},tabla,evid)));
   }
   function detalle(x){
-    const tabs=h('nav',{class:'filtros','aria-label':'Detalle de la cancha'},[['proy','Leyes por proyecto'],...(CN.fProy?[]:[['dia','Acumulado por día']]),['asig','Asignar bloque (A*)']].map(([v,n])=>h('button',{class:'btn'+(CN.vista===v?' btn-pri':''),'aria-pressed':String(CN.vista===v),onclick:()=>{CN.vista=v;CN.edita=null;pintar();}},n)));
+    const tabs=CN.fProy?h('div',{class:'filtros'},h('button',{class:'btn btn-mini',onclick:()=>{CN.verDetalle=false;CN.edita=null;CN.corrige='';pintar();}},'✕ Cerrar')):h('nav',{class:'filtros','aria-label':'Detalle de la cancha'},[['proy','Leyes por proyecto'],...(CN.fProy?[]:[['dia','Acumulado por día']]),['asig','Asignar bloque (A*)']].map(([v,n])=>h('button',{class:'btn'+(CN.vista===v?' btn-pri':''),'aria-pressed':String(CN.vista===v),onclick:()=>{CN.vista=v;CN.edita=null;pintar();}},n)));
     const base=CN.fProy?null:x.saldo?h('p',{class:'nota'},'Saldo base al '+x.saldo.fecha+': '+t(Number(x.saldo.toneladas))+' t · Fe '+cnFmt(x.saldo.fe,2)+' % · '+x.saldo.fuente+'.')
       :h('p',{class:'nota'},'Esta cancha no tiene saldo base: cuenta las entradas posteriores al '+CN_CIERRE+'. Lo anterior solo admite cambio de bloque (pestaña "Bloque del A*").');
     if(CN.vista==='dia'){
