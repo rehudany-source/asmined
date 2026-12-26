@@ -352,7 +352,10 @@ tfoot td { font-weight: 700; background: var(--cab-tabla); }
 .ap-t{width:100%}.ap-t th.num,.ap-t td.num{text-align:right}.ap-t td{vertical-align:middle}.ap-t .rp-barra{min-width:120px}.ap-g td{background:var(--gris-fondo);font-weight:600}.ap-mas{color:var(--mal)}.ap .rp-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.ap .rp-cols{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:1.2rem}
 @media screen and (max-width:900px){.ap .rp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ap .rp-cols{grid-template-columns:minmax(0,1fr)}}
 @media screen and (max-width:600px){.ap-t tr:not(.ap-g)>:nth-child(9),.ap-t .ap-g>:nth-child(6),.ap-t tr:not(.ap-g)>:nth-child(n+3):nth-child(-n+6),.ap-t .ap-g>:nth-child(3){display:none}.ap-t th,.ap-t td{padding-left:.45rem;padding-right:.45rem;white-space:normal}.ap-t td .nota{display:block}}
-.rp-print .ap-t{font-size:11px}.rp-print .ap-t td,.rp-print .ap-t th{padding:.13rem .35rem}.rp-print .ap-t .pill{padding:0 .4rem;font-size:10px}.rp-print .ap-t tbody tr:last-child{background:none!important}.rp-print .ap-t tbody tr:last-child td{background:none!important;font-weight:400}.rp-print .ap-t .nota{font-size:inherit}.ap>.nota:last-child{margin-top:1rem}.rp-print.ap .rp-cols{break-inside:avoid}.ap-t td>strong{white-space:nowrap}.ap-t .ap-mas{white-space:normal!important}
+.rp-print .ap-t{font-size:11px}.rp-print .ap-t td,.rp-print .ap-t th{padding:.13rem .35rem}.rp-print .ap-t .pill{padding:0 .4rem;font-size:10px}.rp-print .ap-t tbody tr:last-child{background:none!important}.rp-print .ap-t tbody tr:last-child td{background:none!important;font-weight:400}.rp-print .ap-t .nota{font-size:inherit}.ap>.nota:last-child{margin-top:1rem}@media print{.rp-print.ap .rp-kpi strong{font-size:1.15rem}.rp-print.ap .ap-t{font-size:9.5px}.rp-print.ap .ap-t .rp-barra{min-width:70px;height:8px}.rp-print.ap .ap-t .pill{font-size:8.5px;line-height:1.35}.rp-print.ap .ap-t td,.rp-print.ap .ap-t th{padding:.12rem .25rem}.rp-print.ap .ap-t th{font-size:9px}.rp-print.ap .rp-kpi small,.rp-print.ap .rp-kpi span{font-size:9.5px}}.ap-t td>strong{white-space:nowrap}.ap-t .ap-mas{white-space:normal!important}
+.lp-t{table-layout:fixed;width:100%}.lp-t td{vertical-align:middle}.lp-c{border-radius:8px;padding:.45rem .65rem;background:var(--gris-fondo);color:var(--suave)}.lp-c b{display:block;font-size:1.2rem;line-height:1.3}.lp-c span{font-size:.8rem}.lp-c.ok,.lp-f.ok{background:var(--verde-fondo);color:var(--verde)}.lp-c.mal,.lp-f.mal{background:var(--mal-fondo);color:var(--mal)}.lp-f{border-radius:8px;padding:.7rem .9rem;font-size:1.05rem;font-weight:600;margin:.4rem 0 .7rem}.lp-f.amb{background:var(--amb-fondo);color:var(--amb)}.lp-d{margin:1.2rem 0}.lp-b th.num,.lp-b td.num{text-align:right}.lp-x{color:var(--mal);font-weight:600}.lp .btn-mini{margin-top:.3rem}
+@media screen and (max-width:600px){.lp-t,.lp-b{font-size:.8rem}.lp-t th,.lp-t td,.lp-b th,.lp-b td{padding:.35rem .25rem;white-space:normal}.lp-c{padding:.35rem}.lp-c b{font-size:1rem}.lp-c span{font-size:.7rem}.lp-t .btn-mini{white-space:normal;padding:.25rem .4rem;font-size:.72rem;max-width:100%}.lp-d .filtros{margin-bottom:.4rem}}
+.rp-print.lp table{font-size:11px}.rp-print .lp-t td,.rp-print .lp-t th{padding:.15rem .4rem}.rp-print .lp-f{padding:.4rem .7rem;margin:.3rem 0;font-size:13px}.rp-print .lp-c b{font-size:1rem}.rp-print.lp p{margin:.3rem 0}.rp-print .lp-d h3{font-size:13px;margin:.2rem 0}.rp-print.lp tbody tr:last-child{background:none!important;font-weight:400}.rp-print .lp-dd{display:grid;gap:.4rem}.rp-print .lp-d{margin:.4rem 0;break-inside:avoid}.rp-print .lp-d p{margin:.2rem 0}.rp-print .lp-c{padding:.25rem .5rem}.rp-print .lp-b td,.rp-print .lp-b th{padding:.15rem .4rem}
 .rp-print{--texto:#1b2433;--suave:#526176;--borde:#dbe2ea;--gris-fondo:#eef1f5;--verde-fondo:#dff3e6;--verde:#1b7a43;--amb-fondo:#fdf0d5;--amb:#8a5200;--mal-fondo:#fbe4e4;--mal:#b02f2f;--primario-fondo:#e2edfb;--primario:#1a56b0;font-size:12px}
 @media screen and (max-width:900px){.rp-cols{grid-template-columns:minmax(0,1fr)}.rp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rp-fila{grid-template-columns:5.6rem minmax(0,1fr) 6.6rem}.rp-fila .rp-barra{grid-column:1/3;grid-row:2}}
 @media print{.rp-print .rp-cols{gap:1.2rem}.rp-print .rp-fila,.rp-print .rp-aten{padding:.28rem 0;break-inside:avoid}.rp-print .rp-kpis{margin:.4rem 0 .6rem}.rp-print .rp-kpi{padding:.35rem .6rem}.rp-print .rp-aten p{font-size:11px;line-height:1.3;margin:0}.rp-print .nota{font-size:10px;margin:.2rem 0}.rp-print .rp-frase{margin:.4rem 0}}
@@ -1005,55 +1008,89 @@ function ccmValorKPI(d,variable,criterio,meta){
  const cumplimiento=criterio==='min'?(meta>0?100*valor/meta:null):(valor>0?100*meta/valor:null);
  return {valor,cumplimiento,estado:cumple?'CUMPLE':'NO CUMPLE'};
 }
+/* Ley a planta: ¿el mineral enviado a Zona Nueva llega a la ley pedida? Un solo cuadro por mina y, al tocarla, los bloques de donde vino. */
+const LP_VAR=[['fe_rep','Fe','min'],['feo_rep','FeO','min'],['sfes','S/FeS','max']];
+const LP_METAS={'2026':{'14':[52,19,.9],'14A':[52,19,.15],'5':[52,19,1.69],T:[52,19,1.11]}};
+const LP_MINA=[['14','Mina 14'],['14A','Mina 14A'],['5','Mina 5']];
+const lpNum=(v,m)=>{const a=Number(v).toFixed(2);return m!=null&&a===Number(m).toFixed(2)&&Math.abs(v-m)>1e-9?Number(v).toFixed(3):a;};
+/* Ley reportada del CCM: la baja ley gana los puntos de drycobbing (igual que el Dashboard). */
+function lpBloques(filasC,mina,desde,hasta){
+  const G=new Map(),dcFe=Number(CCM.params.dc_fe)||0,dcFeo=Number(CCM.params.dc_feo)||0;
+  for(const r of filasC||[]){if(r[0]<desde||r[0]>hasta||adNorm(r[1])!==mina)continue;const ton=Number(r[5])||0;if(!(ton>0))continue;
+    const k=[mina,String(r[2]??'').trim(),String(r[3]??'').trim()].filter(Boolean).join('-')+'|'+adBloque(r[4]);if(!G.has(k))G.set(k,{nom:k.split('|')[0],gb:k.split('|')[1],ton:0,c:[0,0,0],q:[0,0,0]});
+    const g=G.get(k),bl=Number(r[6])||0,al=Number(r[7])||0,ley=(b,a,dc)=>(bl>0&&b==null)||(al>0&&a==null)||!(bl+al>0)?null:(bl*(Number(b)+dc)+al*Number(a))/(bl+al);
+    g.ton+=ton;[ley(r[8],r[9],dcFe),ley(r[10],r[11],dcFeo),r[15]==null?null:Number(r[15])].forEach((v,i)=>{if(v!=null&&Number.isFinite(v)){g.c[i]+=v*ton;g.q[i]+=ton;}});}
+  return [...G.values()].map(g=>({...g,ley:g.c.map((x,i)=>g.q[i]>0?x/g.q[i]:null)}));
+}
 function panelKpiChancado(){
- let fecha=CCM.resumen?.hasta||ymdIso(YMAX),datos=null,origenes={},errorOrigen='',serial=0;
- const metas={fe_rep:{criterio:'min',meta:'52'},feo_rep:{criterio:'min',meta:'19'},zn:{criterio:'max',meta:''},sfes:{criterio:'max',meta:'1.11'}};
- const planReferencia=[['Mina 14',487795,52,19,0.90],['Mina 14A',177971,52,19,0.15],['Mina 5',472089,52,19,1.69],['Total Zona Nueva',1137855,52,19,1.11]];
- const planCabeceras=['Origen','Toneladas planificadas','Fe (%)','FeO (%)','S/FeS'];
- const variables=[['fe_rep','Fe (%)'],['feo_rep','FeO (%)'],['zn','Zn (%)'],['sfes','S/FeS DTT-100']];
- const cuerpo=h('div'),estado=h('p',{class:'nota',role:'status'});
- const fechaInput=h('input',{type:'date',value:fecha,'aria-label':'Fecha del informe',onchange:e=>{fecha=e.target.value;cargar();}});
- const fmt=(x,k)=>x==null?'—':Number(x).toFixed(k==='zn'?3:2);
- function infoMeta(k){const v=metas[k].meta;return !fecha.startsWith('2026-')||v===''?null:Number(v);}
- function cabeceras(){return ['Parámetro','Criterio','Meta','Día real','Día cumplimiento (%)','Día estado','Mes real','Mes cumplimiento (%)','Mes estado','Año real','Año cumplimiento (%)','Año estado'];}
- function valores(){return variables.map(([k,nombre])=>{const m=infoMeta(k),criterio=metas[k].criterio;return [nombre,criterio==='min'?'Mín':'Máx',m,...['dia','mes','anio'].flatMap(p=>{const x=ccmValorKPI(datos?.[p],k,criterio,m);return [x.valor,x.cumplimiento,x.estado];})];});}
- function tabla(){
-  const superior=h('tr',{},h('th',{rowspan:2},'Parámetro'),h('th',{rowspan:2},'Criterio'),h('th',{rowspan:2},'KPI'),...['Día','Mes acumulado','Año acumulado'].map(x=>h('th',{colspan:3,style:{textAlign:'center'}},x)));
-  const inferior=h('tr',{},...['Día','Mes','Año'].flatMap(()=>['Real','% Cumpl.','Estado'].map(c=>h('th',{style:{textAlign:'center'}},c))));
-  const filas=valores().map((r,ix)=>h('tr',{},r.map((v,i)=>h('td',{class:typeof v==='number'?'num':'',style:v==='CUMPLE'?{color:'#087b43',background:'#e5f3e2',fontWeight:'bold'}:v==='NO CUMPLE'?{color:'#bd2026',background:'#fff0f0',fontWeight:'bold'}:v==='Sin meta'||v==='Sin datos'||v==='Cobertura parcial'?{color:'#745a20',background:'#fff8e5'}:null},v==null?'—':typeof v==='number'?fmt(v,i===2||[4,7,10].includes(i)?'':variables[ix][0]):v))));
-  return h('div',{class:'tabla-caja'},h('table',{},h('thead',{},superior,inferior),h('tbody',{},filas)));
+ let fecha=CCM.resumen?.hasta||ymdIso(YMAX),datos=null,origenes={},filasC=null,avisoB='',serial=0,abierta='',periodo='dia';
+ const cuerpo=h('div'),estado=h('p',{class:'nota',role:'status'}),tope=fecha;
+ const fechaInput=h('input',{type:'date',value:fecha,max:tope,'aria-label':'Fecha',onchange:e=>{if(e.target.value){fecha=e.target.value;cargar();}}});
+ const metas=k=>LP_METAS[fecha.slice(0,4)]?.[k]||[null,null,null],dato=(k,p)=>k==='T'?datos?.[p]:origenes[k]?.[p];
+ const eva=(k,p)=>LP_VAR.map(([v,,c],i)=>ccmValorKPI(dato(k,p),v,c,metas(k)[i]));
+ const falla=(k,p)=>eva(k,p).map((x,i)=>x.estado==='NO CUMPLE'?i:-1).filter(i=>i>=0);
+ const une=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' y '+l[l.length-1];
+ function frase(){
+  if(!LP_METAS[fecha.slice(0,4)])return ['amb','No hay metas cargadas para '+fecha.slice(0,4)+'. Se muestran solo las leyes.'];
+  const mal=LP_MINA.filter(([k])=>falla(k,'dia').length);
+  if(!mal.length)return datos.dia?['ok','Todas las minas que enviaron mineral cumplen la meta.']:['amb','No hay mineral enviado a planta en esta fecha.'];
+  return ['mal',mal.map(([k,nm])=>{const e=eva(k,'dia'),f=falla(k,'dia'),b=f.filter(i=>LP_VAR[i][2]==='min').map(i=>lpNum(metas(k)[i]-e[i].valor)+' de '+LP_VAR[i][1]),m=f.filter(i=>LP_VAR[i][2]==='max').map(i=>lpNum(e[i].valor-metas(k)[i])+' en '+LP_VAR[i][1]);
+   return 'La '+nm.toLowerCase().replace(/14a/,'14A')+' no cumple: '+une([b.length?'le falta '+une(b):'',m.length?'se pasa '+une(m):''].filter(Boolean));}).join('. ')+'.'];
  }
- function detalleCobertura(){return variables.map(([k,nombre])=>[nombre,...['dia','mes','anio'].map(p=>{const d=datos?.[p];return d?(t(Number(d[k+'_ton'])||0)+' / '+t(Number(d.total_t)||0)+' t'):'—';})]);}
- function mostrar(){if(!datos){reemplazar(cuerpo,h('p',{class:'nota'},'Seleccione una fecha y actualice.'));return;}
-  const controles=h('div',{class:'filtros'},variables.map(([k,nombre])=>h('label',{},nombre+' · meta ',h('select',{'aria-label':'Criterio de '+nombre,onchange:e=>{metas[k].criterio=e.target.value;mostrar();}},h('option',{value:'min',selected:metas[k].criterio==='min'},'Mínimo'),h('option',{value:'max',selected:metas[k].criterio==='max'},'Máximo')),h('input',{type:'number',min:'0',step:'any',value:metas[k].meta,style:{width:'7rem'},onchange:e=>{metas[k].meta=e.target.value;mostrar();}}))));
-  const tablaPlan=()=>coTabla(planCabeceras,planReferencia.map(r=>[r[0],t(r[1]),r[2].toFixed(2),r[3].toFixed(2),r[4].toFixed(2)]));
-  const cabOrigen=['Mina','Parámetro','Criterio','Meta','Día real','Día cumplimiento (%)','Día estado','Mes real','Mes cumplimiento (%)','Mes estado','Año real','Año cumplimiento (%)','Año estado'];
-  const valsOrigen=()=>[['14','Mina 14',.90],['14A','Mina 14A',.15],['5','Mina 5',1.69]].flatMap(([codigo,nombre,limite])=>[['fe_rep','Fe (%)','min',52],['feo_rep','FeO (%)','min',19],['sfes','S/FeS','max',limite]].map(([k,label,crit,meta])=>[nombre,label,crit==='min'?'Mín':'Máx',fecha.startsWith('2026-')?meta:null,...['dia','mes','anio'].flatMap(p=>{const v=ccmValorKPI(origenes[codigo]?.[p],k,crit,fecha.startsWith('2026-')?meta:null);return [v.valor,v.cumplimiento,v.estado];})]));
-  const tablaOrigen=()=>coTabla(cabOrigen,valsOrigen().map(r=>r.map(v=>v==null?'—':typeof v==='number'?v.toFixed(2):v)));
-  const notaPlan='Plan anual 2026 para Zona Nueva y sus minas, indicado por el usuario. Se aplica a las fechas de 2026. Los criterios iniciales son Fe y FeO mínimos y S/FeS máximo; los criterios y metas del total se pueden editar durante esta visita. Zn no tiene meta en la imagen. Para otro año no se aplica automáticamente este plan.';
-  const alcance=['dia','mes','anio'].map((p,i)=>{const d=datos[p];return ['Día','Mes','Año'][i]+': '+(d?n(d.dias)+' días con registros, '+t(Number(d.total_t))+' t':'sin registros');}).join(' · ');
-  const criterio='Fuente: CCM vigente. Fe, FeO y Zn reportados por CCM; S/FeS DTT-100 según CCM. Valores ponderados por tonelaje con dato para cada variable. Sin datos o cobertura parcial no se califica. El acumulado reúne los días con registros hasta la fecha, sin asumir que los días faltantes son cero. Metas de referencia del plan anual 2026. Los criterios y metas del total son editables; los cambios no se guardan al salir. Fuera de 2026 no se aplica automáticamente el plan.';
-  const csv=()=>descargar('kpi_chancado_'+fecha+'.csv',aCSV(['KPI CHANCADO DIARIO','Fecha',fecha],[['Fuente','CCM vigente'],['Estado',ESTADO.tipo==='vivo'?'En vivo':'Copia local'],['Emisión',new Date().toLocaleString('es-PE')],['Alcance',alcance],['Referencia de planificación',notaPlan],planCabeceras,...planReferencia,[],cabOrigen,...valsOrigen(),[],cabeceras(),...valores(),[],['Cobertura de cada variable (t con ley / t del período)'],['Parámetro','Día','Mes','Año'],...detalleCobertura(),[],['Criterio',criterio]]));
-  function informe(){
-   const banda=texto=>h('div',{style:{background:'#1b355d',color:'#fff',textAlign:'center',fontWeight:'bold',padding:'4px 8px',margin:'12px 0 0',fontSize:'12px'}},texto);
-   const contenido=h('article',{class:'ccm-informe ps-informe kpi-ccm'},
-    h('style',{},'.kpi-ccm table{width:100%;border-collapse:collapse;font-size:10px;table-layout:auto}.kpi-ccm th,.kpi-ccm td{border:1px solid #aebaca;padding:4px 5px;vertical-align:middle}.kpi-ccm thead th{background:#dce5f2;text-align:center;color:#12243b}.kpi-ccm td.num{text-align:right}.kpi-ccm thead{display:table-header-group}.kpi-ccm tr{break-inside:avoid}'),
-    h('header',{style:{textAlign:'center',padding:'4px 0 6px',color:'#12243b'}},h('div',{style:{fontWeight:'bold',fontSize:'11px'}},'AS-MINED · CONTROL DE PRODUCCIÓN'),h('h1',{style:{fontSize:'19px',margin:'2px 0'}},'REPORTE DIARIO DE KPI DE CALIDAD')),
-    h('div',{class:'ccm-meta'},h('span',{},'Fuente: CCM vigente · Zona Nueva'),h('span',{},'Fecha de corte: '+fecha+' · Emitido: '+new Date().toLocaleString('es-PE'))),
-    h('p',{class:'nota'},alcance),
-    h('section',{class:'ccm-detalle'},banda('MINERAL ENVIADO DE MINA · ZONA NUEVA'),tabla()),
-    h('section',{class:'ccm-detalle'},banda('PLAN ANUAL 2026 POR ORIGEN'),h('p',{class:'nota'},notaPlan),tablaPlan()),
-    h('section',{class:'ccm-detalle'},banda('KPI POR ORIGEN'),tablaOrigen()),
-    h('section',{class:'ccm-detalle'},banda('COBERTURA DE LEYES'),coTabla(['Parámetro','Día','Mes','Año'],detalleCobertura())),
-    h('footer',{class:'ccm-metodo'},h('p',{},criterio)));
-   abrirInformeImprimible(contenido,'Reporte diario de KPI de calidad');
-  }
-  reemplazar(cuerpo,h('p',{class:'nota'},alcance),h('h4',{},'Plan anual 2026 por origen'),h('p',{class:'nota'},notaPlan),tablaPlan(),h('h4',{},'KPI por origen'),h('p',{class:'nota'},errorOrigen||'Los indicadores se comparan con la referencia de la imagen para cada mina.'),tablaOrigen(),h('h4',{},'KPI total Zona Nueva'),controles,tabla(),h('p',{class:'nota'},criterio),h('details',{},h('summary',{},'Ver cobertura por variable'),coTabla(['Parámetro','Día','Mes','Año'],detalleCobertura())),h('div',{class:'filtros'},h('button',{class:'btn',onclick:csv},'Descargar CSV'),h('button',{class:'btn btn-pri',onclick:informe},'Vista previa PDF')));
+ const fallaMes=()=>LP_MINA.filter(([k])=>falla(k,'mes').length).map(([k,nm])=>nm+' ('+une(falla(k,'mes').map(i=>LP_VAR[i][1]))+')');
+ function celda(k,i){
+  const d=eva(k,'dia')[i],m=eva(k,'mes')[i],meta=metas(k)[i],cl=d.estado==='CUMPLE'?'ok':d.estado==='NO CUMPLE'?'mal':'g';
+  const tx=d.estado==='CUMPLE'?'Cumple':d.estado==='NO CUMPLE'?'No cumple':d.estado==='Sin datos'?'Sin envío':d.estado==='Cobertura parcial'?'Falta ley en parte':'Sin meta';
+  return h('td',{},h('div',{class:'lp-c '+cl},h('b',{},d.valor==null?'—':lpNum(d.valor,meta)),h('span',{},tx+(LP_VAR[i][2]==='max'&&meta!=null?', máx. '+meta.toFixed(2):'')+(m.valor==null?'':' · mes '+lpNum(m.valor,meta)+(m.estado==='NO CUMPLE'?' ✕':'')))));
  }
- async function cargar(){const id=++serial;datos=null;reemplazar(cuerpo);estado.textContent='Consultando CCM…';try{if(!fecha||!conectado())throw Error('Selecciona una fecha y conecta AS-MINED.');let d;if(TRANS==='mcp'){const q=await sql('select assmining_app.como_admin(); select public.am_ccm_kpi_diario('+lit(fecha)+'::date) as r');d=q[0]?.r;}else d=await rpc('am_ccm_kpi_diario',{p_fecha:fecha});if(id!==serial)return;if(!d||d.error)throw Error('No se pudo consultar el CCM.');
-   try{let x;if(TRANS==='mcp'){const q=await sql('select assmining_app.como_admin(); select public.am_ccm_kpi_origenes('+lit(fecha)+'::date) as r');x=q[0]?.r;}else x=await rpc('am_ccm_kpi_origenes',{p_fecha:fecha});if(id!==serial)return;origenes=x||{};errorOrigen='';}catch(e){origenes={};errorOrigen='No se pudieron consultar las leyes por origen: '+mensajeError(e);}
-   if(id!==serial)return;datos=d;estado.textContent='CCM consultado '+new Date().toLocaleString('es-PE');mostrar();}catch(e){if(id===serial)estado.textContent=mensajeError(e);}}
- const panel=h('section',{class:'panel',style:{marginBottom:'1rem'}},h('h3',{},'Reporte diario de KPI de calidad'),h('div',{class:'filtros',style:{marginTop:'1rem'}},h('label',{},'Fecha ',fechaInput),h('button',{class:'btn',onclick:cargar},'Actualizar')),estado,cuerpo);cargar();return panel;
+ function tabla(impreso){
+  const orden=[...LP_MINA].sort((a,b)=>(falla(b[0],'dia').length>0)-(falla(a[0],'dia').length>0)),mt=metas('T'),cab=['Mina',...LP_VAR.map(([,nm,c],i)=>nm+(c==='min'?mt[i]==null?'':' · mínimo '+mt[i]:' · máximo por mina'))];
+  return h('div',{class:'tabla-caja'},h('table',{class:'lp-t'},h('thead',{},h('tr',{},cab.map(c=>h('th',{},c)))),h('tbody',{},[...orden,['T','Total Zona Nueva']].map(([k,nm])=>{
+   const ton=Number(dato(k,'dia')?.total_t)||0,abre=()=>{abierta=abierta===k?'':k;mostrar();};
+   return h('tr',{},h('td',{},h('strong',{},nm),h('div',{class:'nota'},ton?n(ton)+' t':'sin envío'),!impreso&&k!=='T'?h('button',{class:'btn btn-mini','aria-expanded':String(abierta===k),onclick:abre},abierta===k?'Ocultar':'Ver bloques'):null),LP_VAR.map((_,i)=>celda(k,i)));}))));
+ }
+ function listaB(k,p){
+  const L=lpBloques(filasC,k,p==='mes'?fecha.slice(0,8)+'01':fecha,fecha),me=metas(k),f=falla(k,p),ix=f[0]??0,T=L.reduce((a,g)=>a+g.ton,0);
+  const efecto=g=>g.ley[ix]==null||me[ix]==null?0:g.ton*(LP_VAR[ix][2]==='min'?me[ix]-g.ley[ix]:g.ley[ix]-me[ix])/(T||1);
+  return {L:L.map(g=>({...g,ef:efecto(g)})).sort((a,b)=>b.ef-a.ef||b.ton-a.ton),me,f,ix,T};
+ }
+ const nomB=g=>g.nom+(g.gb?' · '+g.gb:' · sin bloque');
+ function detalle(k,p,impreso,tope){
+  const nm=LP_MINA.find(x=>x[0]===k)[1],{L,me,f,ix,T}=listaB(k,p),malo=g=>g.ley.map((v,i)=>v!=null&&me[i]!=null&&(LP_VAR[i][2]==='min'?v<me[i]:v>me[i])),ver=impreso?L.slice(0,tope):L;
+  const top=L[0];
+  return h('section',{class:'lp-d'},h('h3',{},nm+': de dónde vino el mineral '+(p==='dia'?'del día':'del mes')),
+   impreso?null:h('div',{class:'filtros'},[['dia','Este día'],['mes','En el mes']].map(([v,x])=>h('button',{class:'btn btn-mini'+(periodo===v?' btn-pri':''),'aria-pressed':String(periodo===v),onclick:()=>{periodo=v;mostrar();}},x))),
+   !filasC?h('p',{class:'nota'},avisoB||'Consultando los bloques…'):!L.length?h('p',{class:'nota'},'No envió mineral a planta en este período.'):[
+    f.length&&top.ef>0?h('p',{},'Lo que más '+(LP_VAR[ix][2]==='min'?'bajó':'subió')+' el '+LP_VAR[ix][1]+': ',h('strong',{},nomB(top)),', '+n(top.ton)+' t con '+lpNum(top.ley[ix],me[ix])+'.'):null,
+    h('div',{class:'tabla-caja'},h('table',{class:'lp-b'},h('thead',{},h('tr',{},['Proyecto y bloque','Toneladas','% de la mina','Fe','FeO','S/FeS'].map((c,i)=>h('th',{class:i?'num':''},c)))),
+     h('tbody',{},ver.map(g=>{const q=malo(g);return h('tr',{},h('td',{},nomB(g)),h('td',{class:'num'},n(g.ton)),h('td',{class:'num'},(g.ton/T*100).toFixed(0)+' %'),g.ley.map((v,i)=>h('td',{class:'num'+(q[i]?' lp-x':'')},v==null?'—':lpNum(v,me[i]))));})))),
+    L.length>ver.length?h('p',{class:'nota'},'Y '+(L.length-ver.length)+' más en el CSV.'):null]);
+ }
+ const canchas=()=>Math.max(0,(Number(datos.dia?.total_t)||0)-LP_MINA.reduce((a,[k])=>a+(Number(dato(k,'dia')?.total_t)||0),0));
+ function contenido(impreso){
+  const [cl,tx]=frase(),fm=fallaMes(),x=canchas();
+  return [h('p',{class:'lp-f '+cl},tx),fm.length?h('p',{},'En el mes no cumplen: '+fm.join(', ')+'.'):null,tabla(impreso),
+   h('p',{class:'nota'},'Verde cumple, rojo no cumple. El número grande es el del día. Fuente: CCM; leyes ponderadas por tonelaje.'+(x>0.5?' El total incluye '+n(x)+' t de canchas.':''))];
+ }
+ function csv(){
+  const P=[['dia','Día'],['mes','Mes'],['anio','Año']],F=[];
+  for(const [k,nm] of [...LP_MINA,['T','Total Zona Nueva']])LP_VAR.forEach(([,v,c],i)=>F.push([nm,v,c==='min'?'Mínimo':'Máximo',metas(k)[i]??'',...P.flatMap(([p])=>{const e=eva(k,p)[i];return [e.valor==null?'':e.valor.toFixed(3),e.estado,Number(dato(k,p)?.total_t)||0];})]));
+  const B=filasC?LP_MINA.flatMap(([k,nm])=>[['dia','Día'],['mes','Mes']].flatMap(([p,q])=>listaB(k,p).L.map(g=>[nm,q,g.nom,g.gb||'Sin bloque',g.ton.toFixed(1),...g.ley.map(v=>v==null?'':v.toFixed(3))]))):[];
+  descargar('ley_a_planta_'+fecha+'.csv',aCSV(['Mina','Ley','Criterio','Meta',...P.flatMap(([,q])=>[q,q+' estado',q+' (t)'])],[...F,[],['Mina','Período','Proyecto','Bloque','Toneladas','Fe','FeO','S/FeS'],...B]));
+ }
+ function pdf(){const mal=LP_MINA.filter(([k])=>falla(k,'dia').length);
+  abrirInformeImprimible(h('article',{class:'ccm-informe rp rp-print lp'},h('header',{},h('h2',{},'Ley del mineral a planta'),h('p',{},'Día '+rpCorta(fecha)+' de '+fecha.slice(0,4)+' · '+n(Number(datos.dia?.total_t)||0)+' t')),contenido(true),filasC?h('div',{class:'lp-dd'},mal.map(([k])=>detalle(k,'dia',true,mal.length>2?2:mal.length>1?3:8))):null),'Vista previa de ley a planta');}
+ function mostrar(){if(!datos){reemplazar(cuerpo);return;}
+  reemplazar(cuerpo,h('div',{class:'lp'},contenido(false),abierta?detalle(abierta,periodo,false):null,h('div',{class:'filtros'},h('button',{class:'btn btn-pri',onclick:pdf},'Descargar PDF'),h('button',{class:'btn',onclick:csv},'Descargar CSV'))));}
+ async function cargar(){const id=++serial;datos=null;filasC=null;avisoB='';abierta='';periodo='dia';reemplazar(cuerpo);estado.textContent='Consultando CCM…';
+  const pide=async(fn,arg)=>{if(TRANS==='mcp'){const q=await sql('select assmining_app.como_admin(); select public.'+fn+'('+Object.values(arg).map(v=>lit(v)+'::date').join(',')+') as r');return q[0]?.r;}return rpc(fn,arg);};
+  try{if(!conectado())throw Error('Conecta AS-MINED para consultar el CCM.');
+   const [d,o]=await Promise.all([pide('am_ccm_kpi_diario',{p_fecha:fecha}),pide('am_ccm_kpi_origenes',{p_fecha:fecha})]);if(id!==serial)return;if(!d||d.error)throw Error('No se pudo consultar el CCM.');
+   origenes=o||{};datos=d;estado.textContent='';abierta=LP_MINA.find(([k])=>falla(k,'dia').length)?.[0]||'';mostrar();
+  }catch(e){if(id===serial)estado.textContent=mensajeError(e);return;}
+  try{const f=await pide('am_ccm_filas',{p_desde:fecha.slice(0,8)+'01',p_hasta:fecha});if(id!==serial)return;filasC=Array.isArray(f)?f:[];}catch(e){if(id!==serial)return;avisoB='No se pudieron consultar los bloques: '+mensajeError(e);}
+  mostrar();}
+ const panel=h('section',{class:'panel',style:{marginBottom:'1rem'}},h('h3',{},'Ley del mineral a planta'),h('p',{class:'nota'},'¿El mineral enviado a planta llega a la ley que piden?'),h('div',{class:'filtros',style:{margin:'.6rem 0'}},h('label',{},'Día ',fechaInput),h('button',{class:'btn',onclick:cargar},'Actualizar')),estado,cuerpo);cargar();return panel;
 }
 function panelChancadoZonaNueva(){
  const cuerpo=h('div',{class:'ad-contenido'}),estado=h('p',{class:'nota',role:'status'});
@@ -1202,18 +1239,22 @@ function apInforme(x,impreso){
   const fila=g=>h('tr',{},h('td',{},h('strong',{},nom(g.proy)+' · '+g.gb),g.fe!=null&&g.tipo!=='des'?h('span',{class:'nota'},'  Fe '+g.fe.toFixed(1)):null),h('td',{class:'num'},g.hoy>0?h('strong',{},n(g.hoy)):'—'),h('td',{},barra(g)),h('td',{class:'num'},g.c>9.99?'más de 999 %':Math.round(g.c*100)+' %'),
     h('td',{class:'num'},n(g.ac)),h('td',{class:'num'},n(g.plan)),h('td',{class:'num'},g.queda>=0?h('strong',{},n(g.queda)):h('strong',{class:'ap-mas'},'+'+n(-g.queda)+' de más')),h('td',{class:'num'},g.queda>0?dia(g.dias):'—'),h('td',{},h('span',{class:'pill '+AP_EST[g.est][1]},AP_EST[g.est][0])));
   const grupos=AP_TIPO.map(([k,nm])=>[nm,base.filter(g=>g.tipo===k).sort((a,b)=>b.hoy-a.hoy||a.proy.localeCompare(b.proy,'es',{numeric:true}))]).filter(([,l])=>l.length);
+  /* El PDF es de una sola hoja: si hay más polígonos de los que entran, van los de más movimiento y el resto queda en el CSV. */
+  const cupo=39-grupos.length-(x.rdp&&ymdIso(x.rdp)<x.iso||x.ccm&&ymdIso(x.ccm)<x.iso?1:0),totG=new Map(grupos.map(([nm,l])=>[nm,[x.sum(l,g=>g.hoy),x.sum(l,g=>Math.max(0,g.queda))]]));let fuera=0;
+  if(impreso&&base.length>cupo){const van=new Set([...base].sort((a,b)=>b.hoy-a.hoy||b.s7-a.s7).slice(0,cupo));fuera=base.length-van.size;grupos.forEach(q=>{q[1]=q[1].filter(g=>van.has(g));});}
   const sm=[...x.planta].filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]),smT=sm.reduce((a,b)=>a+b[1],0),sb=[...x.sinBl].filter(([,q])=>q.hoy>0).sort((a,b)=>b[1].hoy-a[1].hoy),sbT=sb.reduce((a,b)=>a+b[1].hoy,0);
   const smTot=[...x.sinMod.values()].reduce((a,b)=>a+b,0),item=(tit,txt)=>h('div',{class:'rp-aten'},h('strong',{},tit),h('p',{},txt)),lista=(l,f,m=5)=>l.slice(0,m).map(f).join(' · ')+(l.length>m?' · y '+(l.length-m)+' más':'');
   const falta=[x.rdp&&ymdIso(x.rdp)<x.iso?'RDP':'',x.ccm&&ymdIso(x.ccm)<x.iso?'CCM':''].filter(Boolean);
   return h('article',{class:'rp ap'+(impreso?' ccm-informe rp-print':' panel')},
-    h('header',{},h('h2',{},'Minado y saldo por polígono'),h('p',{},'Día '+rpCorta(x.iso)+' de '+x.iso.slice(0,4))),
+    impreso?h('style',{},'@page{size:A4 portrait;margin:9mm}'):null,h('header',{},h('h2',{},'Minado y saldo por polígono'),h('p',{},'Día '+rpCorta(x.iso)+' de '+x.iso.slice(0,4))),
     h('p',{class:'rp-frase'},'Se minaron '+n(x.conPol)+' t en '+x.hoy.length+' polígonos. '+(x.quedaMin>0?'En los polígonos de mineral en marcha quedan '+rpTon(x.quedaMin)+(x.diasMin?': alcanza para '+dia(x.diasMin)+' al ritmo de la última semana.':'.'):'')),
     falta.length?h('p',{class:'amb'},'Falta cargar '+falta.join(' y ')+' de este día: el reporte está incompleto.'):null,
     h('div',{class:'rp-kpis'},kpi('Minado en el día',n(x.conPol)+' t',x.hoy.length+' polígonos con movimiento'),kpi('Mineral que queda',n(x.quedaMin)+' t','en '+x.nMin+' polígonos en marcha'),kpi('Por terminar',cerca.length,'entre 90 y 110 % del plan'),kpi('Pasaron el plan',paso.length,n(x.sum(paso,g=>-g.queda))+' t de más')),
     h('p',{class:'nota'},h('b',{style:{color:'var(--rp-antes)'}},'■'),' ya minado  ',h('b',{style:{color:'var(--rp-ahora)'}},'■'),' minado este día  ',h('b',{style:{color:'var(--borde)'}},'■'),' lo que queda'),
     h('div',{class:'tabla-caja'},h('table',{class:'ap-t'},h('thead',{},h('tr',{},[['Polígono'],['En el día (t)',1],['Avance'],['',1],['Lleva (t)',1],['Plan (t)',1],['Queda (t)',1],['Alcanza para',1],['Estado']].map(([c,u])=>h('th',{class:u?'num':''},c)))),
-      h('tbody',{},grupos.map(([nm,l])=>[h('tr',{class:'ap-g'},h('td',{},nm),h('td',{class:'num'},n(x.sum(l,g=>g.hoy))),h('td',{colspan:'4'},''),h('td',{class:'num'},n(x.sum(l,g=>Math.max(0,g.queda)))),h('td',{},''),h('td',{},'')),...l.map(fila)])))),
-    h('div',{class:'rp-cols'},
+      h('tbody',{},grupos.map(([nm,l])=>[h('tr',{class:'ap-g'},h('td',{},nm),h('td',{class:'num'},n(totG.get(nm)[0])),h('td',{colspan:'4'},''),h('td',{class:'num'},n(totG.get(nm)[1])),h('td',{},''),h('td',{},'')),...l.map(fila)])))),
+    impreso?h('p',{class:'nota'},(fuera?'Y '+fuera+' polígonos más en la lista completa. ':'')+'Queda = plan del bloque − lo extraído.'+(sbT+smTot+x.sinProy>0?' No incluye '+n(sbT)+' t sin bloque, '+n(smTot)+' t de proyectos sin modelo y '+n(x.sinProy)+' t sin proyecto.':'')):null,
+    impreso?null:h('div',{class:'rp-cols'},
       h('section',{},h('h3',{},'Revisar hoy'),
         paso.length?item(paso.length+' polígonos ya pasaron su plan',lista(paso.sort((a,b)=>a.queda-b.queda),g=>nom(g.proy)+'-'+g.gb+' (+'+n(-g.queda)+' t)')+'. Ver si el límite cambió, si el material es de otro bloque o si ya se cierra.'):null,
         x.detenidos.length?item(x.detenidos.length+' polígonos de mineral a medias y sin mover 7 días o más','Suman '+rpTon(x.sum(x.detenidos,g=>g.queda))+' por minar según el plan: '+lista(x.detenidos,g=>nom(g.proy)+'-'+g.gb+' ('+n(g.queda)+' t)')+'. Confirmar si siguen en el frente o ya se terminaron.'):null,
@@ -1222,7 +1263,7 @@ function apInforme(x,impreso){
         smT>0?item(n(smT)+' t a Planta 3 y 4 sin modelo',lista(sm,([p,v])=>nom(p)+' ('+n(v)+' t)')+'. Falta cargar su modelo para saber cuánto queda.'):null,
         sbT>0?item(n(sbT)+' t sin bloque del modelo',lista(sb,([p,q])=>nom(p)+' ('+n(q.hoy)+' t)')+'. Al asignarlas en Stockpiles bajan del saldo del polígono.'):null,
         h('p',{class:'nota'},'Total del día: '+n(x.total)+' t = '+n(x.conPol)+' con polígono + '+n(sbT)+' sin bloque + '+n(smTot)+' de proyectos sin modelo + '+n(x.sinProy)+' sin proyecto.'))),
-    h('p',{class:'nota'},'Queda = plan del bloque − todo lo extraído, a cualquier destino. Planta 3 y 4 según CCM; lo demás según RDP. Alcanza para = lo que queda entre el promedio diario de los últimos 7 días. En marcha = se movió en los últimos 7 días y no está cerrado. Es saldo por tonelaje; no reemplaza el levantamiento topográfico.'));
+    impreso?null:h('p',{class:'nota'},'Queda = plan del bloque − todo lo extraído, a cualquier destino. Planta 3 y 4 según CCM; lo demás según RDP. Alcanza para = lo que queda entre el promedio diario de los últimos 7 días. En marcha = se movió en los últimos 7 días y no está cerrado. Es saldo por tonelaje; no reemplaza el levantamiento topográfico.'));
 }
 function vAvancePoligonos(z){
   const ultimo=ymdIso(YMAX);if(!eAP.fecha||eAP.fecha>ultimo)eAP.fecha=ultimo;
@@ -1243,7 +1284,7 @@ function vAvancePoligonos(z){
 let modoProduccion = 'proyectos';
 const periodoAnalisis = {desde:'',hasta:''};
 function vProduccionDiariaSemanal(z) {
- const PESTANAS=[['proyectos','Mineral a planta','analisis'],['saldo','Minado y saldo por polígono','analisis'],['diario','Análisis diario','analisis'],['semanal','Programa semanal','programa'],['kpi','KPI de calidad','kpi-calidad'],['chancado','Chancado mensual','ccm-historico']];
+ const PESTANAS=[['proyectos','Mineral a planta','analisis'],['saldo','Minado y saldo por polígono','analisis'],['diario','Análisis diario','analisis'],['semanal','Programa semanal','programa'],['kpi','Ley a planta','kpi-calidad'],['chancado','Chancado mensual','ccm-historico']];
  const zonas=Object.fromEntries(PESTANAS.map(([id])=>[id,h('div')])), montado=new Set();
  const selector=h('nav',{class:'filtros','aria-label':'Vista de producción'});
  const activo=()=>actual==='analisis'&&selector.isConnected;
@@ -4129,7 +4170,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 173, APP_ETIQUETA = '12.53';
+const APP_VERSION = 174, APP_ETIQUETA = '12.54';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
