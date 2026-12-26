@@ -18,7 +18,7 @@
 .as-seguido-cuerpo{margin-top:.8rem}
 .as-seguido>summary,.as-seguido details>summary{cursor:pointer}
 .cn td.num{text-align:right;white-space:nowrap}.cn tr.cn-sel td{background:var(--rejilla)}.cn tr.cn-falta td:first-child{box-shadow:inset 4px 0 0 var(--naranja)}
-.cn tr.cn-hecho td{background:var(--verde-fondo)}.cn tr.cn-hecho td:first-child{box-shadow:inset 4px 0 0 var(--verde)}.cn tr.cn-hecho .pill.ok{border:1px solid var(--verde)}.cn-chk{color:var(--verde)}.cn-dlg{max-width:460px;border:1px solid var(--borde);border-radius:12px;padding:1.2rem 1.4rem;background:var(--panel);color:var(--texto)}.cn-dlg::backdrop{background:rgba(10,20,35,.55)}.cn-dlg h3{margin:.3rem 0 .7rem}.cn-dlg p{margin:.35rem 0}.cn-dlg .filtros{margin-top:1rem}.cn-dlg .cn-rojo{background:#b3261e;border-color:#b3261e;color:#fff}
+.cn tr.cn-hecho td{background:var(--verde-fondo)}.cn tr.cn-hecho td:first-child{box-shadow:inset 4px 0 0 var(--verde)}.cn tr.cn-hecho .pill.ok{border:1px solid var(--verde)}.cn-chk{color:var(--verde)}.cn-paso{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}.cn-ayuda{margin:.6rem .2rem 0}.cn-dlg{max-width:460px;border:1px solid var(--borde);border-radius:12px;padding:1.2rem 1.4rem;background:var(--panel);color:var(--texto)}.cn-dlg::backdrop{background:rgba(10,20,35,.55)}.cn-dlg h3{margin:.3rem 0 .7rem}.cn-dlg p{margin:.35rem 0}.cn-dlg .filtros{margin-top:1rem}.cn-dlg .cn-rojo{background:#b3261e;border-color:#b3261e;color:#fff}
 .cn-pend{color:var(--mal);font-weight:700}.cn-ok{color:var(--texto);opacity:.7}.cn .cn-parte { margin-top: .25rem; }
 .cn-bot { margin-top: .8rem; padding-top: .6rem; border-top: 1px solid var(--borde); }
 .cn .btn-mini { padding: .1rem .45rem; font-size: .8rem; margin-left: .25rem; }
@@ -4051,7 +4051,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 169, APP_ETIQUETA = '12.49';
+const APP_VERSION = 170, APP_ETIQUETA = '12.50';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -6485,22 +6485,25 @@ function vCanchasLeyes(z){
     const mBot=CN.fProy?MODELOS.find(mm=>mm.proy&&cnClave(mm.proy)===CN.fProy):null;
     const nodoBot=CN.fProy&&resBot.length?(mBot?panelBotadero(mBot,resBot[0].L,pintar):panelBotadero({codigo:'SIN-MODELO',proy:CN.fProy,bloques:[]},resBot[0].L,pintar)):null;
     const buscador=coPanel('Pendientes por asignar',
-      h('p',{class:'nota'},'Elige mina, nivel y proyecto: te muestro lo que falta (canchas y botaderos) y desde ahí asignas el bloque y la ley. En la lista de proyectos, ✓ es completo y ● le falta algo.'),
+      h('p',{class:'nota'},'Elige mina, nivel y proyecto: completa el paso 1 (bloque) y el paso 2 (ley). ✓ completo · ● le falta algo.'),
       h('div',{class:'filtros'},
         selB('Mina',CN.fMina||'',minasB.map(m=>[m,'Mina '+etqMina(m)]),v=>{CN.fMina=v;CN.fNivel='';CN.fProy='';},'Elige…'),
         selB('Nivel',CN.fNivel||'',nivelesB.map(b=>[b,b]),v=>{CN.fNivel=v;CN.fProy='';},CN.fMina?'Todos':'—'),
         selB('Proyecto',CN.fProy||'',proysB.map(pr=>[pr,(candB.some(f=>f.p.proy===pr&&faltaF(f)>0)||candBot.some(b=>b.proy===pr&&b.pend>0.5)?'● ':'✓ ')+pr]),v=>{CN.fProy=v;},CN.fMina?'Todos':'—')),
       !CN.fMina?h('p',{class:'nota'},'Elige una mina para empezar.')
-        :(resB.length||(!CN.fProy&&resBot.length))?h('div',{class:'tabla-caja'},h('table',{},h('thead',{},h('tr',{},['Destino','Proyecto','Pendiente (t)','Bloque asignado',''].map(c=>h('th',{},c)))),
+        :(resB.length||(!CN.fProy&&resBot.length))?[h('div',{class:'tabla-caja'},h('table',{},h('thead',{},h('tr',{},['Destino','Proyecto','1 · ¿De qué bloque salió?','2 · ¿Qué ley tiene?',''].map(c=>h('th',{},c)))),
           h('tbody',{},resB.map(f=>{const sb=((CN.datos&&CN.datos.bloques)||[]).find(b=>b.cancha===f.x.s.c&&cnClave(b.proyecto)===f.p.proy);
             return h('tr',{class:faltaF(f)>0?'cn-falta':'cn-hecho'},h('td',{},f.x.s.n),h('td',{},h('strong',{},f.p.proy)),
-              h('td',{class:'num'},faltaF(f)>0?[f.p.sinLey>0?h('div',{},h('span',{class:'cn-pend'},t(f.p.sinLey)+(f.p.soloBloque?' sin bloque':' sin ley'))):null,f.p.pendBloque>0.5&&!f.p.soloBloque?h('div',{},h('span',{class:'cn-pend'},t(f.p.pendBloque)+' sin bloque')):null]:cnListo('Completo')),
-              h('td',{},sb?(f.p.pendBloque>0.5?sb.bloques.join(' + '):cnListo('Bloque '+sb.bloques.join(' + '))):'—'),
-              h('td',{class:'filtros'},!puedeG2?null:!(faltaF(f)>0)&&!corrige(f)?h('button',{class:'btn btn-mini',title:'Mostrar las opciones para cambiar lo ya asignado',onclick:()=>{CN.corrige=claveF(f);irA(f,'proy');}},'Corregir'):[h('button',{class:'btn'+(sb&&!(f.p.pendBloque>0.5)?'':' btn-pri'),onclick:()=>irA(f,'asig')},sb?'Cambiar bloque':'Elegir bloque'),
-                f.p.soloBloque?null:h('button',{class:'btn'+(f.p.sinLey>0?' btn-pri':''),onclick:()=>{irA(f,'proy');editar(f.x,f.p);}},f.p.sinLey>0?'Poner ley':'Cambiar ley'),!(faltaF(f)>0)?h('button',{class:'btn btn-mini',onclick:()=>{CN.corrige='';CN.edita=null;pintar();}},'Listo'):null]));}),
+              h('td',{},((pb)=>pb>0.5?h('div',{class:'cn-paso'},h('span',{class:'cn-pend'},'Falta en '+t(pb)+' t'),puedeG2?h('button',{class:'btn btn-pri',onclick:()=>irA(f,'asig')},'Elegir bloque'):null)
+                :h('div',{class:'cn-paso'},cnListo(sb?'Bloque '+sb.bloques.join(' + '):'Nada por asignar'),puedeG2&&corrige(f)?h('button',{class:'btn',onclick:()=>irA(f,'asig')},sb?'Cambiar bloque':'Elegir bloque'):null))(f.p.soloBloque?f.p.sinLey:f.p.pendBloque||0)),
+              h('td',{},f.p.soloBloque?h('span',{class:'nota'},f.x.saldo?'No hace falta: ya está en el cierre':'No hace falta')
+                :f.p.sinLey>0?h('div',{class:'cn-paso'},h('span',{class:'cn-pend'},'Falta en '+t(f.p.sinLey)+' t'),puedeG2?h('button',{class:'btn btn-pri',onclick:()=>{irA(f,'proy');editar(f.x,f.p);}},'Poner ley'):null)
+                :h('div',{class:'cn-paso'},cnListo('Ley lista'),puedeG2&&corrige(f)?h('button',{class:'btn',onclick:()=>{irA(f,'proy');editar(f.x,f.p);}},'Cambiar ley'):null)),
+              h('td',{},!puedeG2||faltaF(f)>0?null:corrige(f)?h('button',{class:'btn btn-mini',onclick:()=>{CN.corrige='';CN.edita=null;pintar();}},'Listo'):h('button',{class:'btn btn-mini',title:'Mostrar las opciones para cambiar lo ya asignado',onclick:()=>{CN.corrige=claveF(f);irA(f,'proy');}},'Corregir')));}),
             CN.fProy?null:resBot.map(b=>h('tr',{class:b.pend>0.5?'cn-falta':'cn-hecho'},h('td',{},'Botaderos (desmonte)'),h('td',{},h('strong',{},b.proy)),
-              h('td',{class:'num'},b.pend>0.5?h('span',{class:'cn-pend'},t(b.pend)+' sin bloque'):cnListo('Completo')),h('td',{},'—'),
-              h('td',{},puedeG2?h('button',{class:'btn btn-pri',onclick:()=>{CN.fProy=b.proy;CN.verDetalle=false;CN.sim=CN.sim||{};CN.sim.foco=b.proy;pintar();}},'Elegir bloque'):null))))))
+              h('td',{},b.pend>0.5?h('div',{class:'cn-paso'},h('span',{class:'cn-pend'},'Falta en '+t(b.pend)+' t'),puedeG2?h('button',{class:'btn btn-pri',onclick:()=>{CN.fProy=b.proy;CN.verDetalle=false;CN.sim=CN.sim||{};CN.sim.foco=b.proy;pintar();}},'Elegir bloque'):null):cnListo('Completo')),
+              h('td',{},h('span',{class:'nota'},'Va con el bloque')),h('td',{})))))),
+          resB.some(f=>f.p.sinLey>0&&f.p.pendBloque>0.5&&!f.p.soloBloque)?h('p',{class:'nota cn-ayuda'},'Es el mismo material, así que las dos cantidades no se suman. La ley solo se pide para lo que entró después del '+ymdTxt(isoYmd((resB.find(f=>f.x.saldo)||{x:{saldo:{fecha:'2026-11-17'}}}).x.saldo.fecha))+'; lo anterior ya tiene ley en el cierre.'):null]
         :(CN.fProy&&nodoBot?null:h('p',{class:'nota'},'No falta nada en esta selección.')),
       nodoBot);
     /* El detalle (leyes, acumulado por día, asignar bloque) aparece solo cuando se elige un proyecto. */
