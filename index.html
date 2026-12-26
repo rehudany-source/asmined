@@ -4029,7 +4029,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 166, APP_ETIQUETA = '12.46';
+const APP_VERSION = 167, APP_ETIQUETA = '12.47';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -6030,11 +6030,19 @@ function cnCalcular(entradas,saldo,leyes,corte){
    o bloque marginal cuando la cancha es marginal. Solo es una sugerencia: la elección es del usuario. */
 const CN_MARGINALES=['C276','C279','5M'];
 const cnMatBase=m=>String(m||'').trim().split(/[\s<>(]/)[0].toUpperCase();
+/* M6 (evaluación) se define en campo: puede ir a cualquier destino, así que nunca se avisa como que no corresponde.
+   Tampoco se propone solo: el bloque que sí coincide sigue primero. */
+/* Aviso que no bloquea: se asigna a un bloque más tonelaje del que tiene en el modelo. */
+function cnExceso(elegidos,ton){
+  const L=elegidos.map(b=>[b.gb,(ton(b)||0)-(Number(b.t)||0)]).filter(([,d])=>d>1);
+  return L.length?h('p',{class:'cn-pend cn-exceso'},'Aviso: asignas más de lo que tiene el modelo en '+L.map(([g,d])=>g+' (+'+t(d)+' t)').join(', ')+'. Puede ser sobreminado o material de otro bloque. Puedes guardar igual.'):null;
+}
+const cnLibre=b=>cnMatBase(b.mat)==='M6'||esEvaluacion(b);
 function cnBloques(cancha,proy,mats){
   const rdpMats=new Set([...(mats||[])].map(cnMatBase).filter(Boolean));
   return MODELOS.filter(m=>m.proy&&cnClave(m.proy)===proy).flatMap(m=>(m.bloques||[]).filter(b=>adLeyValida(b.fe)).map(b=>({...b,modelo:m.codigo,
-    coincide:rdpMats.has(cnMatBase(b.mat))||(CN_MARGINALES.includes(cancha)&&b.dest==='Stock Marginal')})))
-    .sort((a,b)=>(b.coincide-a.coincide)||a.modelo.localeCompare(b.modelo)||String(a.gb).localeCompare(String(b.gb)));
+    coincide:rdpMats.has(cnMatBase(b.mat))||(CN_MARGINALES.includes(cancha)&&b.dest==='Stock Marginal'),libre:cnLibre(b)})))
+    .sort((a,b)=>(b.coincide-a.coincide)||(b.libre-a.libre)||a.modelo.localeCompare(b.modelo)||String(a.gb).localeCompare(String(b.gb)));
 }
 /* Ley de uno o varios bloques, ponderada por las toneladas del modelo (misma regla que el servidor). */
 function cnLeyBloques(lista){
@@ -6107,7 +6115,7 @@ function panelBotadero(m,L,repintar){
   const recargar=async()=>{CN.datos=await rpc('am_canchas');};
   const quitar=async l=>{try{await cnAnularLey({p_id:l.id});e.quitar=null;await recargar();}catch(err){e.aviso=mensajeError(err);}repintar();};
   const lista=asign.map(l=>h('div',{class:'cn-parte'},h('b',{class:'cn-chk'},'✓ '),t(l.parte)+' t → '+l.fuente+' ',
-    !puedeQ?null:e.quitar===l.id?[h('button',{class:'btn btn-mini',onclick:()=>quitar(l)},'Sí, quitar'),h('button',{class:'btn btn-mini',onclick:()=>{e.quitar=null;repintar();}},'No')]
+    !puedeQ||(pend<=0.5&&!e.corrige)?null:e.quitar===l.id?[h('button',{class:'btn btn-mini',onclick:()=>quitar(l)},'Sí, quitar'),h('button',{class:'btn btn-mini',onclick:()=>{e.quitar=null;repintar();}},'No')]
       :h('button',{class:'btn btn-mini',onclick:()=>{e.quitar=l.id;repintar();}},'Quitar')));
   const ldesm=async()=>{e.guardando=true;repintar();
     try{await cnGuardarLey({p:{cancha:CN_BOT,proyecto:m.proy,desde:primera,origen:'manual',fuente:CN_LEY_DESM.fuente,fe:CN_LEY_DESM.fe,feo:CN_LEY_DESM.feo,s:CN_LEY_DESM.s,cu:CN_LEY_DESM.cu,zn:CN_LEY_DESM.zn,sfes:null,parte:Math.round(pend*1000)/1000}});
@@ -6115,14 +6123,14 @@ function panelBotadero(m,L,repintar){
     catch(err){e.guardando=false;e.confLC=false;e.aviso=mensajeError(err);}
     repintar();};
   const cab=h('div',{class:'filtros cn-reparto'},h('strong',{},'A* enviado a botadero'),
-    pend>0.5?h('span',{class:'cn-pend'},t(pend)+' t sin bloque'):cnListo('Todo asignado'),
+    pend>0.5?h('span',{class:'cn-pend'},t(pend)+' t sin bloque'):cnListo('Todo asignado'),pend<=0.5&&puedeQ&&asign.length?h('button',{class:'btn btn-mini',onclick:()=>{e.corrige=!e.corrige;e.quitar=null;repintar();}},e.corrige?'Listo':'Corregir'):null,
     pend>0.5&&puedeG&&!e.abierto&&(m.bloques||[]).length?h('button',{class:'btn btn-pri',onclick:()=>{e.abierto=true;e.aviso='';repintar();}},'Asignar bloque'):null,
     pend>0.5&&puedeG&&!e.abierto&&!(m.bloques||[]).some(b=>b.dest==='Botadero')?(e.confLC
       ?[h('span',{class:'nota'},'Fe '+CN_LEY_DESM.fe+' · FeO '+CN_LEY_DESM.feo+' · S '+CN_LEY_DESM.s+' · Cu '+CN_LEY_DESM.cu+' · Zn '+CN_LEY_DESM.zn+' a '+t(pend)+' t. ¿Confirmas?'),
         h('button',{class:'btn btn-pri',disabled:e.guardando?'':null,onclick:ldesm},e.guardando?'Guardando…':'Sí, aplicar'),h('button',{class:'btn',onclick:()=>{e.confLC=false;repintar();}},'Cancelar')]
       :h('button',{class:'btn',title:'Este proyecto no tiene bloque de desmonte en el modelo: se le pone la ley promedio del grade control para Fe < 20 %.',onclick:()=>{e.confLC=true;e.aviso='';repintar();}},'Ley común de desmonte')):null);
   if(!e.abierto||pend<0.5||!puedeG)return h('div',{class:'cn cn-bot'},cab,lista,e.aviso?h('p',{class:'cn-pend'},e.aviso):null);
-  const bloques=(m.bloques||[]).map(b=>({...b,coincide:b.dest==='Botadero'})).sort((a,b)=>(b.coincide-a.coincide)||String(a.gb).localeCompare(String(b.gb)));
+  const bloques=(m.bloques||[]).map(b=>({...b,coincide:b.dest==='Botadero',libre:cnLibre(b)})).sort((a,b)=>(b.coincide-a.coincide)||(b.libre-a.libre)||String(a.gb).localeCompare(String(b.gb)));
   const elegidos=bloques.filter(b=>e.sel.has(b.gb)),reparte=elegidos.length>1;
   const num=v=>{const x=Number(String(v??'').trim().replace(/[,\s]/g,''));return String(v??'').trim()===''?null:Number.isFinite(x)?x:NaN;};
   const parteNum=num(e.parte),objetivo=parteNum??pend,tonDe=b=>{const x=num(e.ton[b.gb]);return x>0?x:null;};
@@ -6147,7 +6155,7 @@ function panelBotadero(m,L,repintar){
     h('td',{},h('strong',{},b.gb)),h('td',{},b.mat||'—'),h('td',{},b.dest||'Sin destino'),h('td',{class:'num'},t(Number(b.t)||0)),h('td',{class:'num'},cnFmt(b.fe,2)),
     reparte?h('td',{},e.sel.has(b.gb)?h('input',{inputmode:'decimal',class:'cn-ton','aria-label':'Toneladas a botadero para el bloque '+b.gb,value:e.ton[b.gb]??'',placeholder:'t',
       oninput:ev=>{e.ton[b.gb]=ev.target.value;},onchange:()=>{e.aviso='';repintar();}}):''):null,
-    h('td',{},b.coincide?h('span',{class:'cn-coincide'},'Botadero'):''));
+    h('td',{},b.coincide?h('span',{class:'cn-coincide'},'Botadero'):b.libre?h('span',{class:'nota'},'M6 · cualquier destino'):''));
   const completar=()=>{const v=elegidos.find(b=>!tonDe(b));if(v&&falta>0){e.ton[v.gb]=String(Math.round(falta*10)/10);repintar();}};
   return h('div',{class:'cn cn-bot'},cab,lista,
     h('form',{class:'cn-form',onsubmit:guardar},
@@ -6157,6 +6165,7 @@ function panelBotadero(m,L,repintar){
       h('div',{class:'tabla-caja'},h('table',{},h('thead',{},h('tr',{},['','Bloque','Material','Destino en el modelo','Toneladas del bloque','Fe',...(reparte?['Toneladas a asignar']:[]),''].map(c=>h('th',{},c)))),h('tbody',{},bloques.map(filaB)))),
       reparte?h('div',{class:'filtros cn-reparto'},h('span',{class:Math.abs(falta)>1?'cn-pend':'cn-ok'},'A asignar '+t(objetivo)+' t · repartido '+t(repartido)+' t'+(Math.abs(falta)<=1?' · completo':falta>0?' · faltan '+t(falta)+' t':' · sobran '+t(-falta)+' t')),
         falta>1&&elegidos.some(b=>!tonDe(b))?h('button',{type:'button',class:'btn',onclick:completar},'Poner el resto en el bloque vacío'):null):null,
+      cnExceso(elegidos,b=>reparte?tonDe(b):objetivo),
       h('p',{class:'nota'},'Lo que llegue después a botadero sin bloque queda pendiente hasta que lo asignes.'),
       e.aviso?h('p',{class:'cn-pend'},e.aviso):null,
       h('div',{class:'filtros'},h('button',{class:'btn btn-pri',type:'submit',disabled:e.guardando?'':null},e.guardando?'Guardando…':'Guardar asignación'),h('button',{class:'btn',type:'button',onclick:()=>{CN.bot=null;repintar();}},'Cancelar'))));
@@ -6383,11 +6392,12 @@ function vCanchasLeyes(z){
     const proysB=[...new Set([...candB.map(f=>f.p.proy),...candBot.map(b=>b.proy)])].sort(porNum);
     if(CN.fProy&&!proysB.includes(CN.fProy))CN.fProy='';
     const faltaF=f=>(f.p.sinLey>0?f.p.sinLey:0)+(f.p.pendBloque>0.5?f.p.pendBloque:0);
+    const claveF=f=>f.x.s.c+'|'+f.p.proy,corrige=f=>CN.corrige===claveF(f);
     const resB=candB.filter(f=>CN.fProy?f.p.proy===CN.fProy:faltaF(f)>0).sort((a,b)=>faltaF(b)-faltaF(a));
     const resBot=candBot.filter(b=>!CN.fProy||b.proy===CN.fProy);
     const irA=(f,vista)=>{CN.cancha=f.x.s.c;CN.edita=null;CN.vista=vista;CN.fProy=f.p.proy;CN.verDetalle=true;CN.sim=CN.sim||{};CN.sim.foco=f.p.proy;pintar();};
     const puedeG2=puede('am_cancha_ley_guardar');
-    const selB=(etq,val,ops,cambia,txtTodos)=>h('label',{},etq+' ',h('select',{'aria-label':etq,onchange:e=>{cambia(e.target.value);CN.verDetalle=false;CN.edita=null;CN.sim=CN.sim||{};CN.sim.foco=CN.fProy||'';pintar();}},h('option',{value:''},txtTodos),...ops.map(([v,n])=>h('option',{value:v,selected:v===val?'':null},n))));
+    const selB=(etq,val,ops,cambia,txtTodos)=>h('label',{},etq+' ',h('select',{'aria-label':etq,onchange:e=>{cambia(e.target.value);CN.verDetalle=false;CN.edita=null;CN.corrige='';CN.sim=CN.sim||{};CN.sim.foco=CN.fProy||'';pintar();}},h('option',{value:''},txtTodos),...ops.map(([v,n])=>h('option',{value:v,selected:v===val?'':null},n))));
     /* Botaderos del proyecto elegido: el mismo panel de Conciliación, con su modelo. */
     const mBot=CN.fProy?MODELOS.find(mm=>mm.proy&&cnClave(mm.proy)===CN.fProy):null;
     const nodoBot=CN.fProy&&resBot.length?(mBot?panelBotadero(mBot,resBot[0].L,pintar):panelBotadero({codigo:'SIN-MODELO',proy:CN.fProy,bloques:[]},resBot[0].L,pintar)):null;
@@ -6403,8 +6413,8 @@ function vCanchasLeyes(z){
             return h('tr',{class:faltaF(f)>0?'cn-falta':'cn-hecho'},h('td',{},f.x.s.n),h('td',{},h('strong',{},f.p.proy)),
               h('td',{class:'num'},faltaF(f)>0?[f.p.sinLey>0?h('div',{},h('span',{class:'cn-pend'},t(f.p.sinLey)+(f.p.soloBloque?' sin bloque':' sin ley'))):null,f.p.pendBloque>0.5&&!f.p.soloBloque?h('div',{},h('span',{class:'cn-pend'},t(f.p.pendBloque)+' sin bloque')):null]:cnListo('Completo')),
               h('td',{},sb?(f.p.pendBloque>0.5?sb.bloques.join(' + '):cnListo('Bloque '+sb.bloques.join(' + '))):'—'),
-              h('td',{class:'filtros'},puedeG2?[h('button',{class:'btn'+(sb&&!(f.p.pendBloque>0.5)?'':' btn-pri'),onclick:()=>irA(f,'asig')},sb?'Cambiar bloque':'Elegir bloque'),
-                f.p.soloBloque?null:h('button',{class:'btn'+(f.p.sinLey>0?' btn-pri':''),onclick:()=>{irA(f,'proy');editar(f.x,f.p);}},f.p.sinLey>0?'Poner ley':'Cambiar ley')]:null));}),
+              h('td',{class:'filtros'},!puedeG2?null:!(faltaF(f)>0)&&!corrige(f)?h('button',{class:'btn btn-mini',title:'Mostrar las opciones para cambiar lo ya asignado',onclick:()=>{CN.corrige=claveF(f);irA(f,'proy');}},'Corregir'):[h('button',{class:'btn'+(sb&&!(f.p.pendBloque>0.5)?'':' btn-pri'),onclick:()=>irA(f,'asig')},sb?'Cambiar bloque':'Elegir bloque'),
+                f.p.soloBloque?null:h('button',{class:'btn'+(f.p.sinLey>0?' btn-pri':''),onclick:()=>{irA(f,'proy');editar(f.x,f.p);}},f.p.sinLey>0?'Poner ley':'Cambiar ley'),!(faltaF(f)>0)?h('button',{class:'btn btn-mini',onclick:()=>{CN.corrige='';CN.edita=null;pintar();}},'Listo'):null]));}),
             CN.fProy?null:resBot.map(b=>h('tr',{class:b.pend>0.5?'cn-falta':'cn-hecho'},h('td',{},'Botaderos (desmonte)'),h('td',{},h('strong',{},b.proy)),
               h('td',{class:'num'},b.pend>0.5?h('span',{class:'cn-pend'},t(b.pend)+' sin bloque'):cnListo('Completo')),h('td',{},'—'),
               h('td',{},puedeG2?h('button',{class:'btn btn-pri',onclick:()=>{CN.fProy=b.proy;CN.verDetalle=false;CN.sim=CN.sim||{};CN.sim.foco=b.proy;pintar();}},'Elegir bloque'):null))))))
@@ -6414,7 +6424,8 @@ function vCanchasLeyes(z){
     const unaCancha=CN.fProy&&resB.length===1?resB[0].x:null;
     if(unaCancha)CN.cancha=unaCancha.s.c;
     const selF=todas.find(x=>x.s.c===CN.cancha)||(()=>{const s=CN.cancha&&cnCanchas().find(y=>y.c===CN.cancha);return s?{s,r:calc(s),saldo:saldoDe(s.c)}:null;})();
-    const verDet=!!(selF&&(CN.verDetalle||unaCancha));
+    const filaSel=CN.fProy?resB.find(f=>f.x.s.c===CN.cancha):null;
+    const verDet=!!(selF&&(CN.verDetalle||unaCancha)&&(!filaSel||faltaF(filaSel)>0||corrige(filaSel)));
     reemplazar(zona,h('div',{class:'filtros'},h('label',{},'Al día ',fecha),h('button',{class:'btn',onclick:()=>cnCargar(pintar)},'Actualizar leyes'),h('button',{class:'btn',onclick:csv},'Descargar diario (CSV)')),
       buscador,verDet?detalle(selF):null);
   }
@@ -6476,18 +6487,19 @@ function vCanchasLeyes(z){
         CN_LEYES.map(([k,,d])=>h('td',{class:'num'},cnFmt(b[k],d))),
         reparte?h('td',{},e.sel.has(idB(b))?h('input',{inputmode:'decimal',class:'cn-ton','aria-label':'Toneladas para el bloque '+b.gb,value:e.ton[idB(b)]??'',placeholder:'t',
           oninput:ev=>{e.ton[idB(b)]=ev.target.value;},onchange:()=>{e.aviso='';pintar();}}):''):null,
-        h('td',{},b.coincide?h('span',{class:'cn-coincide'},'Coincide'):''));
+        h('td',{},b.coincide?h('span',{class:'cn-coincide'},'Coincide'):b.libre?h('span',{class:'nota'},'M6 · cualquier destino'):''));
       const completar=()=>{const vacio=elegidos.find(b=>!tonDe(b));if(vacio&&falta>0){e.ton[idB(vacio)]=String(Math.round(falta*10)/10);e.aviso='';pintar();}};
-      const ajenos=elegidos.filter(b=>!b.coincide);
+      const ajenos=elegidos.filter(b=>!b.coincide&&!b.libre);
       cuerpoForm=bloques.length?[
         parteNum!=null?null:h('div',{class:'filtros'},campo('desde','Vale desde',{type:'date',onchange:()=>pintar()})),
-        bloques.some(b=>b.coincide)?null:h('p',{class:'cn-pend'},'Este modelo no tiene un bloque que coincida con esta cancha ni con el material del RDP ('+[...p.mats].join(', ')+'). Elige otro solo si corresponde, o ingresa la ley a mano.'),
+        bloques.some(b=>b.coincide||b.libre)?null:h('p',{class:'cn-pend'},'Este modelo no tiene un bloque que coincida con esta cancha ni con el material del RDP ('+[...p.mats].join(', ')+'). Elige otro solo si corresponde, o ingresa la ley a mano.'),
         h('div',{class:'tabla-caja'},h('table',{},h('thead',{},h('tr',{},['','Bloque','Material','Destino en el modelo','Toneladas del bloque',...CN_LEYES.map(y=>y[1]),...(reparte?['Toneladas a asignar']:[]),''].map(c=>h('th',{},c)))),h('tbody',{},bloques.map(filaB)))),
         elegidos.length?h('p',{class:'cn-resultado'},'Ley a asignar: '+CN_LEYES.map(([k,n_,d])=>n_+' '+cnFmt(ley[k],d)).join(' · ')+(reparte?' (ponderada por las toneladas que repartes)':'')):null,
         reparte?h('div',{class:'filtros cn-reparto'},h('span',{class:Math.abs(falta)>1&&objetivo>0?'cn-pend':'cn-ok'},
           (parteNum!=null?'A asignar '+t(objetivo)+' t':'Entraron '+t(entradasDesde)+' t desde el '+e.v.desde)+' · repartido '+t(repartido)+' t'+(objetivo>0?(Math.abs(falta)<=1?' · completo':falta>0?' · faltan '+t(falta)+' t':' · sobran '+t(-falta)+' t'):'')),
           falta>1&&elegidos.some(b=>!tonDe(b))?h('button',{type:'button',class:'btn',onclick:completar},'Poner el resto en el bloque vacío'):null):null,
         reparte&&parteNum==null?h('p',{class:'nota'},'El reparto cubre las entradas del '+e.v.desde+(hastaReparto?' al '+hastaReparto:'')+'. Lo que entre después queda sin ley hasta que lo asignes.'):null,
+        cnExceso(elegidos,b=>reparte?tonDe(b):parteNum??entradasDesde),
         ajenos.length?h('p',{class:'cn-pend'},'Atención: '+ajenos.map(b=>'el bloque '+b.gb+' es '+b.mat+' ('+(b.dest||'sin destino')+')').join(', ')+'; no coincide con lo que va a '+x.s.n+'.'):null,
         h('p',{class:'nota'},'La fuente queda registrada sola (modelo y bloque). Se guarda una copia de la ley: si el modelo cambia, la pantalla te avisa.')]
         :[h('p',{class:'cn-pend'},'Este proyecto no tiene un modelo de bloques cargado en AS-MINED. Ingresa la ley a mano.')];
@@ -6639,7 +6651,7 @@ function vCanchasLeyes(z){
     const filas=mostrar.map(g=>{
       const l=soloDe(g),bs=bloquesDe(g),p=sugDe(g),ocupado=E.guardando===g.proy||E.guardando==='todos';
       const idl='sm-'+x.s.c+'-'+g.proy,asignados=new Set(l?l.bloques:[]);
-      const chips=bs.map(b=>h('button',{class:'btn'+(asignados.has(b.gb)?' btn-pri':''),disabled:!puedeG||ocupado,title:(b.dest||b.destino||'')+' · Fe '+cnFmt(b.fe,2)+(b.coincide?' · coincide con el material':''),
+      const chips=bs.map(b=>h('button',{class:'btn'+(asignados.has(b.gb)?' btn-pri':''),disabled:!puedeG||ocupado,title:(b.dest||b.destino||'')+' · Fe '+cnFmt(b.fe,2)+(b.coincide?' · coincide con el material':b.libre?' · M6, puede ir a cualquier destino':''),
         onclick:()=>guardar(g,[b.gb])},b.gb+(p&&p.porB[b.gb]?' ★':'')+' · Fe '+cnFmt(b.fe,1)));
       const libre=bs.length?null:h('span',{class:'filtros'},
         h('input',{list:idl,value:E.v[g.proy]??'',placeholder:'bloque (A, B…)','aria-label':'Bloque para '+g.proy,maxlength:'20',style:'width:7rem;text-transform:uppercase',oninput:ev=>{E.v[g.proy]=ev.target.value;}}),
@@ -6861,7 +6873,7 @@ function vCanchasLeyes(z){
     const cab_=['Proyecto','Material RDP','Entradas (t)','Sin ley (t)','Última entrada','Bloque disponible','Fe','FeO','S','Cu','Zn','Vale desde · fuente',''];
     const cuerpo=lista.flatMap(p=>{
       const v=p.vigente,bs=p.proy.startsWith('Traspaso')?[]:cnBloques(x.s.c,p.proy,p.mats),sug=bs.filter(b=>b.coincide);
-      const disp=sug.length?h('span',{class:'cn-coincide'},sug.map(b=>b.gb+' · '+b.mat+' · Fe '+cnFmt(b.fe,2)).join(' / ')):bs.length?h('span',{class:'cn-fuente'},'Solo bloques que no coinciden'):h('span',{class:'cn-fuente'},'Sin modelo');
+      const disp=sug.length?h('span',{class:'cn-coincide'},sug.map(b=>b.gb+' · '+b.mat+' · Fe '+cnFmt(b.fe,2)).join(' / ')):bs.some(b=>b.libre)?h('span',{class:'cn-fuente'},bs.filter(b=>b.libre).map(b=>b.gb+' · M6 · Fe '+cnFmt(b.fe,2)).join(' / ')+' (cualquier destino)'):bs.length?h('span',{class:'cn-fuente'},'Solo bloques que no coinciden'):h('span',{class:'cn-fuente'},'Sin modelo');
       const cambio=cnCambioModelo(v);
       const fila_=h('tr',{class:p.sinLey>0?'cn-falta':''},h('td',{},h('strong',{},p.nombre)),h('td',{},[...p.mats].join(', ')),h('td',{class:'num'},t(p.ton)),h('td',{class:'num'},p.sinLey>0?h('span',{class:'cn-pend'},t(p.sinLey)):'0'),h('td',{},p.ultima),h('td',{},disp),
         CN_LEYES.map(([k,,n])=>h('td',{class:'num'},v?cnFmt(v[k],n):p['t_'+k]>0?cnFmt(cnProm(p,k),n):'—')),
