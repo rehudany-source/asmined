@@ -61,7 +61,7 @@ nav[aria-label="Alarmas y seguimiento"]{margin-bottom:1rem}
 .alarmas-barra{margin-bottom:.75rem}
 .al-pestanas{display:flex;flex-wrap:wrap;gap:.6rem}
 .al-pestanas .btn{min-height:52px;min-width:210px;justify-content:center;font-size:1.05rem;font-weight:700}
-.al-contadores{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:.75rem}
+.ep-chips .al-chip{min-height:38px;padding:.2rem .7rem;font-size:.86rem}.ep-chips .al-chip b{font-size:1rem;min-width:1.6rem}.ep-ord{all:unset;cursor:pointer;font-weight:700}.ep-ord:focus-visible{outline:2px solid var(--primario)}.ep-av{display:flex;align-items:center;gap:.6rem}.ep-av .al-barra{flex:1;min-width:90px;margin:0}.ep-av span{min-width:3.2rem;text-align:right}.al-contadores{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:.75rem}
 .al-chip{display:flex;align-items:center;gap:.55rem;min-height:48px;padding:.35rem .9rem;border:2px solid var(--c);border-radius:10px;background:var(--panel);color:var(--texto);font:inherit;font-weight:700;cursor:pointer}
 .al-chip b{display:inline-block;min-width:2rem;padding:.1rem .45rem;border-radius:7px;background:var(--c);color:#14100a;font-size:1.25rem;text-align:center}
 .al-chip[aria-pressed=true]{box-shadow:0 0 0 3px var(--texto)}
@@ -4029,7 +4029,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 167, APP_ETIQUETA = '12.47';
+const APP_VERSION = 168, APP_ETIQUETA = '12.48';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -4548,10 +4548,71 @@ function piePaginas(total, pagina, alCambiar) {
   return h('div', { class: 'panel-cab alarmas-pie' }, h('span', { class: 'nota' }, n(desde + 1) + '–' + n(Math.min(desde + AL_POR_PAGINA, total)) + ' de ' + n(total)),
     paginacion(total, pagina, AL_POR_PAGINA, alCambiar));
 }
+/* Alarmas → Todos los proyectos: una fila por proyecto con su estado, también los cerrados. */
+const EP={vista:'alarmas',est:'',mina:'',banco:'',q:'',pag:1,orden:'ult',asc:false};
+const EP_POR=20,EP_EST={
+  movido:['Cerrado con movimiento','mal','#ff9d92'],cerrado:['Cerrado','g','#b9c4d2'],paso:['Pasó el plan','mal','#ffb066'],cerrar:['Por cerrar','ok','#8fd9a8'],
+  avanza:['Avanzando','azul','#8cc2ff'],parado:['Parado','amb','#ffe066'],sinini:['Sin iniciar','g','#d5dbe4'],sinmod:['Sin modelo','c','#c9b8f5']};
+function epLista(){
+  const L=[],vistos=new Set();
+  for(const m of MODELOS||[]){
+    if(!m.proy)continue;vistos.add(m.proy);
+    const x=concilia(m),cz=cierreDe(m.proy),c=x.plan>0?x.exPlan/x.plan:null,quieto=x.ult?diasEntre(x.ult,YMAX):null;
+    const est=cz?(cz.movimiento?'movido':'cerrado'):!x.ult?'sinini':c>1.1?'paso':c>=.9?'cerrar':quieto>=RP_PARADO?'parado':'avanza';
+    L.push({proy:m.proy,modelo:m.codigo,plan:x.plan,ex:x.exPlan,c,ult:x.ult||0,quieto,cz,est});
+  }
+  for(const [proy,F0] of oficialPorProyecto){
+    if(!proy||vistos.has(proy)||!partesProy(proy).banco)continue;
+    let ex=0,ult=0;for(const r of F0){ex+=Number(r[F.TON])||0;if(r[F.YMD]>ult)ult=r[F.YMD];}
+    const cz=cierreDe(proy);L.push({proy,modelo:'',plan:0,ex,c:null,ult,quieto:ult?diasEntre(ult,YMAX):null,cz,est:cz?(cz.movimiento?'movido':'cerrado'):'sinmod'});
+  }
+  return L;
+}
+function vEstadoProyectos(z){
+  const todos=epLista(),zona=h('div');
+  const nomMotivo=cz=>(MOTIVOS.find(([k])=>k===cz.motivo)||[,cz.motivo||''])[1];
+  const fecha=iso=>ymdTxt(Number(new Date(iso).toLocaleDateString('en-CA',{timeZone:'America/Lima'}).replace(/-/g,'')));
+  const orden=(a,b)=>a.localeCompare(b,'es',{numeric:true});
+  const COL=[['proy','Proyecto'],['est','Estado'],['plan','Plan (t)',1],['ex','Extraído (t)',1],['c','Avance'],['ult','Última extracción'],['cz','Cierre'],['','']];
+  const valor=(x,k)=>k==='est'?Object.keys(EP_EST).indexOf(x.est):k==='cz'?(x.cz?.cerrado_en||''):k==='c'?(x.c??-1):x[k];
+  function pintar(foco){
+    const P=x=>partesProy(x.proy),q=EP.q.trim().toUpperCase();
+    const minas=[...new Set(todos.map(x=>P(x).mina))].sort(orden);if(EP.mina&&!minas.includes(EP.mina))EP.mina='';
+    const deMina=todos.filter(x=>!EP.mina||P(x).mina===EP.mina),bancos=[...new Set(deMina.map(x=>P(x).banco))].sort(orden);if(EP.banco&&!bancos.includes(EP.banco))EP.banco='';
+    const base=deMina.filter(x=>(!EP.banco||P(x).banco===EP.banco)&&(!q||x.proy.toUpperCase().includes(q)||x.modelo.toUpperCase().includes(q)));
+    const cuenta=k=>base.filter(x=>x.est===k).length;
+    const L=base.filter(x=>EP.est?x.est===EP.est:x.est!=='sinmod').sort((a,b)=>{const u=valor(a,EP.orden),v=valor(b,EP.orden),d=typeof u==='string'?orden(u,v):u-v;return (EP.asc?d:-d)||orden(a.proy,b.proy);});
+    EP.pag=Math.min(EP.pag,Math.max(1,Math.ceil(L.length/EP_POR)));
+    const sel=(id,nombre,k,vacio,ops)=>h('label',{},nombre+' ',h('select',{id,onchange:e=>{EP[k]=e.target.value;EP.pag=1;pintar(id);}},h('option',{value:'',selected:!EP[k]},vacio),ops.map(([v,x])=>h('option',{value:v,selected:EP[k]===v},x))));
+    reemplazar(zona,h('div',{class:'filtros al-ubicacion',style:'margin-bottom:.8rem'},
+        sel('ep-mina','Mina','mina','Todas',minas.map(v=>[v,CAT.origen[v]||'Mina '+v])),sel('ep-banco','Nivel','banco','Todos',bancos.map(v=>[v,v])),
+        h('label',{},'Buscar ',h('input',{id:'ep-q',type:'search',placeholder:'proyecto',value:EP.q,onchange:e=>{EP.q=e.target.value;EP.pag=1;pintar('ep-q');}})),
+        h('button',{class:'btn',disabled:!L.length,onclick:()=>descargar('estado_proyectos_'+ymdIso(YMAX)+'.csv',aCSV(['Proyecto','Modelo','Estado','Plan (t)','Extraído (t)','Avance %','Última extracción','Días sin movimiento','Cerrado el','Motivo','Cerrado por'],
+          L.map(x=>[x.proy,x.modelo,EP_EST[x.est][0],x.plan?x.plan.toFixed(1):'',x.ex.toFixed(1),x.c==null?'':(x.c*100).toFixed(1),x.ult?ymdIso(x.ult):'',x.quieto??'',x.cz?fecha(x.cz.cerrado_en):'',x.cz?nomMotivo(x.cz):'',x.cz?.quien||''])))},'Descargar CSV')),
+      h('div',{class:'al-contadores ep-chips',role:'group','aria-label':'Filtrar por estado'},Object.entries(EP_EST).map(([k,v])=>
+        h('button',{class:'al-chip'+(cuenta(k)?'':' cero'),style:cuenta(k)?'--c:'+v[2]:null,disabled:!cuenta(k)&&EP.est!==k,'aria-pressed':String(EP.est===k),onclick:()=>{EP.est=EP.est===k?'':k;EP.pag=1;pintar();}},
+          h('b',{},n(cuenta(k))),v[0]))),
+      h('p',{class:'nota'},(EP.est?EP_EST[EP.est][0]+': ':'')+n(L.length)+(EP.est?' proyectos':' proyectos con modelo')+' · datos hasta el '+ymdTxt(YMAX)+'. Por cerrar: 90 a 110 % del plan. Parado: '+RP_PARADO+' días o más sin movimiento.'+(EP.est?'':' Los que no tienen modelo se ven en su botón.')),
+      L.length?h('div',{class:'tabla-caja'},h('table',{class:'ep-tabla'},h('thead',{},h('tr',{},COL.map(([k,tx,num])=>h('th',{class:num?'num':''},k?h('button',{class:'ep-ord','aria-label':'Ordenar por '+tx,onclick:()=>{if(EP.orden===k)EP.asc=!EP.asc;else{EP.orden=k;EP.asc=k==='proy'||k==='est';}pintar();}},tx+(EP.orden===k?(EP.asc?' ▲':' ▼'):'')):'')))),
+        h('tbody',{},L.slice((EP.pag-1)*EP_POR,EP.pag*EP_POR).map(x=>h('tr',{},h('td',{},h('strong',{},x.proy)),h('td',{},h('span',{class:'pill '+EP_EST[x.est][1]},EP_EST[x.est][0])),
+          h('td',{class:'num'},x.plan?t(x.plan):'—'),h('td',{class:'num'},x.ex?t(x.ex):'—'),
+          h('td',{},x.c==null?h('span',{class:'nota'},'sin plan'):h('div',{class:'ep-av'},h('div',{class:'al-barra'},h('i',{style:'width:'+Math.min(100,x.c*100)+'%;background:'+EP_EST[x.est][2]})),h('span',{},(x.c*100).toFixed(0)+' %'))),
+          h('td',{},x.ult?ymdTxt(x.ult):'—',x.ult&&!x.cz&&x.quieto>=RP_PARADO?h('div',{class:'nota'},'hace '+n(x.quieto)+' días'):null),
+          h('td',{},x.cz?[fecha(x.cz.cerrado_en),h('div',{class:'nota'},nomMotivo(x.cz)+(x.cz.quien?' · '+x.cz.quien:'')),x.cz.movimiento?h('div',{class:'cn-pend'},conSigno(+x.cz.dif_desde_cierre||0)+' después del cierre'):null]:h('span',{class:'nota'},'abierto')),
+          h('td',{},x.modelo?h('button',{class:'btn btn-mini','aria-label':'Revisar '+x.proy,onclick:()=>{mSel=x.modelo;pestanaConciliacion='proyecto';ir('conciliacion');}},'Revisar'):null)))))):h('p',{class:'vacio'},'No hay proyectos con esos filtros.'),
+      L.length>EP_POR?h('div',{class:'panel-cab alarmas-pie'},h('span',{class:'nota'},n((EP.pag-1)*EP_POR+1)+'–'+n(Math.min(EP.pag*EP_POR,L.length))+' de '+n(L.length)),paginacion(L.length,EP.pag,EP_POR,p=>{EP.pag=p;pintar();})):null);
+    if(foco)zona.querySelector('#'+foco)?.focus({preventScroll:true});
+  }
+  z.append(h('section',{class:'panel'},zona));pintar();
+}
 function vVistaAlarmas(z) {
-  const zona = h('div');
-  z.append(cab('Alarmas', null), zona);
-  vAlarmas(zona);
+  const zona = h('div'), tabs = h('div', { class: 'filtros', role: 'group', 'aria-label': 'Vista', style: 'margin-bottom:1rem' });
+  const pintar = () => {
+    reemplazar(tabs, [['alarmas', 'Alarmas'], ['todos', 'Todos los proyectos']].map(([k, x]) =>
+      h('button', { class: 'btn' + (EP.vista === k ? ' btn-pri' : ''), 'aria-pressed': String(EP.vista === k), onclick: () => { EP.vista = k; pintar(); } }, x)));
+    reemplazar(zona); (EP.vista === 'todos' ? vEstadoProyectos : vAlarmas)(zona);
+  };
+  z.append(cab('Alarmas', null), tabs, zona); pintar();
 }
 /* Dashboard → Seguimiento: aquí se eligen los proyectos y se ven sus tarjetas.
    El estado vive fuera de la función porque el dashboard se repinta completo. */
