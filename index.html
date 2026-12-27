@@ -346,7 +346,7 @@ tfoot td { font-weight: 700; background: var(--cab-tabla); }
 @media screen and (max-width:900px){.ap .rp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ap .rp-cols{grid-template-columns:minmax(0,1fr)}}
 @media screen and (max-width:600px){.ap-t tr:not(.ap-g)>:nth-child(9),.ap-t .ap-g>:nth-child(6),.ap-t tr:not(.ap-g)>:nth-child(n+3):nth-child(-n+6),.ap-t .ap-g>:nth-child(3){display:none}.ap-t th,.ap-t td{padding-left:.45rem;padding-right:.45rem;white-space:normal}.ap-t td .nota{display:block}}
 .rp-print .ap-t{font-size:11px}.rp-print .ap-t td,.rp-print .ap-t th{padding:.13rem .35rem}.rp-print .ap-t .pill{padding:0 .4rem;font-size:10px}.rp-print .ap-t tbody tr:last-child{background:none!important}.rp-print .ap-t tbody tr:last-child td{background:none!important;font-weight:400}.rp-print .ap-t .nota{font-size:inherit}.ap>.nota:last-child{margin-top:1rem}@media print{.rp-print.ap .rp-kpi strong{font-size:1.15rem}.rp-print.ap .ap-t{font-size:9.5px}.rp-print.ap .ap-t .rp-barra{min-width:70px;height:8px}.rp-print.ap .ap-t .pill{font-size:8.5px;line-height:1.35}.rp-print.ap .ap-t td,.rp-print.ap .ap-t th{padding:.12rem .25rem}.rp-print.ap .ap-t th{font-size:9px}.rp-print.ap .rp-kpi small,.rp-print.ap .rp-kpi span{font-size:9.5px}}.ap-t td>strong{white-space:nowrap}.ap-t .ap-mas{white-space:normal!important}
-.cn-corregir{margin-bottom:1rem}.cn-mineral{display:grid;gap:.25rem}
+.cn-comun{display:grid;gap:.7rem}.cn-comun .cn-paso{display:grid;gap:.4rem}.cn-comun .tabla-caja{max-width:56rem}.cn-corregir{margin-bottom:1rem}.cn-mineral{display:grid;gap:.25rem}
 .rp-print{--texto:#1b2433;--suave:#526176;--borde:#dbe2ea;--gris-fondo:#eef1f5;--verde-fondo:#dff3e6;--verde:#1b7a43;--amb-fondo:#fdf0d5;--amb:#8a5200;--mal-fondo:#fbe4e4;--mal:#b02f2f;--primario-fondo:#e2edfb;--primario:#1a56b0;font-size:12px}
 @media screen and (max-width:900px){.rp-cols{grid-template-columns:minmax(0,1fr)}.rp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rp-fila{grid-template-columns:5.6rem minmax(0,1fr) 6.6rem}.rp-fila .rp-barra{grid-column:1/3;grid-row:2}}
 @media print{.rp-print .rp-cols{gap:1.2rem}.rp-print .rp-fila,.rp-print .rp-aten{padding:.28rem 0;break-inside:avoid}.rp-print .rp-kpis{margin:.4rem 0 .6rem}.rp-print .rp-kpi{padding:.35rem .6rem}.rp-print .rp-aten p{font-size:11px;line-height:1.3;margin:0}.rp-print .nota{font-size:10px;margin:.2rem 0}.rp-print .rp-frase{margin:.4rem 0}}
@@ -3972,7 +3972,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 179, APP_ETIQUETA = '12.59';
+const APP_VERSION = 180, APP_ETIQUETA = '12.60';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -6099,7 +6099,14 @@ async function cnGuardarLey(o){
   let r=null;for(const p of envios)r=await cnGuardarUna({p});
   return r;
 }
+/* Si el proyecto tiene modelo, solo se aceptan bloques de ese modelo (en cualquier formulario). */
+function cnValidarBloques(p){
+  const M=MODELOS.filter(m=>m.proy&&cnClave(m.proy)===cnClave(p.proyecto)),hay=new Set(M.flatMap(m=>(m.bloques||[]).map(b=>b.gb)));
+  const mal=hay.size?(p.bloques||[]).filter(g=>!hay.has(g)):[];
+  if(mal.length)throw new Error('El bloque '+mal.join(', ')+' no existe en '+p.proyecto+'. Sus bloques son: '+[...hay].filter(g=>g.length<4).join(', ')+'.');
+}
 async function cnGuardarUna(o){
+  cnValidarBloques(o.p);
   const p=o.p,D0=CN.datos||{},mismo=l=>l.cancha===p.cancha&&cnClave(l.proyecto)===cnClave(p.proyecto);
   const solo=p.origen==='solo_bloque',antes=solo?(D0.bloques||[]).find(mismo):p.parte!=null?null:(D0.leyes||[]).filter(l=>mismo(l)&&l.parte==null).pop();
   if(antes){
@@ -6467,7 +6474,65 @@ function vCanchasLeyes(z){
     reemplazar(zona,h('div',{class:'filtros'},h('label',{},'Al día ',fecha),h('button',{class:'btn',onclick:()=>cnCargar(pintar)},'Actualizar leyes'),h('button',{class:'btn',onclick:csv},'Descargar diario (CSV)')),
       CN.fProy?null:cnPanelCorregir(pintar),buscador,verDet?detalle(selF):null);
   }
+  /* Ley común de marginal en dos pasos: 1) la ley ya viene puesta, 2) cuántas toneladas van a cada bloque (los que haga falta).
+     Si el RDP ya trae el bloque no se pide nada. Lo que no se reparte queda con la ley y sin bloque. */
+  function formComun(x,p){
+    const e=CN.edita,asig=cnAsignacionFilas(),rdp=new Map();let libre=0;
+    for(const en of cnEntradas(x.s)){if(en.traspaso||en.proy!==p.proy||en.fecha>CN.corte)continue;
+      const falta=(asig.get(en.r)||[]).reduce((a,q)=>a+(q.ley?0:q.ton),0);if(!(falta>1e-6))continue;
+      const g=adBloque(D.bloque[en.r[F.BLOQUE]]);if(g)rdp.set(g,(rdp.get(g)||0)+falta);else libre+=falta;}
+    const nombre=CN_LEY_COMUN.fuente,ley=Object.fromEntries(CN_LEYES.map(([k])=>[k,CN_LEY_COMUN[k]])),reparte=libre>0.5&&!rdp.size;
+    const modelo=MODELOS.filter(m=>m.proy&&cnClave(m.proy)===p.proy).flatMap(m=>m.bloques||[]).filter(b=>Number(b.t)>0);
+    const filasB=modelo.map(b=>({gb:b.gb,b}));   /* solo los bloques del proyecto */
+    const num=v=>{const q=String(v??'').trim().replace(/[,\s]/g,'');if(!q)return 0;const y=Number(q);return Number.isFinite(y)&&y>=0?y:NaN;};
+    const tonDe=g=>num(e.tc?.[g]),r3=v=>Math.round(v*1000)/1000;e.tc=e.tc||{};
+    const suma=(salvo)=>filasB.reduce((a,f)=>a+(f.gb===salvo?0:(tonDe(f.gb)||0)),0);
+    const estado=h('div',{class:'cn-estado',role:'status'}),boton=h('button',{class:'btn btn-pri',type:'submit'});
+    const refrescar=()=>{
+      const mal=filasB.some(f=>Number.isNaN(tonDe(f.gb))),rep=suma(),falta=libre-rep;
+      if(!reparte)reemplazar(estado);
+      else reemplazar(estado,h('span',{class:mal||falta<-0.5?'cn-pend':'cn-ok'},mal?'Revisa las toneladas: solo números.':'Repartido '+t(rep)+' de '+t(libre)+' t'+(Math.abs(falta)<=0.5?' · completo':falta>0?' · '+t(falta)+' t quedarían con la ley pero sin bloque':' · sobran '+t(-falta)+' t')),
+        mal?null:cnExceso(filasB.map(f=>f.b),b=>tonDe(b.gb)));
+      boton.textContent=e.guardando?'Guardando…':reparte&&!(rep>0)?'Guardar solo la ley':reparte?'Guardar ley y bloques':'Guardar ley';
+      boton.disabled=!!(e.guardando||mal||falta<-0.5);
+    };
+    const guardar=async ev=>{
+      ev.preventDefault();
+      const L=reparte?filasB.map(f=>[f.gb,tonDe(f.gb)]).filter(([,v])=>v>0):[],falta=libre-L.reduce((a,[,v])=>a+v,0);
+      if(L.some(([,v])=>Number.isNaN(v))||falta<-0.5)return;
+      const base={cancha:x.s.c,proyecto:p.proy,desde:p.primeraSin||e.v.desde,origen:'manual',...ley,sfes:null},con=(g,extra)=>({...base,...extra,...(g?{bloques:[g]}:{}),fuente:nombre+(g?' · tonelaje al bloque '+g:'')});
+      /* Un solo destino (o ninguno): ley por fecha, cubre también lo que llegue después. Varios bloques: una parte por bloque. */
+      let envios;
+      if(!L.length)envios=[con('')];
+      else if(L.length===1&&Math.abs(falta)<=0.5)envios=[con(L[0][0])];
+      else{let queda=libre;envios=L.map(([g,v],i)=>{const v1=Math.abs(falta)<=0.5&&i===L.length-1?queda:v;queda-=v1;return con(g,{parte:r3(v1)});});if(queda>0.5)envios.push(con('',{parte:r3(queda)}));}
+      e.guardando=true;e.aviso='';refrescar();let hechos=0;
+      try{for(const q of envios){await cnGuardarLey({p:q});hechos++;}CN.edita=null;if(CN.fProy){CN.verDetalle=false;CN.corrige='';}}
+      catch(err){e.guardando=false;e.aviso=mensajeError(err).replace(/\.?$/,'.')+(hechos?' Se guardaron '+hechos+' de '+envios.length+'; lo que falta sigue pendiente.':'');if(hechos)e.tc={};}
+      try{CN.datos=await rpc('am_canchas');}catch(err){if(CN.edita)e.aviso=e.aviso||mensajeError(err);}
+      pintar();
+    };
+    const filaB=f=>{const inp=h('input',{inputmode:'decimal',class:'cn-ton','aria-label':'Toneladas para el bloque '+f.gb,placeholder:'0',value:e.tc[f.gb]??'',oninput:ev=>{e.tc[f.gb]=ev.target.value;refrescar();}});
+      return h('tr',{},h('td',{},h('strong',{},f.gb)),h('td',{},f.b.dest||'Sin destino'),h('td',{class:'num'},t(Number(f.b.t))),h('td',{class:'num'},inp),
+        h('td',{},h('button',{type:'button',class:'btn btn-mini','aria-label':'Poner en el bloque '+f.gb+' todo lo que falta',onclick:()=>{const q=Math.max(0,Math.round((libre-suma(f.gb))*10)/10);e.tc[f.gb]=q?String(q):'';inp.value=e.tc[f.gb];refrescar();}},'Todo lo que falta')));};
+    const lista=[...rdp].sort((a,b)=>b[1]-a[1]);
+    const paso2=reparte?[
+        h('div',{},h('strong',{},'2. Bloques: '),filasB.length?['escribe las toneladas en los que correspondan. Hay '+t(libre)+' t para repartir.',h('div',{class:'nota'},'Si repartes en varios bloques, lo que llegue después queda pendiente hasta que lo asignes.')]:t(libre)+' t llegaron sin bloque.'),
+        filasB.length?h('div',{class:'tabla-caja'},h('table',{},h('thead',{},h('tr',{},['Bloque','Destino en el modelo','Tiene en el modelo (t)','Asignar (t)',''].map((c,i)=>h('th',{class:i===2||i===3?'num':''},c)))),h('tbody',{},filasB.map(filaB)))):h('p',{class:'nota'},'Este proyecto no tiene modelo cargado, así que no hay bloques para elegir. Guarda solo la ley.'),
+        filasB.length?estado:null]
+      :rdp.size?[h('div',{},h('strong',{},'2. Bloques: '),libre>0.5?'':'no hay nada que asignar, el RDP ya los trae.'),h('div',{class:'filtros'},lista.map(([g,v])=>h('span',{class:'pill ok'},'✓ '+g+' · '+t(v)+' t'))),
+        libre>0.5?h('p',{class:'nota'},'Otras '+t(libre)+' t llegaron sin bloque (A*). Guarda primero la ley y después usa «Elegir bloque».'):null]:[];
+    refrescar();
+    return h('form',{class:'cn-form cn-comun',onsubmit:guardar},
+      h('strong',{},'Ley común de marginal · '+p.nombre+' en '+x.s.n),
+      h('div',{class:'cn-paso'},h('div',{},h('strong',{},'1. Ley: '),h('span',{class:'cn-resultado'},cnTxtLey(CN_LEY_COMUN))),
+        h('div',{class:'nota'},'Ya está puesta. Se aplica a las '+t(p.sinLey)+' t sin ley, desde el '+(p.primeraSin||e.v.desde)+'.')),
+      h('div',{class:'cn-paso'},paso2),e.aviso?h('p',{class:'cn-pend',role:'alert'},e.aviso):null,
+      h('div',{class:'filtros'},boton,h('button',{class:'btn',type:'button',onclick:()=>{CN.edita=null;if(CN.fProy)CN.verDetalle=false;pintar();}},'Cancelar'),
+        h('button',{class:'btn btn-mini',type:'button',title:'Abre el formulario completo para cambiar la ley, la fecha o las toneladas',onclick:()=>{e.modo='manual';e.aviso='';Object.assign(e.v,Object.fromEntries(CN_LEYES.map(([k])=>[k,String(CN_LEY_COMUN[k])])),{fuente:nombre});pintar();}},'Usar otra ley o fecha')));
+  }
   function formulario(x,p){
+    if(CN.edita.modo==='comun')return formComun(x,p);
     const previa=p.vigente||p.leyes[p.leyes.length-1];
     const e=CN.edita;
     const campo=(k,etq,attrs)=>h('label',{},etq+' ',h('input',{...attrs,name:k,value:e.v[k]??'',oninput:ev=>{e.v[k]=ev.target.value;}}));
@@ -6930,8 +6995,8 @@ function vCanchasLeyes(z){
               :h('button',{class:'btn btn-mini',onclick:()=>{CN.quitar=l.id;CN.avisoQuitar='';pintar();}},'Quitar'))),
           CN.avisoQuitar&&p.partes.some(l=>l.id===CN.quitar)?h('div',{class:'cn-pend'},CN.avisoQuitar):null),
         h('td',{},puedeGuardar?h('button',{class:'btn'+(p.sinLey>0?' btn-pri':''),onclick:()=>editar(x,p)},v&&!p.sinLey?'Cambiar ley':'Poner ley'):null,
-          puedeGuardar&&p.sinLey>0&&CN_MARGINALES.includes(x.s.c)&&!p.proy.startsWith('Traspaso')?h('button',{class:'btn',title:'Llena el formulario con la ley promedio del grade control para marginales (Fe 25.03, FeO 6.12, S 1.92, Cu 0.122, Zn 0.108). Tú confirmas con Guardar.',
-            onclick:()=>{editar(x,p);CN.edita.modo='manual';Object.assign(CN.edita.v,{fe:String(CN_LEY_COMUN.fe),feo:String(CN_LEY_COMUN.feo),s:String(CN_LEY_COMUN.s),cu:String(CN_LEY_COMUN.cu),zn:String(CN_LEY_COMUN.zn),fuente:CN_LEY_COMUN.fuente});pintar();}},'Ley común de marginal'):null));
+          puedeGuardar&&p.sinLey>0&&CN_MARGINALES.includes(x.s.c)&&!p.proy.startsWith('Traspaso')?h('button',{class:'btn',title:'Ley promedio del grade control para marginales (Fe 25.03, FeO 6.12, S 1.92, Cu 0.122, Zn 0.108). Solo repartes el tonelaje entre los bloques y confirmas con Guardar.',
+            onclick:()=>{editar(x,p);CN.edita.modo='comun';pintar();}},'Ley común de marginal'):null));
       return CN.edita&&CN.edita.cancha===x.s.c&&CN.edita.proy===p.proy?[fila_,h('tr',{},h('td',{colspan:String(cab_.length)},formulario(x,p)))]:[fila_];
     });
     return coPanel(x.s.n+' · leyes por proyecto',tabs,base,
