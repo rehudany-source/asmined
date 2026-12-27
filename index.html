@@ -580,7 +580,7 @@ function reconstruirEjecucion() {
       r[F.PROY] = indice('proy', c.proyecto);
       r[F.CANCHA] = indice('cancha', c.cancha);
       r[F.BANCO] = indice('banco', c.banco);
-      r[F.BLOQUE] = indice('bloque', c.bloque);
+      r[F.BLOQUE] = indice('bloque', ccmBloqueCorregido(c.proyecto, c.bloque) || c.bloque);
       r[F.MAT] = indice('material', c.material || 'Sin material CCM');
       r[F.TON] = Number(c.toneladas);
       r.fuenteCCM = true;
@@ -1593,6 +1593,13 @@ const TR_CAB=['ID','FECHA','TURNO','MONTH','YEAR','ORIGEN','ORIGEN_DETALLES','BE
 const TR_LEYES=[['fe',2],['feo',2],['s',2],['cu',3],['zn',3],['sfes',2],['s10',2],['s100',2],['insol',2]];
 const TR_EMPRESA={'50':'SAN MARTIN','57':'BEIJING'};   /* código de empresa del RDP (hoja LEYENDA) -> nombre */
 /* Tipo de material por S/FeS: <0.30 M1 · 0.30–0.60 M2 · 0.60–0.90 M3 · 0.90–1.50 M4 · ≥1.50 M5. */
+/* MATERIAL de la Tabla: M1-M5 por S/FeS solo para el mineral (planta y canchas de mineral C-101, Stock 4 y Stock P4).
+   Desmonte, marginal y óxido conservan el material que trae el RDP. */
+function trMaterialFila(r,dest,sfes){
+  const rdp=String(D.material[r[F.MAT]]||'').trim(),cancha=String(D.destino[r[F.DESTINO]]||'').toUpperCase().replace(/\s+/g,'');
+  if(dest==='BOTADERO'||/^M(7|8|9|1\d)\b/i.test(rdp)||(dest==='STOCK'&&!['101','C101','STOCK4','STOCKP4'].includes(cancha)))return rdp;
+  return trMaterialSFeS(sfes)||rdp;
+}
 const trMaterialSFeS=v=>v==null||!Number.isFinite(Number(v))?null:(v=Number(v))<0.30?'M1':v<0.60?'M2':v<0.90?'M3':v<1.50?'M4':'M5';
 const TR_TURNO={'50':{'3':'1','4':'2','5':'3'}};   /* San Martín numera sus turnos 3, 4 y 5 */
 const TR_NUM=new Set([0,3,4,17,18,...Array.from({length:9},(_,i)=>19+i),...Array.from({length:9},(_,i)=>29+i)]);
@@ -1604,7 +1611,16 @@ function vTabla(z){
     reemplazar(cuerpo);(v==='rdp'?vTablaRDP:vTablaBloques)(cuerpo);}
   z.append(nav,cuerpo);mostrar(eTR.vista);
 }
+/* El CCM solo trae mineral a planta: si nombra un bloque que el modelo tiene como desmonte (Botadero, Fe < 20) y el proyecto
+   tiene un único bloque que no es de desmonte, la letra está cambiada y se toma ese. Con más de un candidato no se toca. */
+function ccmBloqueCorregido(proy,bloque){
+  const g=adBloque(bloque),k=cnClave(proy);if(!g)return null;
+  const m=MODELOS.find(x=>x.proy&&cnClave(x.proy)===k),desm=b=>/^botadero/i.test(String(b.dest||'').trim());if(!m)return null;
+  const b=m.bloques.find(x=>x.gb===g);if(!b||!desm(b)||!adLeyValida(b.fe)||Number(b.fe)>=20)return null;
+  const o=m.bloques.filter(x=>!desm(x)&&Number(x.t)>0);return o.length===1?o[0].gb:null;
+}
 function trIndiceCCM(ccm){
+  ccm=ccm.map(c=>{const o=String(c.origen??'').trim().toUpperCase(),b=ccmBloqueCorregido((o==='14A'?'22':o)+'-'+c.banco+'-'+c.proyecto,c.bloque);return b?{...c,bloque:b,bloqueCCM:adBloque(c.bloque)}:c;});
   const k=(...p)=>p.map(x=>adNorm(x)).join('|'),porBloque=new Map(),porProy=new Map(),porOrigen=new Map(),porFrente=new Map(),add=(m,key,c)=>{if(!m.has(key))m.set(key,[]);m.get(key).push(c);};
   for(const c of ccm){add(porBloque,k(c.fecha,c.origen,c.banco,c.proyecto,adBloque(c.bloque)),c);add(porProy,k(c.fecha,c.origen,c.banco,c.proyecto),c);add(porOrigen,k(c.fecha,c.origen),c);add(porFrente,k(c.origen,c.banco,c.proyecto),c);}
   return {k,porBloque,porProy,porOrigen,porFrente};
@@ -1680,7 +1696,7 @@ function trConstruir(desde,hasta,ccm,stk){
       const cT=c0.filter(x=>String(x.turno??'')===tN&&trLeyCCM([x])),c=cT.length?cT:c0;
       /* A* que llega a planta: el bloque sale del CCM (bloques del proyecto en ese turno, o ese día). */
       if(!stock&&!gbRDP){const bs=[...new Set(c.map(x=>adBloque(x.bloque)).filter(Boolean))];if(bs.length){bloque=bs.join('+');rep=grupo(c,trLeyCCM);}}
-      ley=trLeyCCM(c);if(ley)fuente='CCM del '+fecha+(cT.length?' turno '+tN:'')+(stock?' · cancha':gbRDP&&ix.porBloque.has(ix.k(fecha,mina,banco,num,gbRDP))?' · bloque':' · proyecto');
+      const camb=[...new Set(c.map(x=>x.bloqueCCM).filter(Boolean))].join('+');ley=trLeyCCM(c);if(ley)fuente='CCM del '+fecha+(camb?' (el CCM dice bloque '+camb+', que es de desmonte en el modelo)':'')+(cT.length?' turno '+tN:'')+(stock?' · cancha':gbRDP&&ix.porBloque.has(ix.k(fecha,mina,banco,num,gbRDP))?' · bloque':' · proyecto');
     }else{
       const pz=asig.get(r);
       if(pz&&pz.some(p=>p.ley)){const acc={},den={};for(const p of pz){if(!p.ley)continue;for(const [k] of TR_LEYES){const v=k==='sfes'?trSFeSLey(p.ley):p.ley[k];if(adLeyValida(v)){acc[k]=(acc[k]||0)+p.ton*v;den[k]=(den[k]||0)+p.ton;}}}
@@ -1712,7 +1728,7 @@ function trConstruir(desde,hasta,ccm,stk){
     const emitir=(bloque,ley,fuente,ton,viajes)=>{const L=k=>ley&&ley[k]!=null?ley[k]:null,fe=L('fe');
     out.push({r,fuente,v:[out.length+1,fecha,TR_TURNO[emp]?.[turno]||turno,Math.floor(r[F.YMD]/100)%100,Math.floor(r[F.YMD]/10000),stock?'STOCK':'MINA',det,banco,num,bloque,
       stock?gc:[mina,banco,num3,bloque].join('-'),stock?gc:'S'+yy+'-'+[mina,banco,num3,bloque].join('-'),
-      dest,String(D.destino[r[F.DESTINO]]||''),fe==null?'':fe>50?'PO AL':'PO BL',trMaterialSFeS(L('sfes'))||String(D.material[r[F.MAT]]||''),TR_EMPRESA[emp]||emp,viajes,ton,
+      dest,String(D.destino[r[F.DESTINO]]||''),fe==null?'':fe>50?'PO AL':'PO BL',trMaterialFila(r,dest,L('sfes')),TR_EMPRESA[emp]||emp,viajes,ton,
       ...TR_LEYES.map(([k])=>L(k)),'Torta',...TR_LEYES.map(([k])=>L(k)==null?null:L(k)*ton)]});};
     const viajes=Number(r[F.VIAJES])||0;
     if(!rep||rep.length<2){emitir(rep&&rep.length===1?rep[0].g:bloque,ley,fuente,ton,viajes);return;}
@@ -1917,7 +1933,7 @@ function vTablaRDP(z){
         h('span',{},'Fe ponderado ',h('strong',{},tFe?(conFe.reduce((a,x)=>a+x.v[18]*x.v[19],0)/tFe).toFixed(2)+' %':'—')),h('span',{},'Con Fe ',h('strong',{},tms?(tFe/tms*100).toFixed(1)+' %':'—'))),
       h('div',{class:'filtros tb-herramientas'},h('button',{class:'btn btn-pri',disabled:!vis.length||e.cargando,onclick:()=>exportar('xlsx')},'Descargar Excel (.xlsx)'),h('button',{class:'btn',disabled:!vis.length,onclick:()=>exportar('csv')},'Descargar CSV'),
         h('button',{class:'btn',onclick:()=>{Object.assign(e,{origen:'',destino:'',busca:'',colf:{},pagina:1});pintar();}},'Limpiar filtros')),
-      h('details',{class:'tb-criterios'},h('summary',{},'Fuentes y criterios'),h('p',{},'TMS = tonelaje del RDP. Planta 3 y 4: leyes del CCM del mismo día; Fe y FeO in situ, S (Cab), Cu, Zn, S/FeS, S(-10), S(-100) e INSOL reportados; se toma el bloque y, si el RDP no lo trae, el proyecto; C-101 y Stock P4, por cancha y día. Stockpile y botadero: ley asignada en Stockpiles o Conciliación; si no hay, la de la pestaña EXTRACCION_MINA_5_&_22 del CCM (mismo día, mina, banco, proyecto y cancha); para C-101, la del frente en EXTRACCION_DIARIA del CCM (mismo día y turno, si no mismo día, si no el día más cercano de la misma mina, banco y proyecto); si tampoco, la del bloque del modelo. MATERIAL según S/FeS: M1 < 0.30, M2 < 0.60, M3 < 0.90, M4 < 1.50, M5 ≥ 1.50. ORE = PO AL si Fe > 50, PO BL si no. PRODUCTO = Torta. TURNO de San Martín convertido: 3 = 1, 4 = 2, 5 = 3. BLOCK con + indica bloques asignados al A*. Los reportados se promedian con las filas que tienen el análisis. Pasa el cursor sobre Fe para ver de dónde sale la ley.')),
+      h('details',{class:'tb-criterios'},h('summary',{},'Fuentes y criterios'),h('p',{},'TMS = tonelaje del RDP. Planta 3 y 4: leyes del CCM del mismo día; Fe y FeO in situ, S (Cab), Cu, Zn, S/FeS, S(-10), S(-100) e INSOL reportados; se toma el bloque y, si el RDP no lo trae, el proyecto; C-101 y Stock P4, por cancha y día. Stockpile y botadero: ley asignada en Stockpiles o Conciliación; si no hay, la de la pestaña EXTRACCION_MINA_5_&_22 del CCM (mismo día, mina, banco, proyecto y cancha); para C-101, la del frente en EXTRACCION_DIARIA del CCM (mismo día y turno, si no mismo día, si no el día más cercano de la misma mina, banco y proyecto); si tampoco, la del bloque del modelo. MATERIAL: en el mineral (planta, C-101 y Stock P4), según S/FeS: M1 < 0.30, M2 < 0.60, M3 < 0.90, M4 < 1.50, M5 ≥ 1.50; en desmonte, marginal y óxido, el del RDP. Si el CCM manda a planta un bloque que el modelo tiene como desmonte y el proyecto solo tiene otro bloque, se toma ese otro. ORE = PO AL si Fe > 50, PO BL si no. PRODUCTO = Torta. TURNO de San Martín convertido: 3 = 1, 4 = 2, 5 = 3. BLOCK con + indica bloques asignados al A*. Los reportados se promedian con las filas que tienen el análisis. Pasa el cursor sobre Fe para ver de dónde sale la ley.')),
       tabla,h('p',{class:'nota'},'Filas '+(vis.length?(e.pagina-1)*porPag+1:0)+'–'+Math.min(e.pagina*porPag,vis.length)+' de '+n(vis.length)+'. La descarga incluye todas las filas filtradas.'),
       paginacion(vis.length,e.pagina,porPag,p=>{e.pagina=p;pintar();}));
   }
@@ -3956,7 +3972,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 178, APP_ETIQUETA = '12.58';
+const APP_VERSION = 179, APP_ETIQUETA = '12.59';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
