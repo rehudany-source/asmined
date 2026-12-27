@@ -346,6 +346,7 @@ tfoot td { font-weight: 700; background: var(--cab-tabla); }
 @media screen and (max-width:900px){.ap .rp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ap .rp-cols{grid-template-columns:minmax(0,1fr)}}
 @media screen and (max-width:600px){.ap-t tr:not(.ap-g)>:nth-child(9),.ap-t .ap-g>:nth-child(6),.ap-t tr:not(.ap-g)>:nth-child(n+3):nth-child(-n+6),.ap-t .ap-g>:nth-child(3){display:none}.ap-t th,.ap-t td{padding-left:.45rem;padding-right:.45rem;white-space:normal}.ap-t td .nota{display:block}}
 .rp-print .ap-t{font-size:11px}.rp-print .ap-t td,.rp-print .ap-t th{padding:.13rem .35rem}.rp-print .ap-t .pill{padding:0 .4rem;font-size:10px}.rp-print .ap-t tbody tr:last-child{background:none!important}.rp-print .ap-t tbody tr:last-child td{background:none!important;font-weight:400}.rp-print .ap-t .nota{font-size:inherit}.ap>.nota:last-child{margin-top:1rem}@media print{.rp-print.ap .rp-kpi strong{font-size:1.15rem}.rp-print.ap .ap-t{font-size:9.5px}.rp-print.ap .ap-t .rp-barra{min-width:70px;height:8px}.rp-print.ap .ap-t .pill{font-size:8.5px;line-height:1.35}.rp-print.ap .ap-t td,.rp-print.ap .ap-t th{padding:.12rem .25rem}.rp-print.ap .ap-t th{font-size:9px}.rp-print.ap .rp-kpi small,.rp-print.ap .rp-kpi span{font-size:9.5px}}.ap-t td>strong{white-space:nowrap}.ap-t .ap-mas{white-space:normal!important}
+.cn-corregir{margin-bottom:1rem}.cn-mineral{display:grid;gap:.25rem}
 .rp-print{--texto:#1b2433;--suave:#526176;--borde:#dbe2ea;--gris-fondo:#eef1f5;--verde-fondo:#dff3e6;--verde:#1b7a43;--amb-fondo:#fdf0d5;--amb:#8a5200;--mal-fondo:#fbe4e4;--mal:#b02f2f;--primario-fondo:#e2edfb;--primario:#1a56b0;font-size:12px}
 @media screen and (max-width:900px){.rp-cols{grid-template-columns:minmax(0,1fr)}.rp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rp-fila{grid-template-columns:5.6rem minmax(0,1fr) 6.6rem}.rp-fila .rp-barra{grid-column:1/3;grid-row:2}}
 @media print{.rp-print .rp-cols{gap:1.2rem}.rp-print .rp-fila,.rp-print .rp-aten{padding:.28rem 0;break-inside:avoid}.rp-print .rp-kpis{margin:.4rem 0 .6rem}.rp-print .rp-kpi{padding:.35rem .6rem}.rp-print .rp-aten p{font-size:11px;line-height:1.3;margin:0}.rp-print .nota{font-size:10px;margin:.2rem 0}.rp-print .rp-frase{margin:.4rem 0}}
@@ -3949,7 +3950,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 176, APP_ETIQUETA = '12.56';
+const APP_VERSION = 177, APP_ETIQUETA = '12.57';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -6016,9 +6017,67 @@ function cnPreguntar(pasos){
     d.addEventListener('close',()=>{d.remove();ok(res);});document.body.append(d);d.showModal();paso();
   });
 }
+/* Marginal o desmonte puesto en un bloque de MINERAL: primero la ley (la común de marginal o de desmonte) y después el bloque,
+   que recibe solo el tonelaje. La ley del bloque de mineral nunca pasa al desmonte. M6 queda fuera: puede ir a cualquier destino. */
+const cnMineral=b=>!cnLibre(b)&&(rpEsMineral(b)||Number(b.fe)>=40);
+const cnLeyBaja=c=>c===CN_BOT?CN_LEY_DESM:CN_MARGINALES.includes(c)?CN_LEY_COMUN:null;
+const cnTxtLey=l=>CN_LEYES.map(([k,n_,d])=>n_+' '+Number(l[k]).toFixed(d)).join(' · ');
+function cnLeyConBloque(cancha,gb){const l=cnLeyBaja(cancha);return {origen:'manual',bloques:[gb],fe:l.fe,feo:l.feo,s:l.s,cu:l.cu,zn:l.zn,sfes:null,fuente:l.fuente+' · tonelaje al bloque '+gb};}
+/* Convierte un guardado "ley del bloque" en los guardados correctos cuando hay bloques de mineral. */
+function cnSepararMineral(p,hayFecha){
+  if(p.origen!=='bloque'||!cnLeyBaja(p.cancha))return [p];
+  const m=MODELOS.find(x=>x.codigo===p.modelo),bs=(p.bloques||[]).map(g=>m&&m.bloques.find(b=>b.gb===g)).filter(Boolean),min=bs.filter(cnMineral);
+  if(!min.length)return [p];
+  const base={cancha:p.cancha,proyecto:p.proyecto,desde:p.desde};
+  if(bs.length===1)return [{...base,...(p.parte!=null?{parte:p.parte}:{}),...cnLeyConBloque(p.cancha,bs[0].gb)}];
+  if(p.parte==null&&hayFecha)throw new Error('Este proyecto ya tiene una ley por fecha y elegiste bloques de mineral. Quita primero la ley anterior y vuelve a repartir.');
+  const ton=g=>Math.round(Number(p.toneladas[g])*1000)/1000,otros=bs.filter(b=>!cnMineral(b)),out=min.map(b=>({...base,parte:ton(b.gb),...cnLeyConBloque(p.cancha,b.gb)}));
+  if(otros.length)out.push({...base,origen:'bloque',modelo:p.modelo,bloques:otros.map(b=>b.gb),parte:Math.round(otros.reduce((a,b)=>a+ton(b.gb),0)*1000)/1000,...(otros.length>1?{toneladas:Object.fromEntries(otros.map(b=>[b.gb,ton(b.gb)]))}:{})});
+  return out;
+}
+function cnAvisoMineral(cancha,elegidos){
+  const l=cnLeyBaja(cancha),min=l?elegidos.filter(cnMineral):[];if(!min.length)return null;
+  const q=min.map(b=>b.gb+' (Fe '+cnFmt(b.fe,1)+')').join(', ');
+  return h('div',{class:'cn-resultado cn-mineral'},h('div',{},h('strong',{},'1. Ley: '),cnTxtLey(l)+' (común de '+(cancha===CN_BOT?'desmonte':'marginal')+')'),
+    h('div',{},h('strong',{},'2. Bloque: '),q+(min.length>1?' reciben':' recibe')+' solo el tonelaje.'),
+    h('div',{class:'nota'},(min.length>1?'Son bloques':'Es un bloque')+' de mineral: su ley no se usa para el '+(cancha===CN_BOT?'desmonte':'marginal')+'.'));
+}
+/* Asignaciones ya guardadas que copiaron la ley de un bloque de mineral. Se corrigen de una en una, con confirmación. */
+function cnPorCorregir(){
+  return ((CN.datos&&CN.datos.leyes)||[]).filter(l=>l.origen==='bloque'&&cnLeyBaja(l.cancha)).map(l=>{
+    const m=MODELOS.find(x=>x.codigo===l.modelo),bs=(l.bloques||[]).map((g,i)=>{const b=m&&m.bloques.find(y=>y.gb===g);return b?{b,ton:Number(l.toneladas?.[i])||(l.bloques.length===1?Number(l.parte)||0:0)}:null;}).filter(Boolean);
+    return {l,bs,min:bs.filter(x=>cnMineral(x.b))};}).filter(x=>x.min.length);
+}
+async function cnCorregirMineral(x){
+  const {l,bs}=x,nl=cnLeyBaja(l.cancha),una=l.parte==null;
+  if(una&&bs.length>1)throw new Error('Esta ley cubre varios bloques por fecha: quítala y vuelve a asignarla por toneladas.');
+  if(!una&&bs.some(y=>!(y.ton>0)))throw new Error('Falta el tonelaje de un bloque: quita la asignación y vuelve a hacerla.');
+  const pago=una?{cancha:l.cancha,proyecto:l.proyecto,desde:l.desde,origen:'bloque',modelo:l.modelo,bloques:l.bloques}
+    :{cancha:l.cancha,proyecto:l.proyecto,desde:l.desde,origen:'bloque',modelo:l.modelo,bloques:l.bloques,parte:Number(l.parte),toneladas:Object.fromEntries(bs.map(y=>[y.b.gb,y.ton]))};
+  const nuevos=cnSepararMineral(pago,false);
+  if(!await cnPreguntar([{titulo:'¿Corregir la ley de '+l.proyecto+' en '+cnNomCancha(l.cancha)+'?',lineas:['Ahora: Fe '+cnFmt(l.fe,2)+', copiada del bloque '+l.bloques.join(' + ')+'.','Quedará: '+cnTxtLey(nl)+' en '+x.min.map(y=>y.b.gb).join(' + ')+'.','El tonelaje y los bloques no cambian.'],si:'Sí, corregir'}]))throw cnCancelado();
+  if(!una)await rpc('am_cancha_ley_anular',{p_id:l.id});
+  try{for(const p of nuevos)await rpc('am_cancha_ley_guardar',{p});}
+  catch(err){if(una)throw err;throw new Error('Se quitó la ley anterior, pero no se terminó de guardar la nueva: '+mensajeError(err).replace(/\.?$/,'.')+' Lo que falte aparece como pendiente para asignarlo otra vez.');}
+}
+function cnPanelCorregir(repintar){
+  if(!puede('am_cancha_ley_guardar')||!puede('am_cancha_ley_anular'))return null;
+  const L=cnPorCorregir();if(!L.length&&!CN.avisoCor)return null;
+  return h('section',{class:'panel cn-corregir'},L.length?[h('h3',{},'Leyes por corregir ('+L.length+')'),h('p',{class:'nota'},'Este material fue a botadero o marginal, pero quedó con la ley de un bloque de mineral. Revisa y corrige uno por uno.'),
+    h('div',{class:'tabla-caja'},h('table',{},h('thead',{},h('tr',{},['Proyecto','Destino','Bloque','Toneladas','Fe ahora','Fe corregido',''].map((c,i)=>h('th',{class:i>2&&i<6?'num':''},c)))),
+      h('tbody',{},L.map(x=>h('tr',{},h('td',{},h('strong',{},x.l.proyecto)),h('td',{},cnNomCancha(x.l.cancha)),h('td',{},x.l.bloques.join(' + ')),h('td',{class:'num'},x.l.parte!=null?t(x.l.parte):'desde '+x.l.desde),h('td',{class:'num cn-pend'},cnFmt(x.l.fe,2)),h('td',{class:'num'},cnLeyBaja(x.l.cancha).fe.toFixed(2)+(x.min.length<x.bs.length?' en '+x.min.map(y=>y.b.gb).join(' + '):'')),
+        h('td',{},h('button',{class:'btn btn-mini',disabled:CN.corrigiendo?'':null,onclick:async()=>{CN.corrigiendo=x.l.id;CN.avisoCor='';repintar();try{await cnCorregirMineral(x);}catch(err){CN.avisoCor=x.l.proyecto+': '+mensajeError(err);}
+          try{CN.datos=await rpc('am_canchas');}catch(err){CN.avisoCor=mensajeError(err);}CN.corrigiendo=0;repintar();}},CN.corrigiendo===x.l.id?'Corrigiendo…':'Corregir ley')))))))]:null,
+    CN.avisoCor?h('p',{class:'cn-pend',role:'alert'},CN.avisoCor):null);
+}
 const cnNomCancha=c=>c===CN_BOT?'Botadero':(cnCanchas().find(x=>x.c===c)||{}).n||c;
 const cnCancelado=()=>new Error('No se cambió nada: la asignación sigue igual.');
 async function cnGuardarLey(o){
+  const previa=((CN.datos||{}).leyes||[]).some(l=>l.cancha===o.p.cancha&&cnClave(l.proyecto)===cnClave(o.p.proyecto)&&l.parte==null),envios=cnSepararMineral(o.p,previa);
+  let r=null;for(const p of envios)r=await cnGuardarUna({p});
+  return r;
+}
+async function cnGuardarUna(o){
   const p=o.p,D0=CN.datos||{},mismo=l=>l.cancha===p.cancha&&cnClave(l.proyecto)===cnClave(p.proyecto);
   const solo=p.origen==='solo_bloque',antes=solo?(D0.bloques||[]).find(mismo):p.parte!=null?null:(D0.leyes||[]).filter(l=>mismo(l)&&l.parte==null).pop();
   if(antes){
@@ -6043,7 +6102,7 @@ function cnPropuestaBot(proy,pend){
   const k=cnClave(proy),ms=(MODELOS||[]).filter(m=>m.proy&&cnClave(m.proy)===k),L=ms.flatMap(m=>m.bloques.filter(b=>b.dest==='Botadero').map(b=>({m,b})));
   if(L.length!==1)return null;
   const {m,b}=L[0];let ya=0;
-  for(const l of (CN.datos&&CN.datos.leyes)||[])if(l.cancha===CN_BOT&&cnClave(l.proyecto)===k&&(l.bloques||[]).includes(b.gb))ya+=Number(l.toneladas&&l.toneladas[b.gb])||(l.bloques.length===1?Number(l.parte)||0:0);
+  for(const l of (CN.datos&&CN.datos.leyes)||[])if(l.cancha===CN_BOT&&cnClave(l.proyecto)===k&&(l.bloques||[]).includes(b.gb))ya+=Number(l.toneladas&&l.toneladas[l.bloques.indexOf(b.gb)])||(l.bloques.length===1?Number(l.parte)||0:0);
   for(const r of oficialPorProyecto.get(m.proy)||[])if(!cnEsA(r)&&adBloque(D.bloque[r[F.BLOQUE]])===b.gb)ya+=Number(r[F.TON])||0;
   const plan=Number(b.t)||0,total=ya+pend;
   return {m,b,ya,total,plan,exceso:total-plan,pasa:total>plan*1.1};
@@ -6117,7 +6176,7 @@ function panelBotadero(m,L,repintar){
       h('div',{class:'tabla-caja'},h('table',{},h('thead',{},h('tr',{},['','Bloque','Material','Destino en el modelo','Toneladas del bloque','Fe',...(reparte?['Toneladas a asignar']:[]),''].map(c=>h('th',{},c)))),h('tbody',{},bloques.map(filaB)))),
       reparte?h('div',{class:'filtros cn-reparto'},h('span',{class:Math.abs(falta)>1?'cn-pend':'cn-ok'},'A asignar '+t(objetivo)+' t · repartido '+t(repartido)+' t'+(Math.abs(falta)<=1?' · completo':falta>0?' · faltan '+t(falta)+' t':' · sobran '+t(-falta)+' t')),
         falta>1&&elegidos.some(b=>!tonDe(b))?h('button',{type:'button',class:'btn',onclick:completar},'Poner el resto en el bloque vacío'):null):null,
-      cnExceso(elegidos,b=>reparte?tonDe(b):objetivo),
+      cnAvisoMineral(CN_BOT,elegidos),cnExceso(elegidos,b=>reparte?tonDe(b):objetivo),
       h('p',{class:'nota'},'Lo que llegue después a botadero sin bloque queda pendiente hasta que lo asignes.'),
       e.aviso?h('p',{class:'cn-pend'},e.aviso):null,
       h('div',{class:'filtros'},h('button',{class:'btn btn-pri',type:'submit',disabled:e.guardando?'':null},e.guardando?'Guardando…':'Guardar asignación'),h('button',{class:'btn',type:'button',onclick:()=>{CN.bot=null;repintar();}},'Cancelar'))));
@@ -6384,7 +6443,7 @@ function vCanchasLeyes(z){
     const filaSel=CN.fProy?resB.find(f=>f.x.s.c===CN.cancha):null;
     const verDet=!!(selF&&CN.fProy&&CN.verDetalle&&(!filaSel||faltaF(filaSel)>0||corrige(filaSel)));
     reemplazar(zona,h('div',{class:'filtros'},h('label',{},'Al día ',fecha),h('button',{class:'btn',onclick:()=>cnCargar(pintar)},'Actualizar leyes'),h('button',{class:'btn',onclick:csv},'Descargar diario (CSV)')),
-      buscador,verDet?detalle(selF):null);
+      CN.fProy?null:cnPanelCorregir(pintar),buscador,verDet?detalle(selF):null);
   }
   function formulario(x,p){
     const previa=p.vigente||p.leyes[p.leyes.length-1];
@@ -6436,7 +6495,7 @@ function vCanchasLeyes(z){
       h('button',{type:'button',class:'btn'+(e.modo===m?' btn-pri':''),'aria-pressed':String(e.modo===m),onclick:()=>{e.modo=m;e.aviso='';pintar();}},n)));
     let cuerpoForm;
     if(e.modo==='bloque'){
-      const ley=cnLeyBloques(reparte?elegidos.map(b=>({...b,t:tonDe(b)||0})):elegidos);
+      const baja=cnLeyBaja(x.s.c),conLey=elegidos.map(b=>baja&&cnMineral(b)?{...b,fe:baja.fe,feo:baja.feo,s:baja.s,cu:baja.cu,zn:baja.zn}:b),ley=cnLeyBloques(reparte?conLey.map(b=>({...b,t:tonDe(b)||0})):conLey);
       const filaB=b=>h('tr',{class:b.coincide?'cn-sel':''},
         h('td',{},h('input',{type:'checkbox','data-bloque':idB(b),'aria-label':'Bloque '+b.gb+' de '+b.modelo,checked:e.sel.has(idB(b))?'':null,
           onchange:ev=>{ev.target.checked?e.sel.add(idB(b)):e.sel.delete(idB(b));e.aviso='';pintar();}})),
@@ -6446,7 +6505,7 @@ function vCanchasLeyes(z){
           oninput:ev=>{e.ton[idB(b)]=ev.target.value;},onchange:()=>{e.aviso='';pintar();}}):''):null,
         h('td',{},b.coincide?h('span',{class:'cn-coincide'},'Coincide'):b.libre?h('span',{class:'nota'},'M6 · cualquier destino'):''));
       const completar=()=>{const vacio=elegidos.find(b=>!tonDe(b));if(vacio&&falta>0){e.ton[idB(vacio)]=String(Math.round(falta*10)/10);e.aviso='';pintar();}};
-      const ajenos=elegidos.filter(b=>!b.coincide&&!b.libre);
+      const ajenos=elegidos.filter(b=>!b.coincide&&!b.libre&&!(cnLeyBaja(x.s.c)&&cnMineral(b)));
       cuerpoForm=bloques.length?[
         parteNum!=null?null:h('div',{class:'filtros'},campo('desde','Vale desde',{type:'date',onchange:()=>pintar()})),
         bloques.some(b=>b.coincide||b.libre)?null:h('p',{class:'cn-pend'},'Este modelo no tiene un bloque que coincida con esta cancha ni con el material del RDP ('+[...p.mats].join(', ')+'). Elige otro solo si corresponde, o ingresa la ley a mano.'),
@@ -6456,7 +6515,7 @@ function vCanchasLeyes(z){
           (parteNum!=null?'A asignar '+t(objetivo)+' t':'Entraron '+t(entradasDesde)+' t desde el '+e.v.desde)+' · repartido '+t(repartido)+' t'+(objetivo>0?(Math.abs(falta)<=1?' · completo':falta>0?' · faltan '+t(falta)+' t':' · sobran '+t(-falta)+' t'):'')),
           falta>1&&elegidos.some(b=>!tonDe(b))?h('button',{type:'button',class:'btn',onclick:completar},'Poner el resto en el bloque vacío'):null):null,
         reparte&&parteNum==null?h('p',{class:'nota'},'El reparto cubre las entradas del '+e.v.desde+(hastaReparto?' al '+hastaReparto:'')+'. Lo que entre después queda sin ley hasta que lo asignes.'):null,
-        cnExceso(elegidos,b=>reparte?tonDe(b):parteNum??entradasDesde),
+        cnAvisoMineral(x.s.c,elegidos),cnExceso(elegidos,b=>reparte?tonDe(b):parteNum??entradasDesde),
         ajenos.length?h('p',{class:'cn-pend'},'Atención: '+ajenos.map(b=>'el bloque '+b.gb+' es '+b.mat+' ('+(b.dest||'sin destino')+')').join(', ')+'; no coincide con lo que va a '+x.s.n+'.'):null,
         h('p',{class:'nota'},'La fuente queda registrada sola (modelo y bloque). Se guarda una copia de la ley: si el modelo cambia, la pantalla te avisa.')]
         :[h('p',{class:'cn-pend'},'Este proyecto no tiene un modelo de bloques cargado en AS-MINED. Ingresa la ley a mano.')];
@@ -6716,7 +6775,7 @@ function vCanchasLeyes(z){
         if(barras[b.gb])barras[b.gb].style.width=(plan?Math.max(0,Math.min(100,nv/plan*100)-Math.min(100,yb/plan*100)):0)+'%';
         if(textos[b.gb])textos[b.gb].textContent=!plan?'sin plan':nv>=plan-0.5?'plan cumplido ('+t(nv)+' de '+t(plan)+' t)':'faltan '+t(plan-nv)+' t para su plan';}
       const partes=bloques.filter(b=>(Number(S.v[b.gb])||0)>0).map(b=>t(Number(S.v[b.gb]))+' t al '+b.gb);
-      const leyTxt=S.ley==='ccm'?'la ley sigue siendo la del CCM':S.ley==='bloque'?'con la ley de cada bloque (desde el '+(g.primeraPend||'18/11')+')':'con la ley que escribes (desde el '+(g.primeraPend||'18/11')+')';
+      const leyTxt=S.ley==='ccm'?'la ley sigue siendo la del CCM':S.ley==='bloque'?(cnLeyBaja(x.s.c)&&bloques.some(b=>(Number(S.v[b.gb])||0)>0&&cnMineral(b))?'con la ley común de marginal en los bloques de mineral (desde el ':'con la ley de cada bloque (desde el ')+''+(g.primeraPend||'18/11')+')':'con la ley que escribes (desde el '+(g.primeraPend||'18/11')+')';
       resumen.textContent=partes.length?'Vas a poner '+partes.join(', ')+'; '+leyTxt+'.'+(falta>1?' Quedan '+t(falta)+' t sin bloque para después.':''):'Toca "Usar lo que dice el CCM" o "Todo aquí" en un bloque para empezar.';
     };
     const poner=obj=>{S.v=obj;S.ok='';S.aviso='';pintar();};
