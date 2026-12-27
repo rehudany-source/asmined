@@ -645,7 +645,8 @@ const ymdTxt = y => `${String(y % 100).padStart(2, '0')}/${String(Math.floor(y /
 const ymdIso = y => `${Math.floor(y / 10000)}-${String(Math.floor(y / 100) % 100).padStart(2, '0')}-${String(y % 100).padStart(2, '0')}`;
 const isoYmd = s => s ? +s.replaceAll('-', '') : null;
 /* El tipo de destino se resuelve primero dentro de la serie del reporte y luego en el catálogo general. */
-const destTipo = (c, serie) => (serie && DEST_SERIE[serie] && DEST_SERIE[serie][c])
+/* Stock P4 es la cancha de Planta 4, no un botadero, aunque el catálogo del RDP lo traiga así. */
+const destTipo = (c, serie) => /^stock\s*p\s*4$/i.test(String(c ?? '').trim()) ? 'stockpile' : (serie && DEST_SERIE[serie] && DEST_SERIE[serie][c])
   || DEST_TIPO[c] || (/^[123]$/.test(c) ? 'planta' : SP_DE[c] ? 'stockpile' : 'botadero');
 const serieDeFila = r => r.fuenteCCM ? 'CCM' : (S.meses[r[F.MES]] || {}).serie || '';
 const destTipoR = r => r.fuenteCCM ? 'planta' : destTipo(D.destino[r[F.DESTINO]], serieDeFila(r));
@@ -1641,7 +1642,7 @@ function trSFeSLey(l){
   return w>0?x/w:null;
 }
 /* Cancha de destino comparable entre el RDP y la pestaña de stockpiles del CCM: 'CANCHA 242' = '242', '14 M' = '14M', 'C-101' = '101'. */
-const trCanchaClave=v=>String(v??'').toUpperCase().replace(/CANCHA/g,'').replace(/\s+/g,'').replace(/^C-?(?=\d)/,'').replace(/^0+(?=\d)/,'');
+const trCanchaClave=v=>String(v??'').toUpperCase().replace(/CANCHA/g,'').replace(/\s+/g,'').replace(/^C-?(?=\d)/,'').replace(/^0+(?=\d)/,'').replace(/^M(\d+)$/,'$1M');
 function trIndiceStock(stk){
   const m=new Map();
   for(const x of stk||[]){const key=[x.fecha,adNorm(x.mina),adNorm(x.nivel),adNorm(x.py),trCanchaClave(x.destino)].join('|');if(!m.has(key))m.set(key,[]);m.get(key).push(x);}
@@ -1697,7 +1698,12 @@ function trConstruir(desde,hasta,ccm,stk){
             if(!gbRDP&&!(a&&a.partes.length)){const bs=[...new Set(cf.rows.map(x=>adBloque(x.bloque)).filter(Boolean))];if(bs.length){bloque=bs.join('+');rep=grupo(cf.rows,trLeyCCM);}}}}
           if(!ley&&gbRDP){ley=trLeyBloque(proy,gbRDP);if(ley)fuente='Bloque '+gbRDP+' del modelo';}
         }
-        else if(gbRDP){ley=trLeyBloque(proy,gbRDP);if(ley)fuente='Bloque '+gbRDP+' del modelo';}
+        else if(gbRDP){
+          /* El RDP nombra un bloque de mineral (o de marginal, si va a botadero), pero el material fue desmonte o marginal: ley común, no la del bloque. */
+          const bm=MODELOS.find(q=>q.proy===proy)?.bloques.find(q=>q.gb===gbRDP),baja=bm&&cnMineral(bm)?(tipo==='stockpile'?(CN_MARGINALES.some(c=>(STOCKPILES.find(q=>q.c===c)?.rdp||[]).includes(D.destino[r[F.DESTINO]]))?CN_LEY_COMUN:null):tipo==='planta'?null:CN_LEY_DESM):bm&&tipo==='botadero'&&!cnLibre(bm)&&!/^botadero/i.test(String(bm.dest||'').trim())&&Number(bm.fe)>=20?CN_LEY_DESM:null;
+          if(baja){ley=Object.fromEntries(TR_LEYES.map(([k])=>[k,baja[k]??null]));fuente=baja.fuente+' · el bloque '+gbRDP+(cnMineral(bm)?' es de mineral':' no es de desmonte');}
+          else{ley=trLeyBloque(proy,gbRDP);if(ley)fuente='Bloque '+gbRDP+' del modelo';}
+        }
       }
     }
     const yy=String(Math.floor(r[F.YMD]/10000)%100).padStart(2,'0');
@@ -3950,7 +3956,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 177, APP_ETIQUETA = '12.57';
+const APP_VERSION = 178, APP_ETIQUETA = '12.58';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
