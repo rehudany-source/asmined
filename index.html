@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AS-MINED">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0f2238">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icono-180.png">
@@ -487,6 +487,190 @@ tfoot td { font-weight: 700; background: var(--cab-tabla); }
 .ad-contenido{display:grid;gap:16px}.ad-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.ad-contenido table{font-variant-numeric:tabular-nums}.ad-contenido h3{margin-bottom:12px}.ad-contenido .nota{margin:8px 0}.ad-contenido details{margin-top:12px}
 </style>
 
+<style id="movil">
+/* Teléfono (iPhone y similares), de pie o acostado. Solo pantalla: la PC y los PDF no cambian. */
+.barra-movil,.mv-titulo{display:none}
+@media screen and (max-width:760px),screen and (max-height:500px) and (max-width:1000px){
+:root{--mv-barra:56px;--mv-abajo:env(safe-area-inset-bottom,0px);--mv-lado:max(16px,env(safe-area-inset-left,0px));--mv-lado2:max(16px,env(safe-area-inset-right,0px))}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent;scroll-padding-top:70px}
+html:has(dialog[open]){overflow:hidden}
+body{font-size:15px;overflow-x:clip}
+button,select,input,summary,label{touch-action:manipulation}
+.btn:active,.menu button:active,.al-chip:active,.barra-movil button:active,.mv-fila:active,.as-pj:active{opacity:.6}
+.marco{display:block;min-height:100dvh;background:none}
+.lateral{display:none}
+.columna{min-height:100dvh}
+
+/* Cabecera */
+header.superior{position:sticky;top:0;z-index:30;flex-wrap:nowrap;gap:.6rem;min-height:0;height:auto!important;padding:calc(env(safe-area-inset-top,0px) + 8px) var(--mv-lado2) 8px var(--mv-lado);background:var(--lateral);border-bottom:0;color:#fff}
+.superior .mv-titulo{display:flex;align-items:center;gap:.55rem;min-width:0;flex:1 1 auto;min-height:36px;font-size:1.12rem;font-weight:700;letter-spacing:-.01em}
+.mv-titulo svg{width:25px;height:25px;flex:none}.mv-titulo b{font:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.superior .hamb,.superior .version-chip,.superior #btn-tema,.superior #btn-actualizar,.usuario>div,.usuario .avatar,.usuario .mv-salir{display:none!important}
+.superior .vista-tag{flex:0 0 auto;max-width:46%;display:flex;align-items:center;gap:.35rem;padding:.25rem .6rem;font-size:0;background:rgba(255,255,255,.12);color:#fff}
+.superior .vista-tag::before{content:"";width:8px;height:8px;border-radius:50%;background:#f0b429;flex:none}
+.superior .vista-tag.vivo::before{background:#4ad07d}.superior .vista-tag.mal::before{background:#ff7d7d}
+.superior .vista-tag::after{content:attr(data-corto);font-size:.76rem;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.usuario{margin-left:0}.usuario .btn{min-height:34px;padding:.2rem .9rem;color:#fff;background:var(--primario);border-color:var(--primario)}
+
+/* Barra de abajo */
+.barra-movil{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 env(safe-area-inset-right,0px) var(--mv-abajo) env(safe-area-inset-left,0px);background:var(--panel);background:color-mix(in srgb,var(--panel) 90%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border-top:1px solid var(--borde)}
+.barra-movil button{all:unset;box-sizing:border-box;cursor:pointer;height:var(--mv-barra);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;color:var(--suave);font-size:.69rem;font-weight:600;-webkit-tap-highlight-color:transparent}
+.barra-movil svg.ico{width:25px;height:25px;stroke-width:1.9}
+.barra-movil button[aria-current=page]{color:var(--primario)}
+.barra-movil button:focus-visible{outline:2px solid var(--primario);outline-offset:-3px;border-radius:10px}
+.barra-movil .badge{position:absolute;top:4px;left:calc(50% + 5px);min-width:18px;padding:0 5px;border-radius:9px;color:#fff;font-size:.68rem;line-height:18px;text-align:center;font-weight:700;box-shadow:0 0 0 2px var(--panel)}
+
+/* Hoja "Más" */
+#mv-mas{width:100%;max-width:560px;max-height:88dvh;margin:auto auto 0;padding:0 var(--mv-lado2) calc(var(--mv-abajo) + 18px) var(--mv-lado);border:0;border-radius:18px 18px 0 0;background:var(--fondo);color:var(--texto);overflow-y:auto;overscroll-behavior:contain}
+#mv-mas::backdrop{background:rgba(8,18,30,.5)}
+.mv-asa{position:sticky;top:0;z-index:1;background:var(--fondo);padding:8px 0 10px}.mv-asa::before{content:"";display:block;width:38px;height:5px;margin:0 auto 10px;border-radius:3px;background:var(--suave);opacity:.45}
+.mv-asa div{display:flex;align-items:center;justify-content:space-between}.mv-asa h2{font-size:1.25rem;outline:0}.mv-listo{all:unset;cursor:pointer;min-height:44px;padding:0 .2rem;display:flex;align-items:center;color:var(--primario);font-weight:700}
+.mv-quien{display:flex;align-items:center;gap:.8rem;padding:.8rem 1rem;margin-bottom:.9rem;background:var(--panel);border-radius:14px}.mv-quien .avatar{width:42px;height:42px;font-size:.95rem;flex:none}.mv-quien b,.mv-quien small{display:block}.mv-quien small{color:var(--suave);font-size:.82rem}
+.mv-grupo{background:var(--panel);border-radius:14px;overflow:hidden;margin-bottom:.9rem}
+.mv-fila{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:.85rem;width:100%;min-height:52px;padding:.4rem 1rem;font-size:1.02rem;-webkit-tap-highlight-color:transparent}
+.mv-fila+.mv-fila{border-top:1px solid var(--borde)}.mv-fila span{flex:1}.mv-fila svg.ico{width:22px;height:22px;color:var(--primario)}.mv-fila::after{content:"›";font-size:1.4rem;line-height:1;color:var(--suave);opacity:.7}
+.mv-fila.mv-accion::after{content:none}.mv-fila[aria-current=page]{color:var(--primario);font-weight:700}.mv-fila.mv-rojo,.mv-fila.mv-rojo svg.ico{color:var(--mal)}.mv-fila:focus-visible{outline:2px solid var(--primario);outline-offset:-3px}
+.mv-pie{text-align:center;color:var(--suave);font-size:.8rem}
+
+/* Área de trabajo */
+.principal{gap:.85rem;padding:.85rem var(--mv-lado2) calc(var(--mv-barra) + var(--mv-abajo) + 1.6rem) var(--mv-lado)}
+.cabecera{gap:.6rem}.cabecera h1,.cabecera .sub{display:none}.cabecera>div:empty{display:none}
+.cabecera:not(:has(>:nth-child(2))){display:none}.cabecera>.btn{width:100%;justify-content:center}
+.panel{padding:.95rem;border-radius:14px}.panel.panel-lienzo{padding:0}
+.panel .panel{padding:.8rem}
+.panel-cab{gap:.5rem .8rem}
+h2{font-size:1.15rem}h3{font-size:1.02rem}.nota{font-size:.84rem;line-height:1.45}
+.toast{left:var(--mv-lado);right:var(--mv-lado2);max-width:none;bottom:calc(var(--mv-barra) + var(--mv-abajo) + 12px);border-radius:12px;font-size:.92rem;z-index:60}
+
+/* Pestañas en una fila que se desliza */
+.principal nav.filtros,.principal .chips-modo{display:flex;flex-wrap:nowrap;gap:.45rem;width:auto;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 calc(-1*var(--mv-lado2)) 0 calc(-1*var(--mv-lado));padding:2px var(--mv-lado2) 2px var(--mv-lado);border:0;border-radius:0;background:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 26px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 26px),transparent 100%)}
+.principal nav.filtros::-webkit-scrollbar,.principal .chips-modo::-webkit-scrollbar{display:none}
+.principal .panel nav.filtros{margin-inline:-.95rem;padding-inline:.95rem}
+.principal nav.filtros>.btn,.principal .chips-modo button{flex:0 0 auto;min-height:40px;padding:.4rem .95rem;border:1px solid var(--borde);border-radius:20px;background:var(--panel);color:var(--texto);font-size:.92rem;font-weight:600}
+.principal nav.filtros>.btn.btn-pri,.principal .chips-modo button[aria-selected=true]{background:var(--primario);border-color:var(--primario);color:#fff}
+
+/* Botones y campos: 16 px evita que el iPhone acerque la pantalla al escribir */
+.principal .btn{min-height:44px;border-radius:11px;font-size:.92rem;justify-content:center}
+.principal .btn.btn-mini,.principal td .btn{min-height:36px;font-size:.84rem;padding:.2rem .7rem}
+.principal input:not([type=checkbox]):not([type=radio]):not([type=file]),.principal select,.principal textarea,.principal .selector-proyectos{min-height:44px;font-size:16px;border-radius:11px;min-width:0;max-width:100%}
+.principal td input:not([type=checkbox]),.principal td select{min-height:38px}
+.principal input:not([type=checkbox]):not([type=radio]):not([type=file]){border:1px solid var(--borde);background:var(--panel);padding:.4rem .6rem}
+.principal input[type=date],.principal input[type=month]{-webkit-appearance:none;appearance:none;text-align:left}
+.principal input::-webkit-date-and-time-value{text-align:left;margin:0}
+.principal select{-webkit-appearance:none;appearance:none;padding-right:1.9rem;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%237f8ea0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .7rem center;background-size:12px 8px}
+.principal input[type=checkbox],.principal input[type=radio]{width:22px;height:22px;flex:none;accent-color:var(--primario)}
+.principal summary{min-height:40px;display:flex;align-items:center}.principal summary:not(.btn):not(.selector-proyectos)::before{content:"›";width:1.1rem;font-size:1.3rem;line-height:1;color:var(--suave);transition:transform .15s}.principal details[open]>summary:not(.btn):not(.selector-proyectos)::before{transform:rotate(90deg)}.principal summary::-webkit-details-marker{display:none}
+.principal .filtros{gap:.6rem;align-items:flex-end}.principal .filtros>.nota{align-self:center}.principal .filtros>select{flex:1 1 100%}
+.principal .filtros+.nota,.principal .btn+.nota,.principal .nota+.filtros,.principal .nota+.tabla-caja,.principal .nota+.tb-bloques,.principal p+.tabla-caja,.principal h3+.tabla-caja,.principal .filtros+.filtros,.principal .filtros+.tabla-caja,.principal .tabla-caja+.nota,.principal .panel>*+.btn{margin-top:.6rem}
+.principal label+.filtros,.principal .filtros+div>.filtros:first-child{margin-top:.6rem}
+.principal :is(h2,h3,.nota,.filtros)+.panel,.principal :is(h2,h3)+.filtros{margin-top:.65rem}
+.mv-no{display:none!important}.principal:has(.rejilla-mapa)>.cabecera{order:9}.principal:has(.rejilla-mapa)>.cabecera .btn{background:var(--panel);color:var(--primario);border-color:var(--borde)}
+.principal div.filtros>.filtros:not([role=group]){flex:1 1 100%}
+.principal div.filtros>.btn{flex:1 1 auto}
+.principal div.filtros>label{flex:1 1 calc(50% - .6rem);min-width:7rem;flex-direction:column;align-items:stretch;gap:.2rem;font-size:.8rem}
+.principal div.filtros>label>:is(select,input:not([type=checkbox])){width:100%!important}
+.principal div.filtros>label:has(>input[type=checkbox]){flex:1 1 auto;flex-direction:row;align-items:center;gap:.55rem;min-height:44px;font-size:.92rem;color:var(--texto)}
+.principal .filtros-mapa>label{flex:1 1 calc(33% - .6rem);min-width:5.6rem}
+.principal .panel-cab>label{display:flex;align-items:center;gap:.5rem;width:100%}.principal .panel-cab>label>input{flex:1}
+.principal .panel-cab>.btn{flex:0 1 auto}
+.rango{width:100%;flex-wrap:nowrap!important;border-radius:11px;gap:.2rem}.principal .rango input:not([type=checkbox]):not([type=radio]):not([type=file]){flex:1 1 0;width:0!important;border:0;background:none;text-align:center;padding:.3rem .1rem}
+.cabecera>.filtros{width:100%}
+
+/* Barra del reporte: tipo, fecha y acciones */
+.principal .mp-barra{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem}
+.principal .mp-barra>[role=group]{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px;border-radius:12px;background:var(--borde)}
+.principal .mp-barra>[role=group]>.btn{min-height:38px;border:0;border-radius:9px;background:none;color:var(--texto);font-weight:600}
+.principal .mp-barra>[role=group]>.btn.btn-pri{background:var(--panel);box-shadow:0 1px 4px rgba(10,25,45,.22)}
+.principal div.filtros.mp-barra>label{grid-column:span 2;font-size:0;gap:0;min-width:0}.principal .mp-barra>label>input{text-align:center}.principal .mp-barra input::-webkit-date-and-time-value{text-align:center}
+.principal .mp-barra>.btn{padding-inline:.3rem;min-width:0}
+.principal .mp-barra>.mv-2{grid-column:span 2}.principal .mp-barra>.mv-4{grid-column:1/-1}
+.principal .btn[data-corto]{font-size:0;gap:0}.principal .btn[data-corto]::after{content:attr(data-corto);font-size:.92rem}
+
+.mp-barra+*{margin-top:.55rem}.mp-barra~.panel{margin-top:.7rem}
+
+/* Indicadores */
+.principal .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:.6rem}
+.principal .kpis .kpi{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;gap:.45rem .5rem;padding:.75rem .8rem;border-radius:14px;align-items:center}
+.principal .kpi>div:not(.icono){display:contents}
+.principal .kpis .kpi .icono{width:26px!important;height:26px!important;flex:none;border-radius:8px}.principal .kpi .icono svg{width:15px;height:15px}
+.principal .kpi span{font-size:.78rem;line-height:1.25}
+.principal .kpis .kpi strong{grid-column:1/-1;grid-row:2;font-size:clamp(1rem,4.9vw,1.32rem)!important;white-space:nowrap;align-self:end}
+.principal .kpis>:is(.kpi,.kpi-simple):last-child:nth-child(odd){grid-column:1/-1}
+.kpi-simple{padding:.75rem .85rem;border-radius:14px}.kpi-simple strong{font-size:1.25rem}
+.rejilla-3:has(>.kpi-simple){grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.rejilla-3>.kpi-simple:first-child:nth-last-child(3){grid-column:1/-1}
+.ad-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.ad-kpis .panel{padding:.75rem .85rem}.ad-kpis h2{font-size:1.2rem;margin-top:.2rem}.ad-kpis .nota{margin:0;line-height:1.3}
+.ps-par{grid-template-columns:minmax(0,1fr)!important}
+.rp-kpis,.ap .rp-kpis{gap:.6rem}.rp-kpi{border-radius:12px;padding:.65rem .75rem}.rp-kpi strong{font-size:1.25rem}
+.tira-alarma{border-radius:14px;padding:.8rem .95rem}.tira-alarma>span{flex:1;min-width:0}.tira-alarma .btn{width:100%;margin:0}
+
+/* Tablas: se deslizan de lado y la primera columna queda fija */
+.tabla-caja,.tb-bloques{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;border-radius:11px}
+table{font-size:.86rem}th{font-size:.78rem}th,td{padding:.6rem .6rem}
+.mv-desliza table{border-collapse:separate;border-spacing:0}
+.mv-desliza :is(thead tr:first-child,tbody tr,tfoot tr)>:first-child:not([colspan]){position:sticky;left:0;z-index:2;background-color:var(--panel);box-shadow:1px 0 0 var(--borde),6px 0 8px -6px rgba(10,25,45,.28)}
+.mv-desliza :is(thead tr:first-child,tfoot tr)>:first-child:not([colspan]){background-color:var(--cab-tabla)}
+.mv-desliza tbody .ap-g>:first-child{background-color:var(--gris-fondo)!important}
+.mv-desliza tbody tr>td:first-child:not([colspan]){max-width:46vw;white-space:normal;min-width:6.7rem}
+.mv-desliza tbody tr>td:first-child:is(:has(input[type=checkbox]),:has(.estrella),:has(button[aria-pressed]:only-child)){min-width:3.2rem}
+.tb-bloques{max-height:62dvh}
+.pie-tabla{justify-content:center;text-align:center}.paginas{justify-content:center;gap:.4rem}.paginas button{min-width:40px;height:40px;border-radius:10px;font-size:.92rem}
+.tr-pop{border-radius:14px;background:var(--panel);color:var(--texto);border-color:var(--borde);width:min(300px,calc(100vw - 32px))}.tr-pop input[type=search]{font-size:16px;min-height:40px}.tr-pop label{min-height:36px;font-size:.95rem}.tr-pop input[type=checkbox]{width:20px;height:20px}.tr-pop .acciones button{min-height:40px;padding:.3rem .9rem}
+.tr-filtro{min-width:32px}
+
+/* Gráficos */
+.principal .cn-reparto{align-items:center}.principal .cn-reparto+*{margin-top:.55rem}.principal .cn-reparto .pill{flex:0 0 auto}
+.principal .ps-par svg{min-width:0!important}
+.grafico text{font-size:11px}.mp svg{max-width:none}.md-ca .mp-txt{font-size:11.5px}
+.hb{grid-template-columns:6.4rem minmax(0,1fr) auto;font-size:.86rem;min-height:26px}.hb .etq{font-size:.82rem}.hb .val{min-width:5.4rem}.hb .pista{height:14px}.hb-clic{min-height:36px}
+.dona svg{width:180px;height:180px}.dona ul{width:100%;font-size:.92rem;gap:.5rem}
+
+/* Reporte de mineral a planta */
+.panel.rp{margin-top:0;padding:.85rem}.mdr .md-cab{border-radius:12px;padding:.75rem .95rem;gap:.15rem}.mdr .md-cab h2{font-size:1.2rem}
+.md-tiles{gap:.55rem;margin:.7rem 0}.md-tile{border-radius:12px;padding:.65rem .8rem}.md-tile:first-child strong{font-size:1.7rem}.md-tile strong{font-size:1.35rem}
+.md-py{grid-template-columns:6.1rem minmax(0,1fr) 3.5rem 2.5rem 2.7rem;gap:.45rem;font-size:.92rem;padding:.34rem 0}.md-py small{font-size:.82rem}
+.md-3,.mdr .rp-cols.md-2{gap:1.2rem;margin-top:1.1rem}.mp h3{font-size:1.05rem}.md-3 .mp-ley,.mp-ley{font-size:.82rem}
+.rp-frase{font-size:1rem}.md-banda{align-items:start;margin:.7rem 0}
+
+/* Alarmas */
+.al-contadores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}.al-contadores.ep-chips{display:flex;flex-wrap:wrap}
+.al-contadores:not(.ep-chips) .al-chip{flex-direction:column;gap:.25rem;padding:.55rem .3rem;border-radius:12px;font-size:.78rem;line-height:1.2;text-align:center}
+.al-rejilla{grid-template-columns:minmax(0,1fr);gap:.65rem}
+.al-tarjeta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.35rem .7rem;padding:.8rem .9rem;border-width:1px 1px 1px 5px;border-radius:14px;align-items:center}
+.al-tarjeta>.al-estado{align-self:center;justify-self:end}.al-tarjeta>.al-cifra{font-size:1.65rem}.al-tarjeta>.al-barra{grid-column:1/-1;grid-row:3;height:9px}.al-tarjeta>.al-detalle{grid-column:1/-1;font-size:.86rem}
+.al-tarjeta>.btn{grid-column:2;grid-row:2;min-height:38px}
+.alarmas-ajustes{flex:1 1 auto}.alarmas-ajustes input[type=number]{width:100%}
+.al-pestanas .btn{min-width:0;flex:1 1 45%}
+
+/* Importar */
+.pasos{margin-bottom:.8rem}.zona-carga{padding:1.4rem .9rem;border-radius:14px}.pasos-pie .btn{flex:1 1 40%}
+
+/* Mapa: se acerca con dos dedos */
+.lienzo{height:54dvh;min-height:320px;border-radius:14px}.lienzo.lienzo-alto{height:46dvh;min-height:300px;border-radius:0;touch-action:pan-y}
+.cab-lienzo{padding:.85rem .95rem}.cab-lienzo h3{flex:1 1 100%}.cab-lienzo .filtros-mapa{width:100%}
+.mapa-fila{flex:1 1 100%;display:flex;gap:.45rem;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}.mapa-fila::-webkit-scrollbar{display:none}.principal .mapa-fila>.btn{flex:0 0 auto;min-height:40px;padding:.3rem .8rem;border-radius:99px}
+.info-lista{font-size:.95rem}
+
+/* Asignar bloque y canchas */
+.as-lista{grid-auto-flow:column;grid-auto-columns:minmax(9.2rem,auto);max-height:none;overflow-x:auto;scrollbar-width:none;padding-bottom:.2rem}.as-lista>.nota{display:none}.as-bloques{grid-template-columns:repeat(2,minmax(0,1fr))}.as-panel{padding:.85rem}.as-bloque input{height:44px}
+.cn-form{border-width:1px;border-radius:12px}.cn-dlg{width:calc(100vw - 32px);border-radius:18px}.cn-dlg .filtros .btn{flex:1;min-height:46px;justify-content:center}
+
+/* Ventanas */
+.modal{padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(var(--mv-abajo) + 16px);overflow-y:auto;overscroll-behavior:contain}
+.modal-caja{border-radius:18px;padding:1.2rem;max-height:none}.modal-caja input:not([type=checkbox]){font-size:16px;min-height:48px;border-radius:11px}.modal-caja .btn{min-height:48px;border-radius:12px;font-size:1rem;flex:1;justify-content:center}
+#modal-sesion{align-items:start;padding-top:calc(env(safe-area-inset-top,0px) + 11dvh)}
+#ccm-reporte-preview{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-radius:0;overscroll-behavior:contain}
+.ccm-acciones{flex-wrap:nowrap;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px}.ccm-acciones .btn{flex:1 1 0;min-height:46px;border-radius:12px;font-size:.95rem;justify-content:center;white-space:normal;line-height:1.15}
+#ccm-reporte-preview .ccm-informe{padding:14px}#ccm-reporte-preview .mu-pl{overflow-x:auto;overscroll-behavior-x:contain}#ccm-reporte-preview .mu-pl svg{min-width:760px}
+}
+/* Acostado: más ancho y menos alto */
+@media screen and (max-height:500px) and (min-width:600px) and (max-width:1000px){
+:root{--mv-barra:46px}.barra-movil button{flex-direction:row;gap:.45rem;font-size:.8rem}.barra-movil svg.ico{width:21px;height:21px}.barra-movil .badge{left:auto;right:calc(50% - 62px);top:12px}
+header.superior{padding-top:calc(env(safe-area-inset-top,0px) + 4px);padding-bottom:4px}
+.principal .kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}.principal .kpis .kpi strong{font-size:1.1rem!important}
+.al-rejilla{grid-template-columns:repeat(2,minmax(0,1fr))}.lienzo,.lienzo.lienzo-alto{height:62dvh;min-height:220px}
+.principal div.filtros>label{flex-basis:calc(25% - .6rem)}.principal div.filtros.filtros-mapa>label{flex-basis:calc(16% - .6rem)}.principal .rango{max-width:460px}.principal .rejilla-mapa{align-items:start}
+}
+</style>
 <div class="marco">
   <aside class="lateral">
     <div class="marca"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 29 27H3Z" fill="#ef7d18"/><path d="M16 12 23 25H9Z" fill="#f6b04d"/></svg>AS-MINED</div>
@@ -495,6 +679,7 @@ tfoot td { font-weight: 700; background: var(--cab-tabla); }
   </aside>
   <div class="columna">
     <header class="superior">
+      <span class="mv-titulo" id="mv-titulo" role="heading" aria-level="1"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 29 27H3Z" fill="#ef7d18"/><path d="M16 12 23 25H9Z" fill="#f6b04d"/></svg><b>AS-MINED</b></span>
       <span class="hamb" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>
       <span class="vista-tag" id="estado-datos">Sin conectar</span><button class="btn" id="btn-actualizar" hidden>Actualizar</button><button class="btn" id="btn-tema" type="button" aria-label="Cambiar modo de color">Modo claro</button>
       <span class="version-chip">v3.0</span><div class="usuario" id="caja-usuario"></div>
@@ -502,6 +687,7 @@ tfoot td { font-weight: 700; background: var(--cab-tabla); }
     <main class="principal" id="vista"></main>
   </div>
 </div>
+<nav class="barra-movil" id="barra-movil" aria-label="Secciones principales"></nav>
 
 <script id="datos" type="application/json">{"generado": "", "meses": [], "dic": {"proy": [], "cancha": [], "obs": [], "bloque": [], "banco": [], "turno": [], "origen": [], "destino": [], "pala": [], "material": [], "metodo": [], "fase": [], "tipo": [], "empresa": []}, "filas": []}</script>
 <script id="modelos" type="application/json">[]</script>
@@ -723,6 +909,7 @@ prepararDatos(false);
 
 const ICONOS = {
  tabla:'M3 4h18v16H3zM3 9h18M3 14h18M8 4v16M15 4v16',
+ mas_puntos:'M4 6h16M4 12h16M4 18h16',mv_traer:'M20 11a8 8 0 0 0-14.3-4L3 9.5M3 4v5.5h5.5M4 13a8 8 0 0 0 14.3 4l2.7-2.5M21 20v-5.5h-5.5',mv_luna:'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z',mv_sol:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5',mv_salir:'M10 4H5v16h5M14 8l4 4-4 4M18 12H9',
  control:'M3 20V4h18v16zM6 16h3M11 12h3M16 8h3',flujo:'M3 6h6v5h6V6h6M15 11v7h6M9 11v7H3',calidad:'M12 3 2 21h20zM12 9v5M12 17h.01',
   analisis: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
   dashboard: 'M3 11.5 12 4l9 7.5M5 10v10h5v-6h4v6h5V10',
@@ -836,11 +1023,11 @@ function cuadroTonelajeDiario(L) {
 function barrasFecha(L) {
   const dias = suma(L, r => r[F.YMD]).sort((a, b) => a.k - b.k);
   if (!dias.length) return h('p', { class: 'vacio' }, 'Sin datos en el periodo.');
-  const W = 460, H = 210, Lm = 46, Rm = 6, T = 10, B = 30, max = Math.max(...dias.map(d => d.ton));
+  const mv = esMovil(), W = mv ? 350 : 460, H = 210, Lm = 46, Rm = 6, T = 10, B = 30, max = Math.max(...dias.map(d => d.ton));
   const paso = max > 400000 ? 200000 : max > 150000 ? 100000 : 50000, top = Math.ceil(max / paso) * paso;
   const bw = (W - Lm - Rm) / dias.length, el = [];
   for (let v = 0; v <= top; v += paso) { const y = T + (H - T - B) * (1 - v / top); el.push(`<line class="eje" x1="${Lm}" x2="${W - Rm}" y1="${y}" y2="${y}"/><text x="${Lm - 6}" y="${y + 3}" text-anchor="end">${n(v / 1000)} kt</text>`); }
-  const cadaN = Math.ceil(dias.length / 12);
+  const cadaN = Math.ceil(dias.length / (mv ? 7 : 12));
   dias.forEach((d, i) => {
     const x = Lm + i * bw + bw * .15, w = bw * .7, hh = (H - T - B) * d.ton / top;
     el.push(`<rect x="${x}" y="${H - B - hh}" width="${w}" height="${hh}" rx="1.5" fill="var(--c1)"><title>${ymdTxt(d.k)}: ${t(d.ton)} t</title></rect>`);
@@ -904,7 +1091,7 @@ function ccmGrupoPlanta(origen){
 
 function ccmParticipacion(ton,total){return total>0?100*ton/total:0;}
 
-function ccmBarrasAportes(origenes,total,nivel){
+function ccmBarrasAportes(origenes,total,nivel,mv){
  const grupos=new Map();
  for(const r of origenes){
    const nombre=nivel==='planta'?ccmGrupoPlanta(r.origen):r.origen;
@@ -918,10 +1105,10 @@ function ccmBarrasAportes(origenes,total,nivel){
  const pct=ton=>ccmParticipacion(ton,total);
  const escala=Math.min(100,Math.max(20,Math.ceil(Math.max(0,...barras.map(g=>pct(g.ton)))/20)*20));
  const graficos=[];
- for(let inicio=0;inicio<barras.length;inicio+=6){
-   const grupo=barras.slice(inicio,inicio+6);
+ const por=mv?4:6;for(let inicio=0;inicio<barras.length;inicio+=por){
+   const grupo=barras.slice(inicio,inicio+por);
    const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
-   svg.setAttribute('viewBox','0 0 900 330');
+   svg.setAttribute('viewBox',mv?'0 40 380 240':'0 0 900 330');
    svg.setAttribute('role','img');
    svg.setAttribute('aria-label','Aporte al chancado por '+(nivel==='planta'?'planta':'origen CCM')+', porcentaje del total mensual');
    svg.style.cssText='display:block;width:100%;height:auto;max-height:330px';
@@ -931,7 +1118,7 @@ function ccmBarrasAportes(origenes,total,nivel){
      if(texto!=null)nodo.textContent=proy3(texto);
      svg.appendChild(nodo);
    };
-   const izquierda=78,ancho=795,base=235,altura=165,paso=ancho/grupo.length;
+   const izquierda=mv?46:78,ancho=mv?330:795,base=235,altura=165,paso=ancho/grupo.length;
    for(let i=0;i<=4;i++){
      const y=base-altura*i/4;
      elemento('line',{x1:izquierda,x2:izquierda+ancho,y1:y,y2:y,stroke:'#d9e3ed'});
@@ -960,7 +1147,7 @@ function ccmGraficoAportes(origenes,total){
  const grafico=h('div');
  const selector=h('select',{'aria-label':'Agrupar aporte mensual',onchange:pintar},h('option',{value:'planta'},'Por planta'),h('option',{value:'origen'},'Por origen CCM'));
  const stock=origenes.reduce((s,r)=>s+Number(r.ton_stock||0),0);
- function pintar(){reemplazar(grafico,ccmBarrasAportes(origenes,total,selector.value));}
+ function pintar(){reemplazar(grafico,ccmBarrasAportes(origenes,total,selector.value,esMovil()));}
  pintar();
  return h('section',{class:'panel'},h('div',{class:'panel-cab'},h('h3',{},'Aporte al chancado mensual'),h('label',{},'Agrupar ',selector)),
    h('p',{},h('strong',{},'Stock y canchas: '+t(stock)+' t · '+ccmParticipacion(stock,total).toFixed(2)+' % del total mensual')),
@@ -1134,16 +1321,16 @@ function apInforme(x,impreso){
     impreso?null:h('p',{class:'nota'},'Queda = plan del bloque − todo lo extraído, a cualquier destino. Planta 3 y 4 según CCM; lo demás según RDP. Alcanza para = lo que queda entre el promedio diario de los últimos 7 días. En marcha = se movió en los últimos 7 días y no está cerrado. Es saldo por tonelaje; no reemplaza el levantamiento topográfico.'));
 }
 function vAvancePoligonos(z){
-  const ultimo=ymdIso(YMAX);if(!eAP.fecha||eAP.fecha>ultimo)eAP.fecha=ultimo;
+  const ultimo=ymdIso(YMAX);if(!eAP.fecha||eAP.fecha===eAP.auto||eAP.fecha>ultimo)eAP.fecha=ultimo;eAP.auto=ultimo;
   const pintar=()=>{if(!z.isConnected&&z.childElementCount)return;const x=apDatos(eAP.fecha),ir=d=>{eAP.fecha=psDia(eAP.fecha,d);pintar();};
     const csv=()=>descargar('minado_y_saldo_'+x.iso+'.csv',aCSV(['Fecha','Proyecto','Bloque','Tipo','Fe plan %','Minado en el día (t)','Lleva (t)','Plan (t)','Queda (t)','Avance %','Promedio diario 7 días (t)','Alcanza (días)','Días sin mover','Estado'],
       x.L.filter(g=>!g.cerrado).sort((a,b)=>b.hoy-a.hoy||a.proy.localeCompare(b.proy,'es',{numeric:true})).map(g=>[x.iso,g.proy,g.gb,AP_TIPO.find(q=>q[0]===g.tipo)[1],g.fe??'',g.hoy.toFixed(1),g.ac.toFixed(1),g.plan.toFixed(1),g.queda.toFixed(1),(g.c*100).toFixed(1),g.ritmo.toFixed(1),g.dias==null?'':g.dias.toFixed(1),g.quieto,AP_EST[g.est][0]])));
-    reemplazar(z,h('div',{class:'filtros'},h('button',{class:'btn','aria-label':'Día anterior',onclick:()=>ir(-1)},'‹ Anterior'),
+    reemplazar(z,h('div',{class:'filtros mp-barra'},h('button',{class:'btn','aria-label':'Día anterior',onclick:()=>ir(-1)},'‹ Anterior'),
       h('label',{},'Día ',h('input',{type:'date',value:eAP.fecha,max:ultimo,onchange:e=>{if(e.target.value&&e.target.value<=ultimo)eAP.fecha=e.target.value;pintar();}})),
       h('button',{class:'btn',disabled:eAP.fecha>=ultimo,onclick:()=>ir(1)},'Siguiente ›'),
-      h('button',{class:'btn'+(eAP.todos?' btn-pri':''),'aria-pressed':String(eAP.todos),onclick:()=>{eAP.todos=!eAP.todos;pintar();}},eAP.todos?'Ver solo los de este día':'Ver todos los que están en marcha ('+x.marcha.length+')'),
-      h('button',{class:'btn btn-pri',disabled:!x.hoy.length,onclick:()=>abrirInformeImprimible(apInforme(x,true),'Vista previa de minado y saldo')},'Descargar PDF'),
-      h('button',{class:'btn',disabled:!x.L.length,onclick:csv},'Lista completa (CSV)')),
+      h('button',{class:'btn mv-4'+(eAP.todos?' btn-pri':''),'aria-pressed':String(eAP.todos),onclick:()=>{eAP.todos=!eAP.todos;pintar();}},eAP.todos?'Ver solo los de este día':'Ver todos los que están en marcha ('+x.marcha.length+')'),
+      h('button',{class:'btn btn-pri mv-2',disabled:!x.hoy.length,onclick:()=>abrirInformeImprimible(apInforme(x,true),'Vista previa de minado y saldo')},'Descargar PDF'),
+      h('button',{class:'btn mv-2',disabled:!x.L.length,onclick:csv},'Lista completa (CSV)')),
       avisoCCM101(filas,pintar),x.total>0?apInforme(x,false):h('p',{class:'vacio'},'No hay movimiento registrado ese día.'));
     /* A* a C-101: el bloque sale del CCM del frente. */
     cargarCCM101(filas,pintar);};
@@ -1289,7 +1476,7 @@ const mdPaso=(mx,m=4)=>[1e3,2e3,2.5e3,5e3,1e4,2e4,2.5e4,5e4,1e5].find(v=>mx/v<=m
 const mdMil=v=>v>=1e3?(v/1e3).toFixed(v<1e4?1:0).replace(/\.0$/,'')+' k':String(Math.round(v));
 /* Marco común de los gráficos por día: ejes, fechas y el día del reporte marcado. */
 function mdMarco(x,etq,y0,ticks,y,fmt){
-  const L=x.dias,W=590,H=182,x0=34,an=(W-x0-4)/L.length,g=mdSvgE('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':etq}),cx=i=>x0+an*(i+.5);
+  const L=x.dias,W=x.anc||590,H=182,x0=34,an=(W-x0-4)/L.length,g=mdSvgE('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':etq}),cx=i=>x0+an*(i+.5);
   const pasoF=L.length<=7?1:L.length<=14?3:5;if(x.esDia)g.append(mdSvgE('rect',{x:x0+an*(L.length-1),y:8,width:an,height:y0-8,class:'md-hoy'}));
   for(const v of ticks)g.append(mdSvgE('line',{x1:x0,x2:W,y1:y(v),y2:y(v),class:'mp-eje'}),mdSvgE('text',{x:x0-5,y:y(v)+3.5,'text-anchor':'end',class:'mp-txt'},fmt(v)));
   L.forEach((d,i)=>{if((L.length-1-i)%pasoF===0)g.append(mdSvgE('text',{x:i===L.length-1&&L.length>7?W-1:cx(i),y:H-6,'text-anchor':i===L.length-1&&L.length>7?'end':'middle',class:'mp-txt'+(i===L.length-1?' mp-val':'')},rpCorta(d.d)));});
@@ -1321,14 +1508,15 @@ function mdGrLey(x,k){
 function mdGrCambio(x){
   const F=nm=>x.filas.find(q=>q.n===nm),L=[['Mina 14','Mina 14 → Planta 3'],['14A','Mina 14A → Planta 3'],['Mina 5','Mina 5 → Planta 4'],['C-101','C-101 → Planta 3'],['Stk P4','Stock P4 → Planta 4']].map(([a,b])=>({a,d:F(b).hoy-F(b).ayer}));
   let ac=x.tot.ayer;const B=[{a:x.W.ant,de:0,al:ac,c:'md-tt',t:mdMil(ac)}];for(const q of L){B.push({a:q.a,de:ac,al:ac+q.d,c:q.d>=0?'md-sube':'md-baja',t:Math.abs(q.d)<.5?'0':(q.d>0?'▲ +':'▼ −')+mdMil(Math.abs(q.d))});ac+=q.d;}B.push({a:x.W.col,de:0,al:x.tot.hoy,c:'md-tt',t:mdMil(x.tot.hoy)});
-  const W=590,H=182,y0=160,top=Math.max(1,...B.map(q=>Math.max(q.de,q.al)))*1.12,y=v=>y0-v/top*(y0-14),an=W/B.length,g=mdSvgE('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':x.W.ca+' por origen'});
+  const W=x.anc||590,H=182,y0=160,top=Math.max(1,...B.map(q=>Math.max(q.de,q.al)))*1.12,y=v=>y0-v/top*(y0-14),an=W/B.length,mb=Math.min(24,an*.38),g=mdSvgE('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':x.W.ca+' por origen'});
   g.append(mdSvgE('line',{x1:0,x2:W,y1:y0,y2:y0,class:'mp-eje'}));
-  B.forEach((q,i)=>{const cx=an*(i+.5),a=y(Math.max(q.de,q.al)),al=Math.abs(y(q.de)-y(q.al));g.append(mdSvgE('rect',{x:cx-24,y:a,width:48,height:Math.max(1.5,al),rx:2,class:q.c},mdSvgE('title',{},q.a+': '+q.t)),mdSvgE('text',{x:cx,y:a-4,'text-anchor':'middle',class:'mp-txt mp-val'},q.t),mdSvgE('text',{x:cx,y:H-6,'text-anchor':'middle',class:'mp-txt'},q.a));
-    if(i<B.length-1)g.append(mdSvgE('line',{x1:cx+24,x2:cx+an-24,y1:y(i?q.al:q.al),y2:y(q.al),class:'mp-eje'}));});
+  B.forEach((q,i)=>{const cx=an*(i+.5),a=y(Math.max(q.de,q.al)),al=Math.abs(y(q.de)-y(q.al));g.append(mdSvgE('rect',{x:cx-mb,y:a,width:mb*2,height:Math.max(1.5,al),rx:2,class:q.c},mdSvgE('title',{},q.a+': '+q.t)),mdSvgE('text',{x:cx,y:a-4,'text-anchor':'middle',class:'mp-txt mp-val'},q.t),mdSvgE('text',{x:cx,y:H-6,'text-anchor':'middle',class:'mp-txt'},q.a));
+    if(i<B.length-1)g.append(mdSvgE('line',{x1:cx+mb,x2:cx+an-mb,y1:y(i?q.al:q.al),y2:y(q.al),class:'mp-eje'}));});
   return g;
 }
 /* Reporte diario en gráficos: lo principal de un vistazo y una tabla corta. El detalle completo queda en mdInforme. */
 function mdResumen(x,impreso){
+  x.anc=!impreso&&esMovil()?384:590;
   const T=x.tot,W=x.W,D1=x.esDia,conMes=x.P.tipo!=='mes',f=(v,d=1)=>v==null?'—':Number(v).toFixed(d),c=v=>v>0?n(v):'—',V=(a,b)=>{const [t0,k]=mdVar(a,b,W.sin);return h('b',{class:k},t0);},F=nm=>x.filas.find(q=>q.n===nm);
   const m14=F('Mina 14 → Planta 3'),m14a=F('Mina 14A → Planta 3'),m5=F('Mina 5 → Planta 4'),s1=F('C-101 → Planta 3'),s4=F('Stock P4 → Planta 4');
   const rfe=D1?T.l.feMes:T.l.feAnt,dfe=T.l.fe!=null&&rfe!=null?Number(f(T.l.fe))-Number(f(rfe)):null,sinRef=dfe==null||(D1&&x.nd<2);
@@ -1476,9 +1664,9 @@ function vMineralStock(z){
       /* Hasta que los planos estén listos no se imprime: saldrían sin relieve. */
       if(ub){const bt=document.querySelector('#ccm-reporte-preview .btn-pri'),tb=bt.textContent;bt.disabled=true;bt.textContent='Armando los planos…';ub.listo.finally(()=>{bt.disabled=false;bt.textContent=tb;});}
       const t0=document.title;document.title=nom;document.getElementById('ccm-reporte-preview')?.addEventListener('close',()=>{document.title=t0;},{once:true});};
-    reemplazar(z,h('div',{class:'filtros'},h('div',{class:'filtros',role:'group','aria-label':'Tipo de reporte'},MP_TIPOS.map(([k,nm])=>h('button',{class:'btn'+(e.tipo===k?' btn-pri':''),'aria-pressed':String(e.tipo===k),onclick:()=>{e.tipo=k;cambia();}},nm))),
+    reemplazar(z,h('div',{class:'filtros mp-barra'},h('div',{class:'filtros',role:'group','aria-label':'Tipo de reporte'},MP_TIPOS.map(([k,nm])=>h('button',{class:'btn'+(e.tipo===k?' btn-pri':''),'aria-pressed':String(e.tipo===k),onclick:()=>{e.tipo=k;cambia();}},nm))),
       h('button',{class:'btn','aria-label':'Período anterior',onclick:()=>ir(-1)},'‹ Anterior'),h('label',{},P.tipo==='dia'?'Día ':P.tipo==='sem'?'Semana del día ':'Mes del día ',h('input',{type:'date',value:e.fecha,max:ultimo,onchange:ev=>{if(ev.target.value&&ev.target.value<=ultimo)e.fecha=ev.target.value;cambia();}})),
-      h('button',{class:'btn',disabled:P.b>=ultimo,onclick:()=>ir(1)},'Siguiente ›'),h('button',{class:'btn btn-pri',disabled:!x,onclick:imprimir},'Descargar PDF'),h('button',{class:'btn',disabled:!x,onclick:()=>descargar(nom+'.xlsx',excel())},'Descargar Excel'),h('button',{class:'btn','aria-pressed':String(!!e.completo),onclick:()=>{e.completo=!e.completo;pintar();}},e.completo?'Ver con gráficos':'Ver tabla completa'),h('button',{class:'btn','aria-expanded':String(!!e.verMetas),onclick:()=>{e.verMetas=!e.verMetas;pintar();}},'Metas')),
+      h('button',{class:'btn',disabled:P.b>=ultimo,onclick:()=>ir(1)},'Siguiente ›'),h('button',{class:'btn btn-pri','data-corto':'PDF',disabled:!x,onclick:imprimir},'Descargar PDF'),h('button',{class:'btn','data-corto':'Excel',disabled:!x,onclick:()=>descargar(nom+'.xlsx',excel())},'Descargar Excel'),h('button',{class:'btn','data-corto':e.completo?'Gráficos':'Tabla','aria-pressed':String(!!e.completo),onclick:()=>{e.completo=!e.completo;pintar();}},e.completo?'Ver con gráficos':'Ver tabla completa'),h('button',{class:'btn','aria-expanded':String(!!e.verMetas),onclick:()=>{e.verMetas=!e.verMetas;pintar();}},'Metas')),
       corteAviso(),e.verMetas?(()=>{const campo=(k,t,tipo='number')=>h('label',{},t+' ',h('input',{type:tipo,value:MD_M[k],min:tipo==='number'?'0':null,max:tipo==='date'?ultimo:null,step:k==='fe'?'0.1':null,onchange:ev=>{MD_M[k]=ev.target.value;mdGuardar();cambia();}}));
         return h('div',{class:'panel'},h('h3',{},'Metas del día'),h('div',{class:'filtros'},campo('m3','Planta 3 (t)'),campo('m4','Planta 4 (t)'),campo('fe','Fe (%)')),h('p',{class:'nota'},'Todo es opcional. Se recuerda solo en este equipo; si dejas algo en blanco, no se muestra.'));})():null,
       e.cargando?h('p',{class:'vacio',role:'status'},'Cargando el CCM…'):e.error?h('div',{class:'vacio'},h('p',{role:'alert'},e.error),h('button',{class:'btn',onclick:()=>{e.rango='';cargar(P);}},'Reintentar')):x?[informe(x,false)]:null);
@@ -2251,6 +2439,7 @@ async function trPorTramos(fn,desde,hasta){
 function vTablaRDP(z){
   const e=eTR,zona=h('section',{class:'panel'});
   z.append(cab('Tabla RDP','Un registro del RDP por fila, con las columnas de la plantilla de control. Ordena con el encabezado y descarga en Excel.'),zona);
+  if(e.hasta===e.autoH&&e.desde===e.autoD)e.desde=e.hasta='';e.autoH=ymdIso(YMAX);e.autoD=ymdIso(Math.floor(YMAX/100)*100+1);   /* si estaba en el ultimo dia, sigue en el ultimo al llegar los datos */
   if(!e.hasta)e.hasta=ymdIso(YMAX);if(!e.desde)e.desde=ymdIso(Math.floor(YMAX/100)*100+1);
   let cache=null;
   async function cargar(){
@@ -2336,7 +2525,7 @@ function vTablaRDP(z){
   cargar();
 }
 function vTablaBloques(z){
- const e=eTablaBloques;if(!e.hasta)e.hasta=ymdIso(YMAX);let leyes=null,error='',cargando=false,serie=0,cache=null;
+ const e=eTablaBloques;if(!e.hasta||e.hasta===e.autoH)e.hasta=ymdIso(YMAX);e.autoH=ymdIso(YMAX);let leyes=null,error='',cargando=false,serie=0,cache=null;
  const zona=h('section',{class:'panel'}),cabecera=cab('Tabla · Control por bloque','Todos los modelos y bloques, con plan vigente y ejecución acumulada hasta la fecha de corte.');z.append(cabecera,zona);
  const nota='Plan y leyes GC: modelo vigente (no reconstruye versiones históricas). Planta 3 y Planta 4: toneladas y bloques CCM; otros destinos: RDP. Saldo del plan = plan − extraído; no es inventario físico. Fe y FeO CCM son in situ; S/FeS es reportado. Las leyes corresponden solo al material CCM a planta, no al total extraído. No se extrapolan a otros días o bloques. — = dato no disponible.';
  async function consultar(){const id=++serie,corte=e.hasta;leyes=null;error='';cargando=true;pintar();try{if(!conectado())throw Error('Conecta AS-MINED para consultar las leyes CCM.');let d;if(TRANS==='mcp'){const x=await sql('select assmining_app.como_admin(); select public.am_tabla_bloques('+lit(corte)+'::date) as r');d=x[0]?.r;}else d=await rpc('am_tabla_bloques',{p_hasta:corte});if(!Array.isArray(d))throw Error('No se recibieron las leyes CCM.');if(id===serie)leyes=d;}catch(err){if(id===serie)error=mensajeError(err);}finally{if(id===serie){cargando=false;pintar();}}}
@@ -2479,11 +2668,61 @@ function vReportesRdpCcm(z) {
    Antes cada entrada al Dashboard o al Mapa registraba uno nuevo y se iban acumulando. */
 let alRedimensionar = null;
 window.addEventListener('resize', () => { if (alRedimensionar) alRedimensionar(); });
+/* ---------- Teléfono ----------
+   Misma app con otra disposición: barra fija abajo, cabecera corta y hoja "Más". Los estilos están en <style id="movil">. */
+const MV=matchMedia('(max-width:760px), (max-height:500px) and (max-width:1000px)'),esMovil=()=>MV.matches;
+const MV_BARRA=[['dashboard','Inicio'],['analisis','Producción'],['alarmas','Alarmas'],['mapa','Mapa']],MV_TITULO={analisis:'Producción',conciliacion:'Conciliación'};
+function insigniaAlarmas(){
+  const a=contarAlarmas(),urgente=a.superados+a.movimiento;
+  return urgente||a.porLlegar?h('span',{class:'badge',title:urgente?'Proyectos en el umbral del plan o con movimiento tras el cierre':'Proyectos cerca del umbral',style:{background:urgente?'var(--mal)':'var(--naranja)'}},urgente||a.porLlegar):null;
+}
+function pintarBarraMovil(insignia){
+  const barra=document.getElementById('barra-movil'),titulo=document.querySelector('#mv-titulo b'),v=VISTAS.find(q=>q&&q[0]===actual);
+  if(titulo&&v)titulo.textContent=MV_TITULO[actual]||v[1];
+  if(!barra)return;
+  const enBarra=MV_BARRA.some(q=>q[0]===actual);
+  reemplazar(barra,MV_BARRA.map(([k,nm])=>h('button',{type:'button','aria-current':k===actual?'page':null,onclick:()=>{if(k===actual&&window.scrollY>40)window.scrollTo({top:0,behavior:'smooth'});else ir(k);}},ico(k),h('span',{},nm),k==='alarmas'&&insignia?insignia.cloneNode(true):null)),
+    h('button',{type:'button','aria-haspopup':'dialog','aria-current':enBarra?null:'page',onclick:abrirMas},ico('mas_puntos'),h('span',{},'Más')));
+}
+function abrirMas(){
+  if(document.getElementById('mv-mas'))return;
+  const oscuro=document.documentElement.dataset.theme==='dark',nom=USUARIO&&USUARIO.nombre;
+  const fila=(icono,txt,fn,cl,pag)=>h('button',{class:'mv-fila'+(cl?' '+cl:''),type:'button','aria-current':pag?'page':null,onclick:()=>{d.close();fn();}},ico(icono),h('span',{},txt));
+  const asa=h('div',{class:'mv-asa'},h('div',{},h('h2',{tabindex:'-1',autofocus:true},'Más'),h('button',{class:'mv-listo',type:'button',onclick:()=>d.close()},'Listo')));
+  const d=h('dialog',{id:'mv-mas','aria-label':'Más opciones'},asa,
+    nom?h('div',{class:'mv-quien'},h('span',{class:'avatar'},nom.slice(0,2).toUpperCase()),h('div',{},h('b',{},nom),h('small',{},'Rol: '+(USUARIO.rol||'—')+(soloConsulta()?' · solo lectura':'')),h('small',{},document.getElementById('estado-datos').textContent))):null,
+    h('div',{class:'mv-grupo'},VISTAS.filter(v=>v&&!MV_BARRA.some(q=>q[0]===v[0])).map(v=>fila(v[0],v[1],()=>ir(v[0]),'',v[0]===actual))),
+    h('div',{class:'mv-grupo'},conectado()&&ESTADO.tipo!=='cargando'?fila('mv_traer','Actualizar datos',()=>cargarEnVivo(),'mv-accion'):null,
+      fila(oscuro?'mv_sol':'mv_luna',oscuro?'Modo claro':'Modo oscuro',()=>aplicarTema(oscuro?'light':'dark'),'mv-accion'),
+      TRANS==='mcp'?null:SESION?fila('mv_salir','Salir',()=>salir(),'mv-accion mv-rojo'):fila('flecha','Entrar',()=>pedirSesion(),'mv-accion')),
+    h('p',{class:'mv-pie'},'AS-MINED v'+APP_ETIQUETA));
+  d.addEventListener('click',e=>{if(e.target===d)d.close();});
+  d.addEventListener('close',()=>d.remove(),{once:true});
+  /* Bajar la hoja con el dedo también la cierra. */
+  let y0=null,dy=0;
+  d.addEventListener('touchstart',e=>{y0=d.scrollTop<=0&&e.touches.length===1?e.touches[0].clientY:null;dy=0;},{passive:true});
+  d.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>0&&d.scrollTop<=0){e.preventDefault();d.style.transform='translateY('+dy+'px)';}},{passive:false});
+  const soltar=()=>{if(y0==null)return;y0=null;if(dy>90)d.close();else d.style.transform='';};
+  d.addEventListener('touchend',soltar);d.addEventListener('touchcancel',()=>{dy=0;soltar();});
+  document.body.append(d);d.showModal();
+}
+/* Deja a la vista la pestaña elegida y marca las tablas que no caben a lo ancho. */
+const mvElegida=new WeakMap();let mvEspera=0;
+function mvAjustar(){
+  mvEspera=0;const movil=esMovil();
+  document.querySelectorAll('#vista .tabla-caja').forEach(c=>c.classList.toggle('mv-desliza',movil&&c.scrollWidth>c.clientWidth+4));
+  if(movil)document.querySelectorAll('#vista nav.filtros,#vista .chips-modo').forEach(c=>{
+    const a=c.querySelector('[aria-pressed="true"],[aria-selected="true"]');
+    if(!a||!c.clientWidth||mvElegida.get(c)===a.textContent)return;
+    mvElegida.set(c,a.textContent);const r=a.getBoundingClientRect(),q=c.getBoundingClientRect();c.scrollLeft+=r.left-q.left-(q.width-r.width)/2;});
+}
+const mvPedir=()=>{if(!mvEspera)mvEspera=setTimeout(mvAjustar,40);};
+new MutationObserver(mvPedir).observe(document.getElementById('vista'),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','open']});
+MV.addEventListener('change',mvPedir);window.addEventListener('resize',mvPedir);
 function pintarMenu() {
-  reemplazar(document.getElementById('menu'), ...VISTAS.map(v => v ? h('button', { 'aria-current': v[0] === actual ? 'page' : null, onclick: () => ir(v[0]) }, ico(v[0]), v[1], v[0] === 'alarmas' ? (() => { const a = contarAlarmas(); const urgente = a.superados + a.movimiento;
-          return urgente || a.porLlegar
-          ? h('span', { class: 'badge', title: urgente ? 'Proyectos en el umbral del plan o con movimiento tras el cierre' : 'Proyectos cerca del umbral', style: { background: urgente ? 'var(--mal)' : 'var(--naranja)' } }, urgente || a.porLlegar) : null; })()
-      : null) : h('div', { class: 'sep' })));
+  const insignia = insigniaAlarmas();
+  reemplazar(document.getElementById('menu'), ...VISTAS.map(v => v ? h('button', { 'aria-current': v[0] === actual ? 'page' : null, onclick: () => ir(v[0]) }, ico(v[0]), v[1], v[0] === 'alarmas' ? insignia : null) : h('div', { class: 'sep' })));
+  pintarBarraMovil(insignia);
 }
 function ir(id) {
   const pedido = id;
@@ -2682,7 +2921,7 @@ function vDashboard(z) {
           ? h('section', { class: 'panel' }, h('div', { class: 'panel-cab' }, h('h3', {}, 'Ingreso a stockpiles')),
               hbarras(suma(L.filter(r => destTipoR(r) === 'stockpile'), r => SP_DE[D.destino[r[F.DESTINO]]]), k => k, 'var(--c5)'))
           : h('section', { class: 'panel' }, h('div', { class: 'panel-cab' }, h('h3', {}, detalle[0]),
-              detalle[3] ? h('span', { class: 'nota' }, 'clic para entrar') : null),
+              detalle[3] ? h('span', { class: 'nota' }, esMovil() ? 'toca para entrar' : 'clic para entrar') : null),
               hbarras(suma(L, detalle[1]).slice(0, 14), detalle[2], 'var(--c2)', detalle[3]),
               h('div', { class: 'panel-cab', style: { margin: '1rem 0 .8rem' } }, h('h3', {}, 'Ingreso a stockpiles')),
               (() => { const s = suma(L.filter(r => destTipoR(r) === 'stockpile'), r => SP_DE[D.destino[r[F.DESTINO]]]);
@@ -2769,12 +3008,12 @@ function vDashboard(z) {
   pintar();
 }
 function barrasES(dias, E, O) {
-  const W = 460, H = 210, Lm = 46, Rm = 6, T = 10, B = 30;
+  const mv = esMovil(), W = mv ? 350 : 460, H = 210, Lm = 46, Rm = 6, T = 10, B = 30;
   const e = new Map(), o = new Map(); E.forEach(r => e.set(r[F.YMD], (e.get(r[F.YMD]) || 0) + r[F.TON])); O.forEach(r => o.set(r[F.YMD], (o.get(r[F.YMD]) || 0) + r[F.TON]));
   const max = Math.max(...dias.map(d => Math.max(e.get(d) || 0, o.get(d) || 0)));
   const paso = max > 20000 ? 10000 : max > 8000 ? 4000 : 2000, top = Math.ceil(max / paso) * paso, bw = (W - Lm - Rm) / dias.length, el = [];
   for (let v = 0; v <= top; v += paso) { const y = T + (H - T - B) * (1 - v / top); el.push(`<line class="eje" x1="${Lm}" x2="${W - Rm}" y1="${y}" y2="${y}"/><text x="${Lm - 6}" y="${y + 3}" text-anchor="end">${n(v / 1000)} kt</text>`); }
-  const cadaN = Math.ceil(dias.length / 10);
+  const cadaN = Math.ceil(dias.length / (mv ? 7 : 10));
   dias.forEach((d, i) => {
     const x = Lm + i * bw + bw * .1, w = bw * .4, he = (H - T - B) * (e.get(d) || 0) / top, ho = (H - T - B) * (o.get(d) || 0) / top;
     el.push(`<rect x="${x}" y="${H - B - he}" width="${w}" height="${he}" fill="var(--c5)"><title>${ymdTxt(d)} entra ${t(e.get(d) || 0)} t</title></rect>`);
@@ -3138,7 +3377,7 @@ function vCCM(z) {
           ondragover: e => { e.preventDefault(); e.currentTarget.classList.add('encima'); },
           ondragleave: e => e.currentTarget.classList.remove('encima'),
           ondrop: e => { e.preventDefault(); e.currentTarget.classList.remove('encima'); const f = e.dataTransfer.files[0]; if (f) leer(f); } },
-          ico('archivo'), h('b', {}, 'Arrastra aquí el Dashboard del CCM'),
+          ico('archivo'), h('b', {}, esMovil() ? 'Elige el Dashboard del CCM' : 'Arrastra aquí el Dashboard del CCM'),
           h('span', { class: 'nota' }, 'Excel .xlsm o .xlsx. Se leen las pestañas EXTRACCION_DIARIA y EXTRACCION_MINA_5_&_22 (stockpiles). Nada se guarda hasta que confirmes.'),
           h('button', { class: 'btn btn-pri', onclick: () => entrada.click() }, 'Elegir archivo'), entrada),
         CCM.resumen && CCM.resumen.filas ? h('section', { class: 'panel', style: { marginTop: '1rem' } },
@@ -3517,12 +3756,12 @@ function crearMapa(est, opc) {
       ctx.stroke();
     });
     if (est.etq !== false && V.esc > 0.12) {       /* los nombres de bloque, cuando hay espacio */
-      ctx.font = '600 11px ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      lista.forEach(g => {
+      ctx.font = '600 11px ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';const mv = esMovil(), puestos = [], esSelG = g => sel && !g.preliminar && g.m === sel.m && g.g === sel.g;
+      (mv ? [...lista].sort((p, q) => (esSelG(q) ? 2 : q.preliminar ? 0 : 1) - (esSelG(p) ? 2 : p.preliminar ? 0 : 1)) : lista).forEach(g => {
         const cxm = g.p.reduce((a, q) => a + q[0], 0) / g.p.length, cym = g.p.reduce((a, q) => a + q[1], 0) / g.p.length;
         const [x, y] = aPx(cxm, cym);
         if (x < -40 || y < -20 || x > w + 40 || y > hh + 20) return;
-        const txt = g.preliminar ? proy3(`${g.mina}-${g.banco}-${g.numero}`) + ' · Límite preliminar' : `${partesModelo(g.m).num}-${g.g}`;
+        const txt = g.preliminar ? proy3(`${g.mina}-${g.banco}-${g.numero}`) + (mv ? ' (prelim.)' : ' · Límite preliminar') : `${partesModelo(g.m).num}-${g.g}`;if (mv) { const an = ctx.measureText(txt).width / 2 + 3; if (puestos.some(q => Math.abs(q[0] - x) < q[2] + an && Math.abs(q[1] - y) < 14)) return; puestos.push([x, y, an]); }
         ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.strokeText(txt, x, y);
         ctx.fillStyle = '#0f172a'; ctx.fillText(txt, x, y);
       });
@@ -3582,7 +3821,7 @@ function crearMapa(est, opc) {
           h('li', {}, ico('proyectos'), modSel.proy ? 'Proyecto del RDP ' + modSel.proy : 'Todavía sin proyecto del RDP'),
           cSel && cSel.c != null ? h('li', {}, ico('conciliacion'), `Cumplimiento ${(cSel.c * 100).toFixed(1)} % · extraído ${t(cSel.exPlan)} t`) : null)) : null,
       /* La leyenda ya va dentro del plano, debajo del norte: aquí sería repetirla. */
-      h('p', { class: 'nota' }, 'Rueda para acercar, arrastra para mover, clic en un bloque para ver su detalle. Las curvas de nivel y el relieve salen de la topografía que subes a BlastHole Leyes.'));
+      h('p', { class: 'nota' }, (esMovil()?'Separa dos dedos para acercar, arrastra para mover y toca un bloque para ver su detalle.':'Rueda para acercar, arrastra para mover, clic en un bloque para ver su detalle.')+' Las curvas de nivel y el relieve salen de la topografía que subes a BlastHole Leyes.'));
   }
 
   async function aplicarTopo(volar) {
@@ -3653,7 +3892,7 @@ function crearMapa(est, opc) {
         topoMina.length ? topoMina.map(x => op(x.id, `${x.nombre} · ${x.fecha}`, x.id === (est.topo || (topo && topo.meta.id)))) : [op('', 'sin topografía', true)])),
       h('label', {}, 'Curvas cada:', h('select', { onchange: async e => { est.inter = +e.target.value; await aplicarTopo(false); } },
         [5, 10, 12, 15, 20, 25].map(v => op(v, v + ' m', v === (est.inter || 10))))),
-      h('button', { class: 'btn' + (est.relieve !== false ? ' btn-pri' : ''), onclick: async () => { est.relieve = est.relieve === false; pintarControles(); await aplicarTopo(false); } }, 'Relieve'),
+      ...(bs => esMovil() ? [h('div', { class: 'mapa-fila' }, bs)] : bs)([h('button', { class: 'btn' + (est.relieve !== false ? ' btn-pri' : ''), onclick: async () => { est.relieve = est.relieve === false; pintarControles(); await aplicarTopo(false); } }, 'Relieve'),
       h('button', { class: 'btn' + (est.curvas !== false ? ' btn-pri' : ''), onclick: async () => { est.curvas = est.curvas === false; pintarControles(); await aplicarTopo(false); } }, 'Curvas'),
       h('button', { class: 'btn' + (est.etq !== false ? ' btn-pri' : ''), onclick: () => { est.etq = est.etq === false; pintarControles(); dibujar(); } }, 'Nombres'),
       h('button', { class: 'btn' + (est.leyenda !== false ? ' btn-pri' : ''), onclick: () => { est.leyenda = est.leyenda === false; pintarControles(); dibujar(); } }, 'Leyenda'),
@@ -3661,22 +3900,49 @@ function crearMapa(est, opc) {
       (!selCompleta(est) && est.mina && !est.forzar
         ? h('button', { class: 'btn', title: 'Trae la topografía sin esperar a que elijas el proyecto; con la mina entera puede tardar unos segundos.',
             onclick: async () => { est.forzar = true; pintarControles(); await aplicarTopo(true); irASeleccion(); } }, 'Cargar plano igual')
-        : null),
+        : null)]),
       estado);
     return el;
   }
   const pintarControles = () => reemplazar(cajaCtrl, ...controles());
 
   /* --- interacción --- */
-  let arr = null;
-  cv.addEventListener('pointerdown', e => { arr = { x: e.clientX, y: e.clientY, cx: V && V.cx, cy: V && V.cy, mov: false }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
+  let arr = null, pinza = null;
+  const dedos = new Map();                       /* con dos dedos se acerca, se aleja y se mueve */
+  const mitad = () => { const [p, q] = [...dedos.values()], r = cv.getBoundingClientRect();
+    return { x: (p.x + q.x) / 2 - r.left, y: (p.y + q.y) / 2 - r.top, d: Math.max(20, Math.hypot(p.x - q.x, p.y - q.y)) }; };
+  const empezar = (x, y) => { arr = { x, y, cx: V && V.cx, cy: V && V.cy, mov: false }; };
+  cv.addEventListener('pointerdown', e => {
+    dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+    if (dedos.size === 2 && V) {
+      if (anim) { cancelAnimationFrame(anim); anim = null; }
+      const m = mitad(), [ux, uy] = aUtm(m.x, m.y); pinza = { d: m.d, esc: V.esc, ux, uy }; arr = null;
+    } else if (dedos.size === 1) empezar(e.clientX, e.clientY);
+  });
   cv.addEventListener('pointermove', e => {
+    if (dedos.has(e.pointerId)) dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinza && V && dedos.size === 2) {
+      const m = mitad(), { w, h: hh } = cajaVista();
+      V.esc = Math.max(0.02, Math.min(8, pinza.esc * m.d / pinza.d));
+      V.cx = pinza.ux - (m.x - w / 2) / V.esc; V.cy = pinza.uy + (m.y - hh / 2) / V.esc; dibujar(); return;
+    }
     if (!arr || !V) return;
     const dx = e.clientX - arr.x, dy = e.clientY - arr.y;
-    if (Math.abs(dx) + Math.abs(dy) > 3) arr.mov = true;
+    if (Math.abs(dx) + Math.abs(dy) > (e.pointerType === 'touch' ? 9 : 3)) arr.mov = true;
+    if (!arr.mov && e.pointerType === 'touch') return;
     V.cx = arr.cx - dx / V.esc; V.cy = arr.cy + dy / V.esc; dibujar();
   });
+  const soltarDedo = e => {
+    dedos.delete(e.pointerId); if (!pinza) return false;
+    if (dedos.size < 2) pinza = null;
+    if (dedos.size === 1) { const [p] = dedos.values(); empezar(p.x, p.y); arr.mov = true; }
+    return true;
+  };
+  cv.addEventListener('pointercancel', e => { if (!soltarDedo(e)) arr = null; });
+  /* En el tablero un dedo hacia arriba o abajo mueve la página; dos dedos siempre son para el plano. */
+  cv.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
   cv.addEventListener('pointerup', e => {
+    if (soltarDedo(e)) return;
     const quieto = arr && !arr.mov; arr = null;
     if (!quieto || !V) return;
     const r = cv.getBoundingClientRect(), [ux, uy] = aUtm(e.clientX - r.left, e.clientY - r.top);
@@ -3808,6 +4074,10 @@ async function descargar(nombre, contenido) {
   try {
     const a = document.createElement('a');
     const archivo = contenido instanceof Blob ? contenido : new Blob([contenido], { type: 'text/csv;charset=utf-8' });
+    if (navigator.standalone === true && navigator.canShare) {
+      const f = new File([archivo], nombre, { type: archivo.type || 'application/octet-stream' });
+      if (navigator.canShare({ files: [f] })) try { await navigator.share({ files: [f] }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
     a.href = URL.createObjectURL(archivo);
     a.download = nombre; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 3000);
@@ -3897,7 +4167,7 @@ function vImportar(z) {
           ondragover: e => { e.preventDefault(); e.currentTarget.classList.add('encima'); },
           ondragleave: e => e.currentTarget.classList.remove('encima'),
           ondrop: e => { e.preventDefault(); e.currentTarget.classList.remove('encima'); const f = e.dataTransfer.files[0]; if (f) leerArchivo(f); } },
-          ico('archivo'), h('b', {}, 'Arrastra aquí el RDP de la contrata'),
+          ico('archivo'), h('b', {}, esMovil() ? 'Elige el RDP de la contrata' : 'Arrastra aquí el RDP de la contrata'),
           h('span', { class: 'nota' }, 'Excel .xlsx. San Martín (SHP): solo RDP SHP NUEVO. Beijing (SGMC): solo Reporte diario. Nada se envía hasta que confirmes.'),
           h('button', { class: 'btn btn-pri', onclick: () => entrada.click() }, 'Elegir archivo'), entrada),
         imp.hojas && imp.hojas.length > 1 ? h('div', { class: 'panel', style: { marginTop: '1rem', boxShadow: 'none' } },
@@ -4367,7 +4637,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 196, APP_ETIQUETA = '12.76';
+const APP_VERSION = 197, APP_ETIQUETA = '12.77';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -4756,6 +5026,7 @@ function pintarEstado() {
       : e.tipo === 'offline' ? `Sin conexión · copia local del ${e.hora && !isNaN(e.hora) ? e.hora.toLocaleDateString('es-PE') : 'último guardado'}`
       : e.tipo === 'cargando' ? `Cargando de Supabase… ${e.avance ? e.avance + ' %' : ''}`
       : e.tipo === 'error' ? 'Sin conexión' : 'Sin conectar';
+    el.dataset.corto = e.tipo === 'vivo' ? e.hora.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }) : e.tipo === 'offline' ? 'Sin internet' : e.tipo === 'cargando' ? 'Cargando' + (e.avance ? ' ' + e.avance + ' %' : '…') : e.tipo === 'error' ? 'Sin conexión' : 'Sin conectar';
     el.title = e.tipo === 'error' || e.tipo === 'offline' ? (e.msg || '') : '';
   }
   const b = document.getElementById('btn-actualizar'); if (b) b.hidden = !conectado() || ESTADO.tipo === 'cargando';
@@ -4767,7 +5038,7 @@ function pintarEstado() {
         h('small', { title: soloConsulta() ? 'Puedes ver todo, pero no importar ni modificar.' : null },
           'Rol: ' + (USUARIO.rol || '—') + (soloConsulta() ? ' · solo lectura' : ''))) : null,
       nom ? h('span', { class: 'avatar' }, nom.slice(0, 2).toUpperCase()) : null,
-      TRANS === 'mcp' ? null : h('button', { class: 'btn', onclick: () => SESION ? salir() : pedirSesion() }, SESION ? 'Salir' : 'Entrar'));
+      TRANS === 'mcp' ? null : h('button', { class: 'btn' + (SESION ? ' mv-salir' : ''), onclick: () => SESION ? salir() : pedirSesion() }, SESION ? 'Salir' : 'Entrar'));
   }
 }
 
@@ -4782,7 +5053,7 @@ const correoDe = v => { const x = String(v || '').trim().toLowerCase();
 function pedirSesion(msg) {
   if (document.getElementById('modal-sesion')) return;
   let ultimo = ''; try { ultimo = localStorage.getItem('assmining.correo') || ''; } catch (e) {}
-  const correo = h('input', { type: 'text', id: 'l-correo', value: ultimo, placeholder: 'calidad1', autocomplete: 'username', required: true, spellcheck: 'false' });
+  const correo = h('input', { type: 'text', id: 'l-correo', value: ultimo, placeholder: 'calidad1', autocomplete: 'username', autocapitalize: 'none', autocorrect: 'off', required: true, spellcheck: 'false' });
   const clave = h('input', { type: 'password', id: 'l-clave', autocomplete: 'current-password', required: true });
   const nota = h('p', { class: 'nota', id: 'l-nota' }, msg || 'Tu usuario y contraseña de BlastHole Leyes (calidad1, calidad2…).');
   const btn = h('button', { class: 'btn btn-pri', type: 'submit' }, 'Entrar');
@@ -6075,7 +6346,7 @@ function vConciliacion(z) {
       h('section', { class: 'panel panel-lienzo' },
         h('div', { class: 'cab-lienzo' },
           h('h3', {}, `Plano de cumplimiento · ${minaModeloNombre(partesModelo(m.codigo).mina)} · banco ${partesModelo(m.codigo).banco}`),
-          h('span', { class: 'nota' }, 'clic en un bloque: se marca en la tabla'), mapaConc.ctrl),
+          h('span', { class: 'nota' }, (esMovil() ? 'toca' : 'clic en') + ' un bloque: se marca en la tabla'), mapaConc.ctrl),
         mapaConc.nodo)),
       );
     const cambioMina = sincronizarMapaConc(m.codigo);
@@ -6088,7 +6359,7 @@ function vConciliacion(z) {
 
 /* ---------- Stockpiles ---------- */
 function spEvolucion(periodos) {
-  const ancho = Math.max(560, periodos.length * 26 + 76), alto = 252;
+  const ancho = Math.max(esMovil() ? 344 : 560, periodos.length * 26 + 76), alto = 252;
   const izq = 62, der = ancho - 14, arriba = 16, abajo = 217;
   const datos = periodos.flatMap(p => [p.entrada, p.salida, p.entrada - p.salida]);
   const min = Math.min(0, ...datos), max = Math.max(1, ...datos);
@@ -6741,7 +7012,7 @@ const cnPct=a=>a.ton>0?Math.floor(a.t_fe/a.ton*1000)/10:null;
 async function cnCargar(pintar){
   if(CN.cargando)return;CN.leyCCM=null;CN.cargando=true;CN.error='';pintar();
   try{
-    if(!conectado())throw Error('Conecta con Supabase para ver y guardar las leyes de cancha.');
+    if(!conectado()){CN.sinRed=true;throw Error('Conecta con Supabase para ver y guardar las leyes de cancha.');}
     const r=await rpc('am_canchas');
     if(!r||r.error||!Array.isArray(r.leyes))throw Error('Tu usuario no tiene acceso a las leyes de cancha.');
     CN.datos=r;
@@ -6749,8 +7020,8 @@ async function cnCargar(pintar){
   CN.cargando=false;pintar();
 }
 function vCanchasLeyes(z){
-  const zona=h('div',{class:'ad-contenido cn'});z.append(zona);
-  const ultima=ymdIso(YMAX);if(!CN.corte||CN.corte>ultima)CN.corte=ultima;CN.leyCCM=null;
+  const zona=h('div',{class:'ad-contenido cn'});z.append(zona);if(CN.sinRed&&conectado()){CN.sinRed=false;CN.error='';}
+  const ultima=ymdIso(YMAX);if(CN.corte===CN.corteAuto)CN.corte='';CN.corteAuto=ultima;if(!CN.corte||CN.corte>ultima)CN.corte=ultima;CN.leyCCM=null;
   const saldoDe=c=>(CN.datos?.saldos||[]).find(s=>s.cancha===c);
   const calc=s=>cnCalcular(cnEntradas(s),saldoDe(s.c),(CN.datos?.leyes||[]).filter(l=>l.cancha===s.c),CN.corte);
   function pintar(){
@@ -7734,14 +8005,15 @@ function psVista(pintar,verAnalisis) {
     h('div',{class:'rejilla-3'},kpi('Meta de la semana',t(meta)+' t',`${p.inicio} al ${psDia(p.inicio,6)}`),kpi('Meta hasta el corte',t(sr.meta)+' t',PS.corte),kpi('Fuente del programa',`Revisión ${p.revision}`,p.archivo||'Edición manual')),
     h('div',{class:'rejilla-2',style:{marginTop:'1rem'}},...[[sr,'Enviado a planta · RDP']].map(([s,titulo])=>h('section',{class:'panel'},h('h3',{},titulo),h('h2',{},s.real==null?'Sin datos':t(s.real)+' t'),h('p',{},s.porcentaje==null?'Cumplimiento sin calcular':`${t(s.porcentaje)} % de la meta al corte · faltan ${t(s.pendiente)} t`),h('p',{class:'nota'},`${s.cobertura} de ${s.total} combinaciones día/mina con registros. ${s.cobertura<s.total?'Acumulado parcial; faltan datos.':'El día en curso puede estar incompleto.'}`),h('p',{class:s.real!=null&&s.real>=meta?'ok':'nota'},s.real==null?'Sin evidencia para evaluar la meta semanal':s.real>=meta?'Meta semanal alcanzada según registros':`Para completar la semana faltan ${t(Math.max(0,meta-s.real))} t`)))),
     h('p',{class:'nota',style:{margin:'1rem 0'}},'RDP cuenta entregas con destino Planta '+p.planta+'; los ingresos a stock no se suman. Los remanejos sin mina identificada se informan aparte. Un día sin registros no equivale a cero confirmado.'),
-    h('p',{class:ESTADO.tipo==='vivo'?'nota':'amb'},`RDP: ${ESTADO.tipo==='vivo'?'datos cargados de Supabase':'copia local; actualiza antes de tomar decisiones'} · última fecha general disponible: ${ymdTxt(YMAX)}. Usa Actualizar en la barra superior para traer nuevos RDP.`));
+    h('p',{class:ESTADO.tipo==='vivo'?'nota':'amb'},`RDP: ${ESTADO.tipo==='vivo'?'datos cargados de Supabase':'copia local; actualiza antes de tomar decisiones'} · última fecha general disponible: ${ymdTxt(YMAX)}. ${esMovil()?'Usa Más → Actualizar datos':'Usa Actualizar en la barra superior'} para traer nuevos RDP.`));
   if(datos.some(r=>r.total_declarado!=null)){const nombres=[...new Set(datos.map(x=>x.mina))];const diferencias=nombres.map(mi=>{const ff=datos.filter(x=>x.mina===mi),escrito=ff.find(x=>x.total_declarado!=null)?.total_declarado,suma=ff.reduce((a,x)=>a+x.ton,0);return escrito!=null&&Math.abs(Number(escrito)-suma)>.001?'Mina '+mi+': total escrito '+t(Number(escrito))+' t, suma diaria '+t(suma)+' t':null;}).filter(Boolean);panel.append(h('p',{class:'nota'},'La meta semanal usa los totales escritos en la imagen.'),diferencias.length?h('p',{class:'amb'},'Diferencias con el detalle: '+diferencias.join(' · ')):null);}
   if(rdp.sinMina)panel.append(h('p',{class:'amb'},`Pendiente de atribuir a mina: RDP ${t(rdp.sinMina)} t. No se incorpora automáticamente a las metas.`));
   const minas=p.planta==='3'?['14','14A']:['5'];
   const dias=Array.from({length:7},(_,i)=>{const fecha=psDia(p.inicio,i),rs=datos.filter(x=>x.fecha===fecha);return {fecha,rs,ton:rs.reduce((s,x)=>s+x.ton,0)};});
   dias.forEach(d=>{const con=d.rs.filter(r=>r.rdp!=null);d.real=con.length?con.reduce((a,r)=>a+r.rdp,0):null;d.parcial=con.length>0&&con.length<d.rs.length;});
   const max=Math.max(1,...dias.flatMap(x=>[x.ton,x.real||0]))*1.22;
-  const barras=dias.map((d,i)=>{const x=48+i*70,alto=d.ton/max*165,altoReal=d.real==null?0:d.real/max*165;return `<rect x="${x}" y="${190-alto}" width="24" height="${alto}" fill="#f6c84b"/><text x="${x+12}" y="${185-alto}" text-anchor="middle" fill="currentColor" font-size="9">${Math.round(d.ton).toLocaleString('en-US')}</text>${d.real==null?`<text x="${x+39}" y="183" text-anchor="middle" fill="currentColor" font-size="10">—</text>`:`<rect x="${x+27}" y="${190-altoReal}" width="24" height="${altoReal}" fill="#4b93ec"/><text x="${x+39}" y="${185-altoReal}" text-anchor="middle" fill="currentColor" font-size="9">${Math.round(d.real).toLocaleString('en-US')}${d.parcial?'*':''}</text>`}<text x="${x+25}" y="211" text-anchor="middle" fill="currentColor" font-size="10">${d.fecha.slice(8)}/${d.fecha.slice(5,7)}</text>`;}).join('');
+  const mv=esMovil(),bw=mv?23:24,bn=v=>mv?(v/1e3).toFixed(1)+'k':Math.round(v).toLocaleString('en-US');
+  const barras=dias.map((d,i)=>{const x=mv?4+i*54:48+i*70,alto=d.ton/max*165,altoReal=d.real==null?0:d.real/max*165;return `<rect x="${x}" y="${190-alto}" width="${bw}" height="${alto}" fill="#f6c84b"/><text x="${x+12}" y="${185-alto}" text-anchor="middle" fill="currentColor" font-size="9">${bn(d.ton)}</text>${d.real==null?`<text x="${x+39}" y="183" text-anchor="middle" fill="currentColor" font-size="10">—</text>`:`<rect x="${x+27}" y="${190-altoReal}" width="24" height="${altoReal}" fill="#4b93ec"/><text x="${x+39}" y="${185-altoReal}" text-anchor="middle" fill="currentColor" font-size="9">${bn(d.real)}${d.parcial?'*':''}</text>`}<text x="${x+25}" y="211" text-anchor="middle" fill="currentColor" font-size="10">${d.fecha.slice(8)}/${d.fecha.slice(5,7)}</text>`;}).join('');
   const colores=['#d29c00','#2675bb','#549a3c','#d63838','#824799','#c1a500','#168fc9'];
   const cuadroFuente=(fuente,titulo)=>{
     const columnas=[...minas,'Total'];
@@ -7750,8 +8022,8 @@ function psVista(pintar,verAnalisis) {
     return h('section',{class:'panel'},h('h3',{},titulo),h('div',{class:'tabla-caja'},h('table',{},h('thead',{},h('tr',{},h('th',{rowspan:2},'Día'),columnas.map(mi=>h('th',{colspan:3,style:{textAlign:'center'}},mi==='Total'?'Total':'Mina '+mi))),h('tr',{},columnas.flatMap(()=>[h('th',{class:'num'},'Programado (t)'),h('th',{class:'num'},'Ejecutado (t)'),h('th',{class:'num'},'Avance %')]))),h('tbody',{},dias.map((d,i)=>fila(d.rs,d.fecha,i)),fila(datos,'Total general',7)))),h('p',{class:'nota'},'Avance = ejecutado ÷ programado × 100. — Sin datos o plan cero · * Total parcial; faltan registros y el avance usa el plan total de la fila.'));
   };
   const cuadro=cuadroFuente('rdp','Programado vs. enviado a planta · RDP');
-  const grafico=h('section',{class:'panel'},h('h3',{},'Aporte de mineral · programado y ejecutado'),h('p',{class:'nota'},p.inicio+' al '+psDia(p.inicio,6)+' · toneladas por día'),h('div',{html:`<svg viewBox="0 0 570 225" role="img" aria-label="Toneladas programadas y ejecutadas por día según RDP" style="width:100%;min-width:300px"><line x1="45" y1="190" x2="555" y2="190" stroke="currentColor" opacity=".5"/>${barras}</svg>`}),h('p',{class:'nota'},'🟨 Programado · 🟦 Ejecutado RDP · — sin registros · * ejecución parcial.'));
-  panel.append(h('div',{style:{display:'grid',gridTemplateColumns:'minmax(0, 1.7fr) minmax(0, 1fr)',gap:'1rem',margin:'1rem 0'}},cuadro,grafico));
+  const grafico=h('section',{class:'panel'},h('h3',{},'Aporte de mineral · programado y ejecutado'),h('p',{class:'nota'},p.inicio+' al '+psDia(p.inicio,6)+' · toneladas por día'),h('div',{html:`<svg viewBox="0 0 ${mv?384:570} 225" role="img" aria-label="Toneladas programadas y ejecutadas por día según RDP" style="width:100%;min-width:300px"><line x1="${mv?0:45}" y1="190" x2="${mv?384:555}" y2="190" stroke="currentColor" opacity=".5"/>${barras}</svg>`}),h('p',{class:'nota'},'🟨 Programado · 🟦 Ejecutado RDP · — sin registros · * ejecución parcial.'));
+  panel.append(h('div',{class:'ps-par',style:{display:'grid',gridTemplateColumns:'minmax(0, 1.7fr) minmax(0, 1fr)',gap:'1rem',margin:'1rem 0'}},cuadro,grafico));
   const contextoExportacion='Período '+p.inicio+' al '+psDia(p.inicio,6)+' · Planta '+p.planta+' · Emisión '+new Date().toLocaleString('es-PE')+' · Fuente: Programa semanal y RDP · Estado: '+(ESTADO.tipo==='vivo'?'en vivo':'copia local');
   const columnasExportar=[...minas,'Total'];
   const headers=['Día',...columnasExportar.flatMap(mi=>['Plan '+mi+' (t)','RDP '+mi+' (t)','Avance '+mi+' (%)'])];
@@ -8069,7 +8341,7 @@ function panelRespaldo() {
       linea.textContent = 'Copia descargada: ' + nombre + ' · ' + n(d.tablas.cancha_leyes.length) + ' leyes y bloques, ' + n((d.tablas.cierres_proyecto || []).length) + ' cierres.';
     } catch (e) { linea.textContent = 'No se pudo descargar la copia: ' + mensajeError(e); }
     btn.disabled = false; } });
-  btn.append(ico('descarga'), 'Descargar una copia a esta PC');
+  btn.append(ico('descarga'), esMovil() ? 'Descargar una copia' : 'Descargar una copia a esta PC');
   if (permiso && conectado()) rpc('am_respaldo_estado').then(L => {
     const u = (L || [])[0]; if (!u) { linea.className = 'amb'; linea.textContent = 'Todavía no hay copias guardadas.'; return; }
     const viejo = Date.now() - Date.parse(u.creado) > 36 * 36e5; linea.className = viejo ? 'amb' : '';
@@ -8083,7 +8355,7 @@ function panelRespaldo() {
 /* Panel de versión: qué versión corre aquí, cuál está publicada y el botón para publicar. */
 function panelVersion() {
   const nota = h('p', { class: 'nota' }, 'Consultando la versión publicada…');
-  const btn = h('button', { class: 'btn btn-pri', disabled: puede('am_app_publicar') ? null : true,
+  const btn = h('button', { class: 'btn btn-pri mv-no', disabled: puede('am_app_publicar') ? null : true,
     title: puede('am_app_publicar') ? null : avisoSinPermiso('am_app_publicar'),
     onclick: async () => { btn.disabled = true;
       await publicarVersion(txt => { nota.textContent = txt; });
