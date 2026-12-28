@@ -1262,7 +1262,9 @@ function mdDatos(P,ccm){
   /* Proyectos que enviaron mineral directo a planta (CCM). */
   const G=new Map();
   for(const c of del(['14','14A','5'],P.a,hoy)){const q=String(c.proyecto??'').trim(),p=q?c.o+'-'+String(c.banco??'').trim()+'-'+(/^\d$/.test(q)?'0'+q:q):'Sin proyecto',k=c.o+'|'+p;if(!G.has(k))G.set(k,{n:p,p:c.o==='5'?'4':'3',r:[]});G.get(k).r.push(c);}
-  const proy=[...G.values()].map(g=>{const l=mpLey(g.r);return {n:g.n,p:g.p,pl:l.ton,fe:l.fe,sfes:l.sfes,bl:new Set(g.r.map(c=>adBloque(ccmBloqueCorregido((c.o==='14A'?'22':c.o)+'-'+c.banco+'-'+c.proyecto,c.bloque)||c.bloque)).filter(Boolean))};}).sort((a,b)=>b.pl-a.pl);
+  const blDe=c=>adBloque(ccmBloqueCorregido((c.o==='14A'?'22':c.o)+'-'+c.banco+'-'+c.proyecto,c.bloque)||c.bloque);
+  const proy=[...G.values()].map(g=>{const l=mpLey(g.r),pb=new Map();for(const c of g.r){const k=blDe(c);if(!pb.has(k))pb.set(k,[]);pb.get(k).push(c);}
+    const blq=[...pb].map(([g_,r])=>{const q=mpLey(r);return {g:g_,t:q.ton,fe:q.fe};}).sort((a,b)=>b.t-a.t);return {blq,n:g.n,p:g.p,pl:l.ton,fe:l.fe,sfes:l.sfes,bl:new Set([...pb.keys()].filter(Boolean))};}).sort((a,b)=>b.pl-a.pl);
   /* Observaciones: solo hechos que salen de los datos. */
   const obs=[],f1=v=>Number(v).toFixed(1),hd=del(MP_ORI.map(q=>q[0]),P.a,hoy),conCcm=new Set(hd.map(c=>c.fecha)),sinCCM=[...conRdp].filter(f=>!conCcm.has(f)).sort(),lista=L=>L.length>4?L.length+' días':L.map(rpCorta).join(', ');
   for(const [q,d,os] of [['3',p3,['14','14A','C101']],['4',p4,['5','STOCKP4']]]){
@@ -1363,6 +1365,8 @@ function mdLimites(q){
   if(L.length)return L;
   const pr=LIMITES_PRELIMINARES.filter(g=>claveProyectoMapa(g.mina,g.banco,g.numero)===k),c2=pr.map(g=>g.m.split('-')[0]).sort().pop();return pr.filter(g=>g.m.split('-')[0]===c2);
 }
+/* Centro de un polígono; si cae fuera, el promedio de sus puntos. */
+function mdCentro(p){let a=0,u=0,v=0;const [ox,oy]=p[0];p.forEach((q,i)=>{const r=p[(i+1)%p.length],k=(q[0]-ox)*(r[1]-oy)-(r[0]-ox)*(q[1]-oy);a+=k;u+=(q[0]+r[0]-2*ox)*k;v+=(q[1]+r[1]-2*oy)*k;});const c=a?[ox+u/(3*a),oy+v/(3*a)]:p[0];return puntoEnPoly(c[0],c[1],p)?c:[p.reduce((t0,q)=>t0+q[0],0)/p.length,p.reduce((t0,q)=>t0+q[1],0)/p.length];}
 function mdUbicacion(x){
   const s=mdSvgE,minas=[],faltan=[];
   for(const q of x.proy){const L=mdLimites(q),mina=q.n.split('-')[0];if(!L.length){faltan.push(q);continue;}let g=minas.find(m=>m.mina===mina);if(!g)minas.push(g={mina,pr:[]});g.pr.push({...q,L});}
@@ -1379,14 +1383,25 @@ function mdUbicacion(x){
     const cajas=[];
     for(const q of g.pr){for(const b of q.L){const mi=q.bl.has(b.g);svg.append(s('path',{d:b.p.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('')+'Z',class:'mu-p mu-p'+q.p+(mi?' mu-mi':'')+(b.preliminar?' mu-pre':'')}));}
       const c=cajaDe(q.L);cajas.push([X(c.x0),Y(c.y1),X(c.x1),Y(c.y0)]);}
-    /* Etiquetas: el primer lugar libre alrededor del proyecto, sin tapar otros. */
-    const ocup=[[W-40,0,W,48],[W-150,H-34,W,H]],toca=(a,b)=>a[0]<b[2]+3&&a[2]>b[0]-3&&a[1]<b[3]+3&&a[3]>b[1]-3;
-    g.pr.forEach((q,i)=>{const l1=proy3(q.n),l2=n(q.pl)+' t'+(q.fe==null?'':' · Fe '+Number(q.fe).toFixed(1)),w=Math.max(l1.length*7.1,l2.length*5.7)+14,al=33,[a,b,c,d]=cajas[i],mx=(a+c)/2,my=(b+d)/2,ops=[];
-      for(const r of [9,28,55,90,130])ops.push([c+r,my-al/2],[a-r-w,my-al/2],[mx-w/2,b-r-al],[mx-w/2,d+r],[c+r,b-r-al],[a-r-w,b-r-al],[c+r,d+r],[a-r-w,d+r]);
-      const R=([u,v])=>[u,v,u+w,v+al],den=k=>k[0]>=4&&k[1]>=4&&k[2]<=W-4&&k[3]<=H-4,lib=(k,L)=>den(k)&&!L.some(o=>toca(k,o));
-      const k=ops.map(R).find(o=>lib(o,[...ocup,...cajas]))||ops.map(R).find(o=>lib(o,ocup))||R([Math.min(W-w-4,Math.max(4,c+9)),Math.min(H-al-4,Math.max(4,my-al/2))]);ocup.push(k);
-      const pts=(q.L.filter(o=>q.bl.has(o.g)).concat(q.L))[0].p,ex=X(pts.reduce((t0,p)=>t0+p[0],0)/pts.length),ey=Y(pts.reduce((t0,p)=>t0+p[1],0)/pts.length),lx=Math.min(k[2],Math.max(k[0],ex)),ly=Math.min(k[3],Math.max(k[1],ey));
-      svg.append(s('line',{x1:lx,y1:ly,x2:ex,y2:ey,class:'mu-li'}),s('circle',{cx:ex,cy:ey,r:2.6,class:'mu-pt'}),s('rect',{x:k[0],y:k[1],width:w,height:al,rx:4,class:'mu-et mu-e'+q.p}),s('text',{x:k[0]+7,y:k[1]+14,class:'mu-t1'},l1),s('text',{x:k[0]+7,y:k[1]+27,class:'mu-t2'},l2));});
+    /* Etiquetas: un cuadro por proyecto; si se minó por dos o más bloques, un cuadro por bloque que lo señala.
+       Van al primer lugar libre, sin tapar otra etiqueta ni un proyecto. */
+    const ocup=[[W-40,0,W,48],[W-150,H-34,W,H]],toca=(a,b)=>a[0]<b[2]+3&&a[2]>b[0]-3&&a[1]<b[3]+3&&a[3]>b[1]-3,den=k=>k[0]>=4&&k[1]>=4&&k[2]<=W-4&&k[3]<=H-4,al=33;
+    const poli=g.pr.flatMap(q=>q.L.map(o=>{const c=cajaDe([o]);return [X(c.x0),Y(c.y1),X(c.x1),Y(c.y0)];})),resto=[];
+    const punta=(k,p)=>[Math.min(k[2],Math.max(k[0],p[0])),Math.min(k[3],Math.max(k[1],p[1]))],cruza=(p,q,r,t0)=>{const o=(a,b,c)=>Math.sign((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]));return o(p,q,r)!==o(p,q,t0)&&o(r,t0,p)!==o(r,t0,q);};
+    const pasa=(k,p,o)=>{const c=punta(k,p);for(let e=1;e<16;e++){const u=c[0]+(p[0]-c[0])*e/16,v=c[1]+(p[1]-c[1])*e/16;if(u>o[0]&&u<o[2]&&v>o[1]&&v<o[3])return true;}return false;};
+    const pedidos=g.pr.map((q,i)=>{const con=q.blq.map(o=>({...o,pol:q.L.find(k=>k.g===o.g)})).filter(o=>o.g&&o.pol),varios=con.length>1;
+      if(varios){const f_=q.pl-con.reduce((a,o)=>a+o.t,0);if(f_>=.5)resto.push(proy3(q.n)+': '+n(f_)+' t sin bloque ubicado');}
+      return {i,q,C:(varios?con.map(o=>({nm:proy3(q.n)+' ('+o.g+')',t:o.t,fe:o.fe,p:o.pol.p})):[{nm:proy3(q.n),t:q.pl,fe:q.fe,p:(q.L.filter(o=>q.bl.has(o.g)).concat(q.L))[0].p}]).map(o=>{const l2=n(o.t)+' t'+(o.fe==null?'':' · Fe '+Number(o.fe).toFixed(1)),c=mdCentro(o.p);return {...o,l2,w:Math.max(o.nm.length*7.1,l2.length*5.7)+14,pt:[X(c[0]),Y(c[1])]};})};});
+    for(const {i,q,C} of pedidos.sort((a,b)=>b.C.length-a.C.length)){const [a,b,c,d]=cajas[i],mx=(a+c)/2,my=(b+d)/2;
+      const lugares=o=>{const w=o.w,L=[];for(const r of [9,28,55,90,130])L.push([c+r,my-al/2],[a-r-w,my-al/2],[mx-w/2,b-r-al],[mx-w/2,d+r],[c+r,b-r-al],[a-r-w,b-r-al],[c+r,d+r],[a-r-w,d+r]);
+        const M=[];for(let u=4;u<=W-w-4;u+=12)for(let v=4;v<=H-al-4;v+=8)M.push([u,v]);const R=([u,v])=>[u,v,u+w,v+al],D=k=>{const t0=punta(k,o.pt);return Math.hypot(t0[0]-o.pt[0],t0[1]-o.pt[1]);};
+        const A=L.map(R),B=M.map(R).sort((m,k)=>D(m)-D(k));if(C.length>1)A.sort((m,k)=>D(m)-D(k));return A.concat(B).filter(k=>den(k)&&!ocup.some(z=>toca(k,z)));};
+      /* Con varios bloques se prueban los órdenes posibles y queda el de líneas más cortas, sin cruces. */
+      const ord=C.length>1&&C.length<5?(function pm(v){return v.length<2?[v]:v.flatMap((e,j)=>pm([...v.slice(0,j),...v.slice(j+1)]).map(r=>[e,...r]));})(C.map((o,j)=>j)):[C.map((o,j)=>j)],Lg=C.map(lugares);let mejor=null;
+      for(const od of ord){const K=[];let co=0;for(const j of od){const o=C[j],ya=K.filter(Boolean),li=k=>!ya.some(z=>toca(k,z)),k=Lg[j].find(k=>li(k)&&!poli.some(z=>toca(k,z))&&!ocup.concat(ya).some(z=>pasa(k,o.pt,z)))||Lg[j].find(k=>li(k)&&!poli.some(z=>toca(k,z)))||Lg[j].find(li)||[4,4,4+o.w,4+al];K[j]=k;const t0=punta(k,o.pt);co+=Math.hypot(t0[0]-o.pt[0],t0[1]-o.pt[1]);if(poli.some(z=>toca(k,z)))co+=1e4;}
+        C.forEach((o,j)=>C.forEach((e,m)=>{if(m>j&&cruza(punta(K[j],o.pt),o.pt,punta(K[m],e.pt),e.pt))co+=500;if(m!==j&&pasa(K[j],o.pt,K[m]))co+=500;}));if(!mejor||co<mejor.co)mejor={co,K};}
+      C.forEach((o,j)=>{const k=mejor.K[j],[lx,ly]=punta(k,o.pt);ocup.push(k);
+        svg.append(s('line',{x1:lx,y1:ly,x2:o.pt[0],y2:o.pt[1],class:'mu-li'}),s('circle',{cx:o.pt[0],cy:o.pt[1],r:2.6,class:'mu-pt'}),s('rect',{x:k[0],y:k[1],width:o.w,height:al,rx:4,class:'mu-et mu-e'+q.p}),s('text',{x:k[0]+7,y:k[1]+14,class:'mu-t1'},o.nm),s('text',{x:k[0]+7,y:k[1]+27,class:'mu-t2'},o.l2));});}
     /* Norte y escala. */
     const m=[20,50,100,200,500,1000].filter(v=>v*esc<=120).pop()||20,lm=m*esc;
     svg.append(s('rect',{x:W-32,y:6,width:26,height:38,rx:4,class:'mu-bx'}),s('path',{d:'M'+(W-19)+',11l5,12l-5,-3l-5,3Z',fill:'#12243b'}),s('text',{x:W-19,y:38,'text-anchor':'middle',class:'mu-t1'},'N'),
@@ -1399,7 +1414,7 @@ function mdUbicacion(x){
       const foto=s('image',{x:X(M.x0+i0*ce),y:Y(M.y0+j1*ce),width:rec.w*ce*esc,height:rec.h*ce*esc,preserveAspectRatio:'none',class:'mu-fo',href:im.cv.toDataURL('image/png')});
       fondo.append(foto,s('path',{d:tra(cu.seg),class:'mu-c1'}),s('path',{d:tra(cu.maes),class:'mu-c2'}));await foto.decode?.().catch(()=>{});
       nota.textContent='Relieve: '+M.nombre+(M.fecha?' ('+M.fecha.split('-').reverse().join('/')+')':'')+'. Curvas cada 10 m.';});
-    return h('section',{},h('h3',{},'Mina '+g.mina+' · '+g.pr.length+(g.pr.length===1?' proyecto · ':' proyectos · ')+n(g.pr.reduce((a,q)=>a+q.pl,0))+' t'),h('div',{class:'mu-pl'},svg),nota);};
+    return h('section',{},h('h3',{},'Mina '+g.mina+' · '+g.pr.length+(g.pr.length===1?' proyecto · ':' proyectos · ')+n(g.pr.reduce((a,q)=>a+q.pl,0))+' t'),h('div',{class:'mu-pl'},svg),nota,resto.length?h('p',{class:'nota'},'Además, '+resto.join('; ')+'.'):null);};
   const cuerpo=minas.map(plano),B=(k,t0)=>[h('i',{class:'mu-k '+k}),' '+t0+'   '],pre=minas.some(m=>m.pr.some(q=>q.L.some(b=>b.preliminar)));
   const nodo=h('article',{class:'rp ap mp md mdr mu ccm-informe rp-print'},h('header',{class:'md-cab'},h('div',{},h('h2',{},'Ubicación de los proyectos minados'),h('p',{},x.W.rep+' · mineral a planta')),h('strong',{},x.W.fecha)),
     h('p',{class:'nota mp-ley'},...B('mu-k3','a Planta 3'),...B('mu-k4','a Planta 4'),'Color fuerte: bloque minado. Color claro: resto del proyecto o bloque sin asignar.'+(pre?' Borde punteado: límite preliminar, sin modelo final.':'')),
@@ -4348,7 +4363,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 191, APP_ETIQUETA = '12.71';
+const APP_VERSION = 192, APP_ETIQUETA = '12.72';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
