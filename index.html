@@ -1239,7 +1239,7 @@ const mdNum=v=>v!==''&&Number.isFinite(Number(v))&&Number(v)>=0?Number(v):null;
 const mdBases=()=>[[MD_M.b101,MD_M.f101],[MD_M.bp4,MD_M.fp4]].filter(q=>mdNum(q[0])!=null&&q[1]).map(q=>q[1]);
 const MD_DIA=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 const mdFecha=iso=>MD_DIA[new Date(iso+'T00:00:00Z').getUTCDay()]+' '+Number(iso.slice(8))+' de '+MP_MES[Number(iso.slice(5,7))-1]+' de '+iso.slice(0,4);
-function mdDatos(P,ccm,stk){
+function mdDatos(P,ccm,stk,fallaStk){
   const hoy=P.a,ayer=P.pa,m0=hoy.slice(0,8)+'01',nd=rpDias(m0,hoy)+1,sum=l=>l.reduce((a,c)=>a+c.ton,0);
   const CC=(ccm||[]).map(c=>({...c,o:mpOri(c.origen),ton:Number(c.ton)||0})).filter(c=>c.ton>0&&MP_ORI.some(q=>q[0]===c.o)),del=(os,a,b)=>CC.filter(c=>os.includes(c.o)&&c.fecha>=a&&c.fecha<=b);
   const plan=os=>{const h_=mpLey(del(os,hoy,hoy)),m=mpLey(del(os,m0,hoy));return {hoy:h_.ton,ayer:sum(del(os,ayer,ayer)),mes:m.ton,l:{fe:h_.fe,feMes:m.fe,feo:h_.feo,s:h_.s,cu:h_.cu,zn:h_.zn,sfes:h_.sfes}};};
@@ -1250,6 +1250,11 @@ function mdDatos(P,ccm,stk){
       if(c)en.push({c,f:v[1],ton:t0,fe:v[19],feo:v[20],s:v[21],cu:v[22],zn:v[23],sfes:v[24],pr:D.proy[x.r[F.PROY]]||''});
       else if(v[1]===hoy){const sp=STOCKPILES.find(q=>(q.rdp||[]).some(r=>trCanchaClave(r)===k)),nm=(sp?sp.n:String(v[13])).replace(/^C(?=\d)/,'C-');otras.set(nm,(otras.get(nm)||0)+t0);}}
     if(v[12]==='PLANTA'&&v[1]===hoy){const q=MP_ORI.find(y=>y[0]===mpOri(v[6]));if(q&&trCanchaClave(v[13])===q[1])rdp+=t0;}}
+  /* Antes del primer RDP de cada mina, lo que entró a stock sale del CCM (igual que en Conciliación → Dinámicos). */
+  for(const x of csPreviasDe(stk)){const c=csDinPrevia(x.cod);if(c&&x.fecha<=hoy)en.push({c,f:x.fecha,ton:x.ton,fe:x.fe,feo:x.feo,s:x.s,cu:x.cu,zn:x.zn,sfes:x.sfes,pr:x.proy});}
+  /* Traspasos entre canchas (RDP): también suben o bajan el saldo, aunque no sean mina ni planta. */
+  const tras=[];for(const r of filasOficiales){const ton=Number(r[F.TON])||0,can=D.cancha[r[F.CANCHA]]||'';if(r.fuenteCCM||!ton||destTipoR(r)==='planta')continue;
+    const f=ymdIso(r[F.YMD]),de=csDinClave(can)||(can?'':csDinClave(D.origen[r[F.ORIGEN]])),a=can?csDinClave(D.destino[r[F.DESTINO]]):'';if(f>hoy||de===a)continue;tras.push({f,ton,de,a,desde:can,hacia:D.destino[r[F.DESTINO]]});}
   const pon=(L,k)=>{let a=0,w=0;for(const e of L)if(e[k]!=null&&e[k]!==''&&Number.isFinite(Number(e[k]))){a+=e.ton*Number(e[k]);w+=e.ton;}return w>0?a/w:null;};
   const entra=cs=>{const h_=en.filter(e=>cs.includes(e.c)&&e.f===hoy),m=en.filter(e=>cs.includes(e.c)&&e.f>=m0);return {hoy:sum(h_),ayer:sum(en.filter(e=>cs.includes(e.c)&&e.f===ayer)),mes:sum(m),l:{fe:pon(h_,'fe'),feMes:pon(m,'fe'),feo:pon(h_,'feo'),s:pon(h_,'s'),cu:pon(h_,'cu'),zn:pon(h_,'zn'),sfes:pon(h_,'sfes')}};};
   const F_=(n_,d,cl='')=>({n:n_,...d,cl}),filas_=[
@@ -1271,14 +1276,16 @@ function mdDatos(P,ccm,stk){
     const df=d.l.fe!=null&&d.l.feMes!=null?Number(f1(d.l.fe))-Number(f1(d.l.feMes)):0;if(Math.abs(df)>=.95&&nd>1)o_.push('Fe '+f1(Math.abs(df))+' puntos '+(df>0?'sobre':'bajo')+' el mes');if(o_.length)obs.push('Planta '+q+': '+o_.join('; ')+'.');}
   const dif=rdp-tot.hoy;if(tot.hoy>0&&Math.abs(dif)>=1)obs.push('El RDP registra '+n(Math.abs(dif))+' t '+(dif>0?'más':'menos')+' que el CCM a planta.');
   /* Últimos 14 días para los gráficos. */
-  const dias=[];for(let d=d14;d<=hoy;d=psDia(d,1)){const a=mpLey(del(['14','14A','C101'],d,d)),b=mpLey(del(['5','STOCKP4'],d,d)),C1=en.filter(e=>e.f===d&&e.c==='C101');dias.push({d,3:a.ton,4:b.ton,f3:a.ton>=1000?a.fe:null,f4:b.ton>=1000?b.fe:null,ent:sum(C1),sal:sum(del(['C101'],d,d))});}
+  const dias=[];for(let d=d14;d<=hoy;d=psDia(d,1)){const a=mpLey(del(['14','14A','C101'],d,d)),b=mpLey(del(['5','STOCKP4'],d,d)),C1=en.filter(e=>e.f===d&&e.c==='C101');dias.push({d,3:a.ton,4:b.ton,f3:a.ton>=1000?a.fe:null,f4:b.ton>=1000?b.fe:null,ent:sum(C1)+sum(tras.filter(q=>q.f===d&&q.a==='C101')),sal:sum(del(['C101'],d,d))+sum(tras.filter(q=>q.f===d&&q.de==='C101'))});}
   /* Saldo de cancha: saldo inicial + lo que entró − lo que salió desde esa fecha. */
-  const bal=[['C-101','C101',MD_M.b101,MD_M.f101],['Stock Planta 4','STOCKP4',MD_M.bp4,MD_M.fp4]].map(([nm,c,v,f])=>{const E=(a,b)=>sum(en.filter(q=>q.c===c&&q.f>=a&&q.f<=b)),S=(a,b)=>sum(del([c],a,b)),ent=E(hoy,hoy),sal=S(hoy,hoy),base=mdNum(v),fin=base!=null&&f&&f<=hoy?base+E(f,hoy)-S(f,hoy):null;
+  const bal=[['C-101','C101',MD_M.b101,MD_M.f101],['Stock Planta 4','STOCKP4',MD_M.bp4,MD_M.fp4]].map(([nm,c,v,f])=>{const T_=(k,a,b)=>sum(tras.filter(q=>q[k]===c&&q.f>=a&&q.f<=b)),E=(a,b)=>sum(en.filter(q=>q.c===c&&q.f>=a&&q.f<=b))+T_('a',a,b),S=(a,b)=>sum(del([c],a,b))+T_('de',a,b),ent=E(hoy,hoy),sal=S(hoy,hoy),base=mdNum(v),fin=!fallaStk&&base!=null&&f&&f<=hoy?base+E(f,hoy)-S(f,hoy):null;
     return {n:nm,ent,sal,fin,ini:fin==null?null:fin-ent+sal,mes:E(m0,hoy)-S(m0,hoy),desde:f};});
   for(const q of bal)if(q.fin!=null&&q.fin<-.5)obs.push(q.n+': el saldo sale negativo, revisa el saldo inicial.');
+  for(const q of tras)if(q.f===hoy)obs.push(n(q.ton)+' t pasaron de '+(q.desde||'stock')+' a la cancha '+q.hacia+'.');
+  if(fallaStk)obs.unshift('No se pudo traer la hoja de stock del CCM: el saldo no se muestra y pueden faltar entradas y leyes de stock.');
   const meta={3:mdNum(MD_M.m3)||null,4:mdNum(MD_M.m4)||null,fe:mdNum(MD_M.fe)||null};
   return {bal,meta,dias,P,hoy,ayer,nd,filas:filas_,mina,deSt,tot,p3,p4,aSt,proy,obs,otras:[...otras].sort((a,b)=>b[1]-a[1]),falta:rdp>0&&!(tot.hoy>0),
-    saldo:[['C-101',eC,sC],['Stock Planta 4',eP,sP]].map(([nm,e,q])=>({n:nm,entra:e.hoy,sale:q.hoy,neto:e.hoy-q.hoy,mes:e.mes-q.mes}))};
+    saldo:bal.map(q=>({n:q.n,entra:q.ent,sale:q.sal,neto:q.ent-q.sal,mes:q.mes}))};
 }
 function mdVar(a,b){if(!(b>0))return a>0?['ayer sin envíos','']:['—',''];if(!(a>0))return ['sin envíos','ap-mas'];const q=(a/b-1)*100;if(Math.abs(q)<.5)return ['igual',''];return q>=300?['▲ '+Math.round(a/b)+' veces','md-up']:[(q>0?'▲ +':'▼ −')+Math.abs(q).toFixed(0)+' %',q>0?'md-up':'ap-mas'];}
 const mdSg=v=>Math.abs(v)<.5?'0':(v>0?'+':'−')+n(Math.abs(v));
@@ -1388,9 +1395,9 @@ function vMineralStock(z){
   const cargar=async P=>{
     /* ±30 días: la ley de lo enviado a C-101 puede venir del día más cercano del frente. */
     const a0=[P.pa,P.h.slice(0,8)+'01',psDia(P.h,-13),...mdBases().filter(f=>f<=P.h)].sort()[0],a=a0,rango=psDia(a,-30)+'|'+psDia(P.h,30);if(e.rango===rango||e.cargando)return;
-    e.cargando=true;e.error='';e.ccm=null;pintar();
+    e.cargando=true;e.error='';e.stkError='';e.ccm=null;pintar();
     try{if(!conectado())throw Error('Inicia sesión para traer el CCM y armar el reporte.');
-      const [c,s0]=await Promise.all([trPorTramos('am_ccm_filas',...rango.split('|')),trPorTramos('am_stock_ccm_filas',a0,P.h).catch(()=>[])]);
+      const [c,s0]=await Promise.all([trPorTramos('am_ccm_filas',...rango.split('|')),trPorTramos('am_stock_ccm_filas',a0,P.h).catch(err=>{e.stkError=mensajeError(err)||'Error de carga';return [];})]);
       e.ccm=(c||[]).map(x=>({fecha:x[0],origen:x[1],banco:x[2],proyecto:x[3],bloque:x[4],ton:x[5],pobl_t:x[6],poal_t:x[7],fe_insitu_bl:x[8],fe_insitu_al:x[9],feo_insitu_bl:x[10],feo_insitu_al:x[11],s_cab:x[12],cu:x[13],zn:x[14],sfes:x[15],s10:x[16],s100:x[17],insol:x[18],turno:x[19]}));
       e.stk=(s0||[]).map(x=>({fecha:x[0],mina:x[1],nivel:x[2],py:x[3],bloque:x[4],destino:x[5],ton:+x[6]||0,fe:x[7],feo:x[8],s:x[9],cu:x[10],zn:x[11],s100:x[12],sfes:x[13]}));e.rango=rango;
     }catch(err){e.error=mensajeError(err);e.rango='';}
@@ -1398,14 +1405,14 @@ function vMineralStock(z){
   };
   const pintar=()=>{if(!z.isConnected&&z.childElementCount)return;
     const P=mpPeriodo(e.tipo,e.fecha,ultimo),ir=d=>{const q=d<0?psDia(P.a,-1):psDia(P.b,1);e.fecha=q>ultimo?ultimo:q;pintar();cargar(mpPeriodo(e.tipo,e.fecha,ultimo));},cambia=()=>{pintar();cargar(mpPeriodo(e.tipo,e.fecha,ultimo));};
-    const dia=P.tipo==='dia',x=e.ccm&&!e.cargando?(dia?mdDatos:mpDatos)(P,e.ccm,e.stk):null,informe=dia?(e.completo?mdInforme:mdResumen):mpInforme,nom=(dia?'Reporte_diario_':'Mineral_a_planta_y_stock_')+{dia:P.a,sem:'semana_'+P.a,mes:'mes_'+P.a.slice(0,7)}[P.tipo];
+    const dia=P.tipo==='dia',x=e.ccm&&!e.cargando?(dia?mdDatos:mpDatos)(P,e.ccm,e.stk,e.stkError):null,informe=dia?(e.completo?mdInforme:mdResumen):mpInforme,nom=(dia?'Reporte_diario_':'Mineral_a_planta_y_stock_')+{dia:P.a,sem:'semana_'+P.a,mes:'mes_'+P.a.slice(0,7)}[P.tipo];
     const imprimir=()=>{abrirInformeImprimible(informe(x,true),'Vista previa de mineral a planta y stock');const t0=document.title;document.title=nom;document.getElementById('ccm-reporte-preview')?.addEventListener('close',()=>{document.title=t0;},{once:true});};
     reemplazar(z,h('div',{class:'filtros'},h('div',{class:'filtros',role:'group','aria-label':'Tipo de reporte'},MP_TIPOS.map(([k,nm])=>h('button',{class:'btn'+(e.tipo===k?' btn-pri':''),'aria-pressed':String(e.tipo===k),onclick:()=>{e.tipo=k;cambia();}},nm))),
       h('button',{class:'btn','aria-label':'Período anterior',onclick:()=>ir(-1)},'‹ Anterior'),h('label',{},P.tipo==='dia'?'Día ':P.tipo==='sem'?'Semana del día ':'Mes del día ',h('input',{type:'date',value:e.fecha,max:ultimo,onchange:ev=>{if(ev.target.value&&ev.target.value<=ultimo)e.fecha=ev.target.value;cambia();}})),
       h('button',{class:'btn',disabled:P.b>=ultimo,onclick:()=>ir(1)},'Siguiente ›'),h('button',{class:'btn btn-pri',disabled:!x,onclick:imprimir},'Descargar PDF'),h('button',{class:'btn',disabled:!x,onclick:()=>descargar(nom+'.xlsx',(dia?mdExcel:mpExcel)(x))},'Descargar Excel'),dia?h('button',{class:'btn','aria-pressed':String(!!e.completo),onclick:()=>{e.completo=!e.completo;pintar();}},e.completo?'Ver con gráficos':'Ver tabla completa'):null,dia?h('button',{class:'btn','aria-expanded':String(!!e.verMetas),onclick:()=>{e.verMetas=!e.verMetas;pintar();}},'Metas y saldos'):null),
       dia&&e.verMetas?(()=>{const campo=(k,t,tipo='number')=>h('label',{},t+' ',h('input',{type:tipo,value:MD_M[k],min:tipo==='number'?'0':null,max:tipo==='date'?ultimo:null,step:k==='fe'?'0.1':null,onchange:ev=>{MD_M[k]=ev.target.value;mdGuardar();cambia();}}));
         return h('div',{class:'panel'},h('h3',{},'Metas del día'),h('div',{class:'filtros'},campo('m3','Planta 3 (t)'),campo('m4','Planta 4 (t)'),campo('fe','Fe (%)')),h('h3',{},'Saldo inicial de las canchas'),h('div',{class:'filtros'},campo('b101','C-101 (t)'),campo('f101','al empezar el día','date')),h('div',{class:'filtros'},campo('bp4','Stock Planta 4 (t)'),campo('fp4','al empezar el día','date')),h('p',{class:'nota'},'Todo es opcional. Se recuerda solo en este equipo; si dejas algo en blanco, no se muestra.'));})():null,
-      e.cargando?h('p',{class:'vacio',role:'status'},'Cargando el CCM…'):e.error?h('div',{class:'vacio'},h('p',{role:'alert'},e.error),h('button',{class:'btn',onclick:()=>{e.rango='';cargar(P);}},'Reintentar')):x?informe(x,false):null);
+      e.cargando?h('p',{class:'vacio',role:'status'},'Cargando el CCM…'):e.error?h('div',{class:'vacio'},h('p',{role:'alert'},e.error),h('button',{class:'btn',onclick:()=>{e.rango='';cargar(P);}},'Reintentar')):x?[e.stkError?h('p',{class:'amb',role:'alert'},'No se pudo traer la hoja de stock del CCM: pueden faltar entradas y leyes de stock'+(dia?', y el saldo no se muestra':'')+'. '+e.stkError+' ',h('button',{class:'btn btn-mini',onclick:()=>{e.rango='';cargar(P);}},'Reintentar')):null,informe(x,false)]:null);
   };
   pintar();cargar(mpPeriodo(e.tipo,e.fecha,ultimo));
 }
@@ -2464,7 +2471,6 @@ function irProyecto(p) {
 /* ---------- Dashboard ---------- */
 const eD = { modo: 'general', mina: '', banco: '', proy: '', sp: '' };
 function vDashboard(z) {
- z.append(h('div',{class:'panel-cab'},h('button',{class:'btn btn-pri',onclick:()=>ir('saldo-poligonos')},'Minado y saldo por polígono'),h('button',{class:'btn',onclick:()=>ir('analisis-diario')},'Tonelaje y leyes RDP / CCM')));
   const zona = h('div', { style: { display: 'flex', flexDirection: 'column', gap: '1rem' } });
   /* El plano va al centro del tablero y sigue la misma selección de mina / banco / proyecto.
      Se crea una sola vez: al repintar, el nodo se mueve y conserva la topografía ya decodificada.
@@ -4262,7 +4268,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 181, APP_ETIQUETA = '12.61';
+const APP_VERSION = 182, APP_ETIQUETA = '12.62';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -5713,7 +5719,7 @@ function panelReconciliacionSemanal(){
    Dinámicos (C-101 y Stock Planta 4): saldo = inicial + entró − salió. Solo lectura: no guarda nada en la base. */
 const eCS={grupo:'mar',c:{mar:'',oxi:'',din:'C101'},estado:'',abierto:''};
 const CS_GRUPOS=[['mar','Marginales'],['oxi','Óxidos'],['din','Dinámicos']];
-const CS_EST={ok:['ok','Con plan'],sin:['mal','Sin plan'],eva:['amb','Evaluación (M6)'],falta:['amb','Planificado, no llegó'],nomod:['g','Sin modelo']};
+const CS_EST={ok:['ok','Planificado (GC)'],sin:['mal','No planificado (GC)'],eva:['amb','Evaluación (M6)'],falta:['amb','Planificado, no llegó'],nomod:['g','Sin modelo']};
 const csNom=s=>s.n.replace(/^C(?=\d)/,'C-');
 const csStocks=g=>STOCKPILES.filter(s=>!s.dinamica&&CN_MARGINALES.includes(s.c)===(g==='mar')).sort((a,b)=>CN_MARGINALES.indexOf(a.c)-CN_MARGINALES.indexOf(b.c)||a.n.localeCompare(b.n));
 const csNorm=v=>normalizarCodigoDestino(v);
@@ -5723,84 +5729,132 @@ function csCanchaPlan(b,mina){
   const d=destinoPlanBloque(b,mina),s=STOCKPILES.find(q=>!q.dinamica&&(q.rdp||[]).some(r=>destinoConciliacionPorMina(r,mina)===d));
   return s?s.c:'';
 }
+/* Antes del primer RDP de cada mina, lo que entró a los stocks sale del CCM (hoja EXTRACCION_MINA_5_&_22): toneladas y leyes.
+   Desde el primer RDP manda el RDP; así ningún día se cuenta dos veces. */
+const CSK={filas:null,salidas:null,cargando:false,error:'',espera:new Set()};
+function csCargarCCM(repintar){
+  if(CSK.filas||CSK.error||!conectado())return;
+  CSK.espera.add(repintar);if(CSK.cargando)return;CSK.cargando=true;
+  /* Salidas de los stocks dinámicos a planta de antes del RDP: hoja de extracción diaria del CCM. */
+  Promise.all([trPorTramos('am_stock_ccm_filas','2024-07-01',ymdIso(YMAX)),trPorTramos('am_ccm_filas','2024-07-01',psDia(ymdIso(YMIN),-1))]).then(([d,c])=>{CSK.salidas=(c||[]).filter(x=>csDinClave(x[1])).map(ccmFila);CSK.filas=(d||[]).map(x=>({fecha:x[0],mina:x[1],nivel:x[2],py:x[3],bloque:x[4],destino:x[5],ton:+x[6]||0,fe:x[7],feo:x[8],s:x[9],cu:x[10],zn:x[11],s100:x[12],sfes:x[13]}));})
+    .catch(e=>{CSK.error=mensajeError(e);}).finally(()=>{CSK.cargando=false;const L=[...CSK.espera];CSK.espera.clear();L.forEach(f=>f());});
+}
+const ccmFila=x=>({fecha:x[0],origen:x[1],ton:Number(x[5])||0,pobl_t:x[6],poal_t:x[7],fe_insitu_bl:x[8],fe_insitu_al:x[9],feo_insitu_bl:x[10],feo_insitu_al:x[11],s_cab:x[12],cu:x[13],zn:x[14],sfes:x[15]});
+const csMina=v=>{const m=adNorm(v);return m==='14A'?'22':m;};
+let csMemo={};
+function csPreviasDe(stk){
+  const ini=new Map();for(const r of filas){const m=csMina(String(D.proy[r[F.PROY]]||'').split('-')[0]);if(m&&!(ini.get(m)<=r[F.YMD]))ini.set(m,r[F.YMD]);}
+  return (stk||[]).filter(x=>x.ton>0&&isoYmd(x.fecha)<(ini.get(csMina(x.mina))||YMIN)).map(x=>{const py=String(x.py??'').trim();return {...x,y:isoYmd(x.fecha),cod:trCanchaClave(x.destino),proy:csMina(x.mina)+'-'+String(x.nivel??'').trim()+'-'+(/^\d$/.test(py)?'0'+py:py)};});
+}
+function csPrevias(){
+  if(csMemo.f!==filas||csMemo.k!==CSK.filas)csMemo={f:filas,k:CSK.filas,v:csPreviasDe(CSK.filas)};
+  return csMemo.v;
+}
+/* Stock dinámico al que entró una fila de esa hoja (CANCHA PLANTA 4 = Stock Planta 4). */
+const csDinPrevia=cod=>cod==='101'?'C101':['PLANTA4','STOCKPLANTA4','STOCKP4','STOCK4','280'].includes(cod)?'STOCKP4':'';
+/* Ley de cada fila del RDP que fue a stock: la misma de la Tabla RDP. */
+let csLeyMemo={};
+function csLeyes(){
+  if(!CCM101.ix||!CSK.filas)return null;
+  if(csLeyMemo.f===filas&&csLeyMemo.c===CCM101.filas&&csLeyMemo.k===CSK.filas&&csLeyMemo.n===CN.datos)return csLeyMemo.v;
+  const v=new Map();for(const {r,v:q} of trConstruir(YMIN,YMAX,CCM101.filas,CSK.filas)){if(q[12]!=='STOCK')continue;if(!v.has(r))v.set(r,[]);v.get(r).push({g:adBloque(q[9]),ton:Number(q[18])||0,fe:q[19],sfes:q[24]});}
+  csLeyMemo={f:filas,c:CCM101.filas,k:CSK.filas,n:CN.datos,v};return v;
+}
+const csAcu=()=>({fe:0,wf:0,sf:0,ws:0}),csMas=(a,ton,fe,sf)=>{if(adLeyValida(fe)){a.fe+=ton*Number(fe);a.wf+=ton;}if(adLeyValida(sf)){a.sf+=ton*Number(sf);a.ws+=ton;}},csL=a=>({fe:a.wf>0?a.fe/a.wf:null,sfes:a.ws>0?a.sf/a.ws:null,tFe:a.wf});
 function csDatos(s){
+  const claves=new Set((s.rdp||[]).map(trCanchaClave)),previas=csPrevias(),leyes=csLeyes(),tot=csAcu();
   const cod=new Set((s.rdp||[]).map(csNorm)),aqui=r=>!r.fuenteCCM&&cod.has(csNorm(D.destino[r[F.DESTINO]])),P=new Map();
-  const fila=(k,nombre)=>{if(!P.has(k))P.set(k,{k,nombre,plan:0,real:0,pf:0,pw:0,modelos:[],bl:new Map(),d:0,h:0,traspaso:false});return P.get(k);};
-  const bloque=(g,k)=>{if(!g.bl.has(k))g.bl.set(k,{k,plan:0,clase:'',fe:null,eva:false,aqui:0,otros:new Map()});return g.bl.get(k);};
+  const fila=(k,nombre)=>{if(!P.has(k))P.set(k,{k,nombre,plan:0,real:0,pf:0,pw:0,modelos:[],bl:new Map(),d:0,h:0,traspaso:false,ccm:0,ley:csAcu()});return P.get(k);};
+  const bloque=(g,k)=>{if(!g.bl.has(k))g.bl.set(k,{k,plan:0,clase:'',fe:null,eva:false,aqui:0,otros:new Map(),ley:csAcu()});return g.bl.get(k);};
   for(const r of filas){if(!aqui(r))continue;
     const de=D.cancha[r[F.CANCHA]],cp=String(D.proy[r[F.PROY]]||'').trim(),g=de?fila('>'+de,'Traspaso desde '+de):fila(cnClave(cp)||'?',cp||'Sin proyecto'),y=r[F.YMD];
     if(de)g.traspaso=true;g.real+=Number(r[F.TON])||0;g.d=g.d?Math.min(g.d,y):y;g.h=Math.max(g.h,y);
-    for(const p of bloquesDeFila(r))bloque(g,adBloque(p.g)||String(p.g||'')||'(sin bloque)').aqui+=p.ton;
+    const ly=leyes&&leyes.get(r)||[];for(const l of ly){csMas(g.ley,l.ton,l.fe,l.sfes);csMas(tot,l.ton,l.fe,l.sfes);}
+    for(const p of bloquesDeFila(r)){const gb=adBloque(p.g),x=bloque(g,gb||String(p.g||'')||'(sin bloque)');x.aqui+=p.ton;
+      const mios=ly.filter(l=>gb&&l.g===gb),de=mios.length?mios:ly,T=de.reduce((a,l)=>a+l.ton,0);for(const l of de)csMas(x.ley,T>0?p.ton*l.ton/T:0,l.fe,l.sfes);}
   }
-  for(const m of MODELOS){if(!m.proy)continue;const k=cnClave(m.proy),mina=partesModelo(m.codigo).mina,pl=m.bloques.filter(b=>csCanchaPlan(b,mina)===s.c);
-    if(!pl.length&&!P.has(k))continue;const g=fila(k,m.proy);g.modelos.push(m.codigo);
+  for(const x of previas){if(!claves.has(x.cod))continue;const g=fila(cnClave(x.proy),x.proy),b=bloque(g,adBloque(x.bloque)||'(sin bloque)');
+    g.real+=x.ton;g.ccm+=x.ton;g.d=g.d?Math.min(g.d,x.y):x.y;g.h=Math.max(g.h,x.y);b.aqui+=x.ton;for(const a of [g.ley,b.ley,tot])csMas(a,x.ton,x.fe,x.sfes);}
+  for(const m of MODELOS){const q=partesModelo(m.codigo),mina=q.mina,k=cnClave(m.proy||csMina(mina)+'-'+q.banco+'-'+String(Number(q.num)));
+    /* Modelo sin proyecto en el RDP: solo entra si el CCM anterior trae movimiento de ese proyecto. */
+    if(!m.proy&&!P.has(k))continue;const pl=m.bloques.filter(b=>csCanchaPlan(b,mina)===s.c);
+    if(!pl.length&&!P.has(k))continue;const g=fila(k,m.proy||k);g.modelos.push(m.codigo);if(!m.proy)g.sinRdp=true;
     for(const b of m.bloques){const x=bloque(g,adBloque(b.gb)||b.gb);x.clase=b.dest||'Sin destino';x.eva=esEvaluacion(b);x.fe=adLeyValida(b.fe)?Number(b.fe):null;
       if(pl.includes(b)){x.plan+=b.t;g.plan+=b.t;if(x.fe!=null){g.pf+=b.t*x.fe;g.pw+=b.t;}}}
     /* A dónde fue lo que el modelo mandaba a este stock. */
     if(pl.length)for(const r of oficialPorProyecto.get(m.proy)||[]){if(aqui(r))continue;const de=equivDe(r,mina);
       for(const p of bloquesDeFila(r)){const x=g.bl.get(adBloque(p.g));if(x&&x.plan>0)x.otros.set(de,(x.otros.get(de)||0)+p.ton);}}
+    if(pl.length)for(const v of previas){if(claves.has(v.cod)||cnClave(v.proy)!==k)continue;const x=g.bl.get(adBloque(v.bloque)),de=destinoConciliacionPorMina(v.cod,mina)||v.destino;if(x&&x.plan>0)x.otros.set(de,(x.otros.get(de)||0)+v.ton);}
   }
   const L=[...P.values()].map(g=>{const B=[...g.bl.values()].filter(b=>b.plan>0||b.aqui>0).sort((a,b)=>String(a.k).localeCompare(String(b.k)));
     const est=!g.modelos.length?'nomod':g.plan>0?(g.real>0?'ok':'falta'):B.length&&B.every(b=>b.eva)?'eva':'sin';
     return {...g,B,est,dif:g.plan>0?g.real-g.plan:null,fe:g.pw>0?g.pf/g.pw:null};}).sort((a,b)=>Math.max(b.real,b.plan)-Math.max(a.real,a.plan));
   const sum=(e,c)=>L.filter(g=>e.includes(g.est)).reduce((a,g)=>a+g[c],0);
-  return {s,L,plan:sum(['ok','falta'],'plan'),con:sum(['ok'],'real'),sin:sum(['sin'],'real'),eva:sum(['eva'],'real'),nomod:sum(['nomod'],'real'),total:L.reduce((a,g)=>a+g.real,0),falta:sum(['falta'],'plan')};
+  return {s,L,ley:csL(tot),ccm:L.reduce((a,g)=>a+g.ccm,0),d:Math.min(...L.filter(g=>g.d).map(g=>g.d)),h:Math.max(0,...L.map(g=>g.h)),plan:sum(['ok','falta'],'plan'),con:sum(['ok'],'real'),sin:sum(['sin'],'real'),eva:sum(['eva'],'real'),nomod:sum(['nomod'],'real'),total:L.reduce((a,g)=>a+g.real,0),falta:sum(['falta'],'plan')};
 }
 /* Dinámicos: entradas del RDP y salidas (a planta con el CCM; a otra cancha con el RDP), mes por mes. */
 const CS_DIN=[['C101','C-101','b101','f101'],['STOCKP4','Stock Planta 4','bp4','fp4']];
 const csDinClave=v=>{const k=csNorm(v);return k==='101'||k==='C101'?'C101':['STOCKP4','STOCK4','C4','PQ4','CPQ4'].includes(k)?'STOCKP4':'';};
 function csDinamico(id){
-  const [,nom,kb,kf]=CS_DIN.find(q=>q[0]===id),M=new Map(),P=new Map(),A=new Map(),mes=iso=>{const k=iso.slice(0,7);if(!M.has(k))M.set(k,{k,e:0,s:0,e1:0,s1:0});return M.get(k);};
-  const base=mdNum(MD_M[kb]),f=MD_M[kf]||'',vale=base!=null&&!!f;let ent=0,sal=0;
+  const [,nom,kb,kf]=CS_DIN.find(q=>q[0]===id),M=new Map(),P=new Map(),A=new Map(),mes=iso=>{const k=iso.slice(0,7);if(!M.has(k))M.set(k,{k,e:0,s:0,e1:0,s1:0,le:csAcu(),ls:csAcu()});return M.get(k);};
+  const base=mdNum(MD_M[kb]),f=MD_M[kf]||'',vale=base!=null&&!!f,leyes=csLeyes(),le=csAcu(),ls=csAcu();let ent=0,sal=0,ccmE=0,ccmS=0,antes=0;
+  const ley=(m,q,ton,fe,sf)=>{csMas(m[q],ton,fe,sf);csMas(q==='le'?le:ls,ton,fe,sf);},sale=(m,c)=>{for(const [t0,v] of [[c.pobl_t,c.fe_insitu_bl],[c.poal_t,c.fe_insitu_al]])if(Number(t0)>0)ley(m,'ls',Number(t0),v,null);ley(m,'ls',c.ton,null,c.sfes);};
+  /* Antes del RDP: entradas de la hoja de stock del CCM y salidas a planta del CCM, desde el primer mes con entradas registradas. */
+  const prev=csPrevias().filter(x=>csDinPrevia(x.cod)===id),ini=prev.length?prev.map(x=>x.fecha).sort()[0].slice(0,8)+'01':'';
+  for(const x of prev){const m=mes(x.fecha),g=P.get(x.proy)||{n:x.proy,ton:0,d:x.y,h:x.y};m.e+=x.ton;ent+=x.ton;ccmE+=x.ton;if(vale&&x.fecha>=f)m.e1+=x.ton;g.ton+=x.ton;g.d=Math.min(g.d,x.y);g.h=Math.max(g.h,x.y);P.set(x.proy,g);ley(m,'le',x.ton,x.fe,x.sfes);}
+  for(const c of CSK.salidas||[]){if(csDinClave(c.origen)!==id||!(c.ton>0))continue;if(!ini||c.fecha<ini){antes+=c.ton;continue;}
+    const m=mes(c.fecha),a='Planta '+(id==='C101'?'3':'4');m.s+=c.ton;sal+=c.ton;ccmS+=c.ton;if(vale&&c.fecha>=f)m.s1+=c.ton;A.set(a,(A.get(a)||0)+c.ton);sale(m,c);}
+  for(const c of CCM101.filas||[])if(csDinClave(c.origen)===id&&c.fecha>=ymdIso(YMIN)&&c.fecha<=ymdIso(YMAX)&&Number(c.ton)>0)sale(mes(c.fecha),{...c,ton:Number(c.ton)});
   for(const r of filasOficiales){const y=r[F.YMD],ton=Number(r[F.TON])||0;if(y<YMIN||y>YMAX||!ton)continue;const iso=ymdIso(y),can=D.cancha[r[F.CANCHA]]||'',or=csDinClave(can)||(can?'':csDinClave(D.origen[r[F.ORIGEN]]));
     if(or===id){const m=mes(iso),a=destTipoR(r)==='planta'?'Planta '+D.destino[r[F.DESTINO]]:'Destino '+D.destino[r[F.DESTINO]];m.s+=ton;sal+=ton;if(vale&&iso>=f)m.s1+=ton;A.set(a,(A.get(a)||0)+ton);}
-    else if(!r.fuenteCCM&&csDinClave(D.destino[r[F.DESTINO]])===id){const m=mes(iso),p=can?'Traspaso desde '+can:String(D.proy[r[F.PROY]]||'').trim()||'Sin proyecto',g=P.get(p)||{n:p,ton:0,d:y,h:y};m.e+=ton;ent+=ton;if(vale&&iso>=f)m.e1+=ton;g.ton+=ton;g.d=Math.min(g.d,y);g.h=Math.max(g.h,y);P.set(p,g);}
+    else if(!r.fuenteCCM&&csDinClave(D.destino[r[F.DESTINO]])===id){const m=mes(iso),p=can?'Traspaso desde '+can:String(D.proy[r[F.PROY]]||'').trim()||'Sin proyecto',g=P.get(p)||{n:p,ton:0,d:y,h:y};for(const l of leyes&&leyes.get(r)||[])ley(m,'le',l.ton,l.fe,l.sfes);m.e+=ton;ent+=ton;if(vale&&iso>=f)m.e1+=ton;g.ton+=ton;g.d=Math.min(g.d,y);g.h=Math.max(g.h,y);P.set(p,g);}
   }
   let q=base;const meses=[...M.values()].sort((a,b)=>a.k.localeCompare(b.k)).map(m=>{if(!vale||m.k<f.slice(0,7))return {...m,queda:null};q+=m.e1-m.s1;return {...m,queda:q};});
-  return {id,nom,kb,kf,base,f,vale,ent,sal,queda:vale?q:null,meses,proy:[...P.values()].sort((a,b)=>b.ton-a.ton),a:[...A].sort((a,b)=>b[1]-a[1])};
+  return {id,nom,kb,kf,base,f,vale,ent,sal,ccmE,ccmS,antes,ini,le:csL(le),ls:csL(ls),queda:vale?q:null,meses,proy:[...P.values()].sort((a,b)=>b.ton-a.ton),a:[...A].sort((a,b)=>b[1]-a[1])};
 }
 function panelConciliacionStock(alRevisar){
   const nodo=h('div',{style:{display:'flex',flexDirection:'column',gap:'1rem'}}),T=v=>v>0?n(v):'–',P=(a,b)=>b>0?(a/b*100).toFixed(1)+' %':'–',S=v=>(v>0?'+':v<0?'−':'')+n(Math.abs(v)),py=k=>k+(k===1?' proyecto':' proyectos');
   const th=(L,m=1)=>h('thead',{},h('tr',{},L.map((c,i)=>h('th',{class:i>=m?'num':''},c)))),kpi=(a,b,c,mal)=>h('div',{class:'kpi-simple'},h('span',{},a),h('strong',{style:mal?{color:'var(--mal)'}:null},b),h('small',{},c));
   const botones=(L,v,al,et)=>h('nav',{class:'filtros','aria-label':et},L.map(([k,x])=>h('button',{class:'btn'+(k===v?' btn-pri':''),'aria-pressed':String(k===v),onclick:()=>al(k)},x)));
-  const nd=ymdTxt(YMIN)+' – '+ymdTxt(YMAX);
+  const nd=ymdTxt(YMIN)+' – '+ymdTxt(YMAX),lf=(v,d=2)=>CCM101.cargando||CSK.cargando?'…':v==null?'–':v.toFixed(d);
   function plan(){
     const X=csStocks(eCS.grupo).map(csDatos);if(!X.length)return h('p',{class:'vacio'},'No hay canchas en este grupo.');
     if(!X.some(x=>x.s.c===eCS.c[eCS.grupo]))eCS.c[eCS.grupo]=X[0].s.c;
     const x=X.find(q=>q.s.c===eCS.c[eCS.grupo]),nom=csNom(x.s),elegir=c=>{eCS.c[eCS.grupo]=c;eCS.estado='';eCS.abierto='';pintar();};
     const cuenta=e=>x.L.filter(g=>g.est===e).length,V=x.L.filter(g=>!eCS.estado||g.est===eCS.estado);
-    const detalle=g=>h('tr',{},h('td',{colspan:7},h('table',{},th(['Bloque','Clase del modelo','Plan (t)','Fe %','Llegó (t)','Fue a otro destino (t)'],2),
-      h('tbody',{},g.B.map(b=>h('tr',{},h('td',{class:'mono'},h('b',{},b.k)),h('td',{},b.clase||(b.k==='A*'||b.k==='(sin bloque)'?'Sin designar':g.modelos.length?'No está en el modelo':'Sin modelo')),h('td',{class:'num'},T(b.plan)),h('td',{class:'num'},b.fe!=null?b.fe.toFixed(2):'–'),h('td',{class:'num'},T(b.aqui)),
+    const detalle=g=>h('tr',{},h('td',{colspan:9},h('table',{},th(['Bloque','Clase del modelo','Planificado (GC) (t)','Fe % GC','Extraído a este stock (t)','Fe %','S/FeS','Fue a otro destino (t)'],2),
+      h('tbody',{},g.B.map(b=>h('tr',{},h('td',{class:'mono'},h('b',{},b.k)),h('td',{},b.clase||(b.k==='A*'||b.k==='(sin bloque)'?'Sin designar':g.modelos.length?'No está en el modelo':'Sin modelo')),h('td',{class:'num'},T(b.plan)),h('td',{class:'num'},b.fe!=null?b.fe.toFixed(2):'–'),h('td',{class:'num'},T(b.aqui)),h('td',{class:'num'},lf(csL(b.ley).fe)),h('td',{class:'num'},lf(csL(b.ley).sfes)),
         h('td',{class:'num'},b.otros.size?[...b.otros].sort((p,q)=>q[1]-p[1]).map(([k,v])=>h('div',{},k+' · '+n(v))):'–'))))),
-      g.modelos.length?h('p',{style:{marginTop:'.5rem'}},h('button',{class:'btn btn-mini',onclick:()=>alRevisar(g.modelos[0])},'Ver el proyecto completo')):null));
-    const excel=()=>descargar('Conciliacion_stock_'+x.s.n.replace(/\W+/g,'_')+'_'+ymdIso(YMAX)+'.xlsx',libroAlimentacion(['Stock','Proyecto','Estado','Bloque','Clase del modelo','Plan al stock (t)','Fe plan %','Llegó al stock (t)','Diferencia (t)','Fue a otro destino (t)','Detalle de otros destinos'],
-      x.L.flatMap(g=>[[nom,g.nombre,CS_EST[g.est][1],'TOTAL','',g.plan||'',g.fe==null?'':Math.round(g.fe*100)/100,g.real,g.dif==null?'':g.dif,'',''],...g.B.map(b=>[nom,g.nombre,CS_EST[g.est][1],b.k,b.clase,b.plan||'',b.fe==null?'':b.fe,b.aqui||'',b.plan>0?b.aqui-b.plan:'',[...b.otros.values()].reduce((p,q)=>p+q,0)||'',[...b.otros].map(([k,v])=>k+': '+t(v)).join(' · ')])]),nom+' · llegadas del RDP '+nd,{titulo:'CONCILIACIÓN POR STOCK'}));
-    return [h('section',{class:'panel'},h('div',{class:'panel-cab'},h('h3',{},'Resumen en toneladas'),h('span',{class:'nota'},'toca un stock para ver sus proyectos')),
-        h('div',{class:'tabla-caja'},h('table',{},th(['Stock','Plan','Llegó con plan','Cumple','Sin plan','Evaluación','Sin modelo','Total llegó']),
-          h('tbody',{},X.map(q=>h('tr',{class:q===x?'conc-sel':null},h('td',{},h('button',{class:'btn btn-mini'+(q===x?' btn-pri':''),'aria-pressed':String(q===x),onclick:()=>elegir(q.s.c)},csNom(q.s))),h('td',{class:'num'},T(q.plan)),h('td',{class:'num'},T(q.con)),h('td',{class:'num'},P(q.con,q.plan)),h('td',{class:'num'},T(q.sin)),h('td',{class:'num'},T(q.eva)),h('td',{class:'num'},T(q.nomod)),h('td',{class:'num'},h('b',{},T(q.total))))))))),
-      h('div',{class:'kpis',style:{gridTemplateColumns:'repeat(auto-fit, minmax(170px, 1fr))'}},kpi('Plan a '+nom,n(x.plan)+' t',py(cuenta('ok')+cuenta('falta'))),kpi('Llegó con plan',n(x.con)+' t',P(x.con,x.plan)+' del plan'),kpi('Diferencia',S(x.con-x.plan)+' t','llegó con plan − plan',x.con<x.plan),
-        kpi('Llegó sin plan',n(x.sin)+' t',py(cuenta('sin')),x.sin>0),kpi('Evaluación (M6)',n(x.eva)+' t','puede ir a cualquier destino · '+py(cuenta('eva'))),kpi('Planificado, no llegó',n(x.falta)+' t',py(cuenta('falta')))),
+      g.ccm>0?h('p',{class:'nota',style:{marginTop:'.4rem'}},n(g.ccm)+' t son del CCM, de antes del RDP.'):null,g.modelos.length&&!g.sinRdp?h('p',{style:{marginTop:'.5rem'}},h('button',{class:'btn btn-mini',onclick:()=>alRevisar(g.modelos[0])},'Ver el proyecto completo')):null));
+    const r2=v=>v==null?'':Math.round(v*100)/100,excel=()=>descargar('Conciliacion_stock_'+x.s.n.replace(/\W+/g,'_')+'_'+ymdIso(YMAX)+'.xlsx',libroAlimentacion(['Stock','Proyecto','Estado','Bloque','Clase del modelo','Planificado GC al stock (t)','Fe GC %','Extraído al stock (t)','Diferencia (t)','Fue a otro destino (t)','Detalle de otros destinos','Fe % extraído','S/FeS extraído','Del CCM, antes del RDP (t)'],
+      x.L.flatMap(g=>[[nom,g.nombre,CS_EST[g.est][1],'TOTAL','',g.plan||'',g.fe==null?'':Math.round(g.fe*100)/100,g.real,g.dif==null?'':g.dif,'','',r2(csL(g.ley).fe),r2(csL(g.ley).sfes),g.ccm||''],...g.B.map(b=>[nom,g.nombre,CS_EST[g.est][1],b.k,b.clase,b.plan||'',b.fe==null?'':b.fe,b.aqui||'',b.plan>0?b.aqui-b.plan:'',[...b.otros.values()].reduce((p,q)=>p+q,0)||'',[...b.otros].map(([k,v])=>k+': '+t(v)).join(' · '),r2(csL(b.ley).fe),r2(csL(b.ley).sfes),''])]),nom+' · RDP '+nd+(x.ccm>0?' · antes, CCM desde '+ymdTxt(x.d):''),{titulo:'CONCILIACIÓN POR STOCK'}));
+    return [h('section',{class:'panel'},h('div',{class:'panel-cab'},h('h3',{},'Resumen en toneladas',h('span',{class:'nota',style:{fontWeight:'400'}},' · hasta el '+ymdTxt(YMAX)+' · RDP; antes del RDP, CCM')),h('span',{class:'nota'},'toca un stock para ver sus proyectos')),
+        h('div',{class:'tabla-caja'},h('table',{},th(['Stock','Planificado (GC)','Extraído','% Cumplimiento','No planificado (GC)','Evaluación (M6)','Sin modelo','Total al stock','Fe %','S/FeS','Desde']),
+          h('tbody',{},X.map(q=>h('tr',{class:q===x?'conc-sel':null},h('td',{},h('button',{class:'btn btn-mini'+(q===x?' btn-pri':''),'aria-pressed':String(q===x),onclick:()=>elegir(q.s.c)},csNom(q.s))),h('td',{class:'num'},T(q.plan)),h('td',{class:'num'},T(q.con)),h('td',{class:'num'},P(q.con,q.plan)),h('td',{class:'num'},T(q.sin)),h('td',{class:'num'},T(q.eva)),h('td',{class:'num'},T(q.nomod)),h('td',{class:'num'},h('b',{},T(q.total))),h('td',{class:'num'},lf(q.ley.fe)),h('td',{class:'num'},lf(q.ley.sfes)),h('td',{class:'num'},Number.isFinite(q.d)?ymdTxt(q.d):'–'))))))),
+      h('div',{class:'kpis',style:{gridTemplateColumns:'repeat(auto-fit, minmax(170px, 1fr))'}},kpi('Planificado (GC) a '+nom,n(x.plan)+' t',py(cuenta('ok')+cuenta('falta'))),kpi('Extraído',n(x.con)+' t',P(x.con,x.plan)+' de lo planificado'),kpi('Diferencia',S(x.con-x.plan)+' t','extraído − planificado',x.con<x.plan),
+        kpi('No planificado (GC)',n(x.sin)+' t',py(cuenta('sin')),x.sin>0),kpi('Evaluación (M6)',n(x.eva)+' t','puede ir a cualquier destino · '+py(cuenta('eva'))),kpi('Planificado, no llegó',n(x.falta)+' t',py(cuenta('falta')))),
       h('section',{class:'panel'},h('div',{class:'panel-cab'},h('h3',{},'Proyectos · '+nom),h('div',{class:'filtros'},h('label',{},'Estado ',h('select',{onchange:ev=>{eCS.estado=ev.target.value;pintar();}},h('option',{value:''},'Todos ('+x.L.length+')'),Object.entries(CS_EST).filter(([k])=>cuenta(k)).map(([k,v])=>h('option',{value:k,selected:eCS.estado===k},v[1]+' ('+cuenta(k)+')')))),h('button',{class:'btn',onclick:excel},'Descargar Excel'))),
-        V.length?h('div',{class:'tabla-caja'},h('table',{},h('thead',{},h('tr',{},['Proyecto','Estado','Plan (t)','Llegó (t)','Diferencia','Cumple','Última'].map((c,i)=>h('th',{class:i>=2?'num':''},c)))),
+        V.length?h('div',{class:'tabla-caja'},h('table',{},h('thead',{},h('tr',{},['Proyecto','Estado','Planificado (GC) (t)','Extraído (t)','Fe %','S/FeS','Diferencia','% Cumplimiento','Última'].map((c,i)=>h('th',{class:i>=2?'num':''},c)))),
           h('tbody',{},V.flatMap(g=>[h('tr',{class:eCS.abierto===g.k?'conc-sel':null},h('td',{},h('button',{class:'btn btn-mini','aria-expanded':String(eCS.abierto===g.k),onclick:()=>{eCS.abierto=eCS.abierto===g.k?'':g.k;pintar();}},(eCS.abierto===g.k?'▾ ':'▸ ')+g.nombre),!g.traspaso&&cierreDe(g.nombre)?h('div',{class:'nota'},'cerrado'):null),
-            h('td',{},g.traspaso?h('span',{class:'pill c'},'Traspaso'):h('span',{class:'pill '+CS_EST[g.est][0]},CS_EST[g.est][1])),h('td',{class:'num'},T(g.plan)),h('td',{class:'num'},T(g.real)),h('td',{class:'num '+(g.dif<0?'neg':'pos')},g.dif==null?'–':S(g.dif)),h('td',{class:'num'},P(g.real,g.plan)),h('td',{class:'num'},g.h?ymdTxt(g.h):'–')),eCS.abierto===g.k?detalle(g):null]).filter(Boolean)))):h('p',{class:'vacio'},'No hay proyectos con ese estado.'),
-        h('p',{class:'nota',style:{marginTop:'.6rem'}},'Llegadas: RDP del '+nd+'. El plan es el total del modelo: si un proyecto empezó antes de esa fecha, lo anterior no está contado. "Sin plan" = el modelo no manda ningún bloque del proyecto a este stock. "Sin modelo" = no hay plan con qué comparar.'))];
+            h('td',{},g.traspaso?h('span',{class:'pill c'},'Traspaso'):h('span',{class:'pill '+CS_EST[g.est][0]},CS_EST[g.est][1])),h('td',{class:'num'},T(g.plan)),h('td',{class:'num'},T(g.real)),h('td',{class:'num'},lf(csL(g.ley).fe)),h('td',{class:'num'},lf(csL(g.ley).sfes)),h('td',{class:'num '+(g.dif<0?'neg':'pos')},g.dif==null?'–':S(g.dif)),h('td',{class:'num'},P(g.real,g.plan)),h('td',{class:'num'},g.h?ymdTxt(g.h):'–')),eCS.abierto===g.k?detalle(g):null]).filter(Boolean)))):h('p',{class:'vacio'},'No hay proyectos con ese estado.'),
+        h('p',{class:'nota',style:{marginTop:'.6rem'}},'Planificado (GC) = bloques que el grade control manda a este stock. Extraído = todo lo que llegó aquí, de los proyectos con bloques planificados para este stock. Toneladas y ley: RDP del '+nd+' con la ley de la Tabla; antes del primer RDP de cada mina, la hoja de stock del CCM'+(x.ccm>0?' ('+n(x.ccm)+' t en '+nom+')':'')+'. Fe y S/FeS son de todo lo que llegó. "No planificado (GC)" = llegó aquí, pero el modelo no manda ningún bloque del proyecto a este stock. "Sin modelo" = no hay plan con qué comparar.'))];
   }
   function dinamico(){
-    const X=CS_DIN.map(q=>csDinamico(q[0])),x=X.find(q=>q.id===eCS.c.din)||X[0];
+    const X=CS_DIN.map(q=>csDinamico(q[0])),x=X.find(q=>q.id===eCS.c.din)||X[0],rg=(x.ini?ymdTxt(isoYmd(x.ini)):ymdTxt(YMIN))+' – '+ymdTxt(YMAX);
     const campo=(k,tx,tipo)=>h('label',{},tx+' ',h('input',{type:tipo,value:MD_M[k],min:tipo==='number'?'0':null,max:tipo==='date'?ymdIso(YMAX):null,onchange:ev=>{MD_M[k]=ev.target.value;mdGuardar();pintar();}}));
-    const mesN=k=>MP_MES[Number(k.slice(5))-1]+' '+k.slice(0,4),excel=()=>descargar('Saldo_'+x.id+'_'+ymdIso(YMAX)+'.xlsx',libroAlimentacion(['Sección','Detalle','Entró (t)','Salió (t)','Cambio (t)','Queda (t)'],
-      [...x.meses.map(m=>['Por mes',mesN(m.k),m.e,m.s,m.e-m.s,m.queda==null?'':m.queda]),...x.proy.map(p=>['Proyecto que entró',p.n,p.ton,'','','']),...x.a.map(([k,v])=>['Destino de salida',k,'',v,'',''])],x.nom+' · '+nd+(x.vale?' · saldo inicial '+t(x.base)+' t al '+x.f:' · sin saldo inicial'),{titulo:'CONTROL DE STOCK DINÁMICO'}));
+    const mesN=k=>MP_MES[Number(k.slice(5))-1]+' '+k.slice(0,4),excel=()=>descargar('Saldo_'+x.id+'_'+ymdIso(YMAX)+'.xlsx',libroAlimentacion(['Sección','Detalle','Entró (t)','Salió (t)','Cambio (t)','Queda (t)','Fe % entró','S/FeS entró','Fe % salió','S/FeS salió'],
+      [...x.meses.map(m=>['Por mes',mesN(m.k),m.e,m.s,m.e-m.s,m.queda==null?'':m.queda,...[csL(m.le).fe,csL(m.le).sfes,csL(m.ls).fe,csL(m.ls).sfes].map(v=>v==null?'':Math.round(v*100)/100)]),...x.proy.map(p=>['Proyecto que entró',p.n,p.ton,'','','','','','','']),...x.a.map(([k,v])=>['Destino de salida',k,'',v,'','','','','',''])],x.nom+' · '+rg+(x.vale?' · saldo inicial '+t(x.base)+' t al '+x.f:' · sin saldo inicial'),{titulo:'CONTROL DE STOCK DINÁMICO'}));
     return [botones(X.map(q=>[q.id,q.nom]),x.id,k=>{eCS.c.din=k;pintar();},'Stock dinámico'),
-      h('div',{class:'kpis',style:{gridTemplateColumns:'repeat(auto-fit, minmax(170px, 1fr))'}},kpi('Entró',n(x.ent)+' t',x.proy.length+' orígenes · RDP'),kpi('Salió',n(x.sal)+' t','a planta: CCM'),kpi('Cambio',S(x.ent-x.sal)+' t',nd,x.ent<x.sal),
+      h('div',{class:'kpis',style:{gridTemplateColumns:'repeat(auto-fit, minmax(170px, 1fr))'}},kpi('Entró',n(x.ent)+' t','Fe '+lf(x.le.fe)+' · S/FeS '+lf(x.le.sfes)+' · '+x.proy.length+' orígenes'),kpi('Salió',n(x.sal)+' t','Fe '+lf(x.ls.fe)+' · S/FeS '+lf(x.ls.sfes)+' · a planta: CCM'),kpi('Cambio',S(x.ent-x.sal)+' t',rg,x.ent<x.sal),
         kpi('Queda',x.vale?n(x.queda)+' t':'—',x.vale?'desde el saldo del '+x.f:'falta el saldo inicial',x.vale&&x.queda<0)),
       x.vale&&x.queda<0?h('p',{class:'amb'},'El saldo sale negativo: revisa el saldo inicial y su fecha.'):null,
       h('section',{class:'panel'},h('h3',{},'Saldo inicial de '+x.nom),h('div',{class:'filtros'},campo(x.kb,'Toneladas','number'),campo(x.kf,'Al empezar el día','date')),h('p',{class:'nota'},'Es el mismo de «Metas y saldos» del reporte diario. Se guarda solo en este equipo.')),
-      h('div',{class:'conc-1p'},h('section',{class:'panel'},h('div',{class:'panel-cab'},h('h3',{},'Mes por mes'),h('button',{class:'btn',onclick:excel},'Descargar Excel')),h('div',{class:'tabla-caja'},h('table',{},th(['Mes','Entró (t)','Salió (t)','Cambio (t)','Queda (t)']),h('tbody',{},x.meses.map(m=>h('tr',{},h('td',{},mesN(m.k)),h('td',{class:'num'},T(m.e)),h('td',{class:'num'},T(m.s)),h('td',{class:'num '+(m.e<m.s?'neg':'pos')},S(m.e-m.s)),h('td',{class:'num'},m.queda==null?'–':h('b',{},n(m.queda)))))))),
-          x.a.length?h('p',{class:'nota',style:{marginTop:'.6rem'}},'Salió a: '+x.a.map(([k,v])=>k+' '+n(v)+' t').join(' · ')+'.'):null),
+      h('div',{class:'conc-1p'},h('section',{class:'panel'},h('div',{class:'panel-cab'},h('h3',{},'Mes por mes'),h('button',{class:'btn',onclick:excel},'Descargar Excel')),h('div',{class:'tabla-caja'},h('table',{},th(['Mes','Entró (t)','Fe %','Salió (t)','Fe %','Cambio (t)','Queda (t)']),h('tbody',{},x.meses.map(m=>h('tr',{},h('td',{},mesN(m.k)),h('td',{class:'num'},T(m.e)),h('td',{class:'num'},lf(csL(m.le).fe)),h('td',{class:'num'},T(m.s)),h('td',{class:'num'},lf(csL(m.ls).fe)),h('td',{class:'num '+(m.e<m.s?'neg':'pos')},S(m.e-m.s)),h('td',{class:'num'},m.queda==null?'–':h('b',{},n(m.queda)))))))),
+          x.a.length?h('p',{class:'nota',style:{marginTop:'.6rem'}},'Salió a: '+x.a.map(([k,v])=>k+' '+n(v)+' t').join(' · ')+'.'):null,
+          h('p',{class:'nota'},'Entradas: RDP; antes del RDP, la hoja de stock del CCM ('+n(x.ccmE)+' t). Salidas a planta: CCM. Fe in situ.'+(x.antes>0?' No se cuentan '+n(x.antes)+' t que salieron antes de '+ymdTxt(isoYmd(x.ini||ymdIso(YMIN)))+', porque de esas fechas no hay entradas registradas.':''))),
         h('section',{class:'panel'},h('h3',{},'De qué proyectos entró'),x.proy.length?h('div',{class:'tabla-caja',style:{maxHeight:'28rem',overflowY:'auto'}},h('table',{},th(['Proyecto','Toneladas','%','Primera','Última']),h('tbody',{},x.proy.map(p=>h('tr',{},h('td',{},p.n),h('td',{class:'num'},n(p.ton)),h('td',{class:'num'},P(p.ton,x.ent)),h('td',{class:'num'},ymdTxt(p.d)),h('td',{class:'num'},ymdTxt(p.h))))))):h('p',{class:'vacio'},'Sin entradas.')))].filter(Boolean);
   }
-  function pintar(){cargarCCM101(filas,pintar);reemplazar(nodo,avisoCCM101(filas,pintar),botones(CS_GRUPOS,eCS.grupo,k=>{eCS.grupo=k;eCS.estado='';eCS.abierto='';pintar();},'Tipo de stock'),eCS.grupo==='din'?dinamico():plan());}
+  function pintar(){cargarCCM101(filas,pintar);csCargarCCM(pintar);reemplazar(nodo,avisoCCM101(filas,pintar),CSK.error?h('p',{class:'amb',role:'alert'},'No se pudo traer la hoja de stock del CCM: falta lo de antes del RDP. '+CSK.error+' ',h('button',{class:'btn btn-mini',onclick:()=>{CSK.error='';pintar();}},'Reintentar')):null,botones(CS_GRUPOS,eCS.grupo,k=>{eCS.grupo=k;eCS.estado='';eCS.abierto='';pintar();},'Tipo de stock'),eCS.grupo==='din'?dinamico():plan());}
   pintar();return nodo;
 }
 let pestanaConciliacion = 'proyecto';
@@ -6186,12 +6240,14 @@ const CN_BOT='BOTADERO';
 const CN_LEY_DESM={fe:14.26,feo:3.04,s:0.92,cu:0.076,zn:0.067,fuente:'Ley común de desmonte: promedio grade control (Fe < 20 %)'};
 const cnEsA=r=>!D.cancha[r[F.CANCHA]]&&!adBloque(D.bloque[r[F.BLOQUE]]);
 function cnFilasBotadero(){return filas.filter(r=>cnEsA(r)&&D.proy[r[F.PROY]]&&destTipoR(r)==='botadero');}
+/* Completo = con ley y con bloque. pend: sin ley ni bloque; sinBl: ya tiene ley, le falta el bloque (porLey: toneladas de cada ley). */
 function cnBotaderoPendiente(L){
-  let pend=0,primera='';const asig=cnAsignacionFilas();
+  let pend=0,primera='',sinBl=0;const porLey=new Map();const asig=cnAsignacionFilas();
   for(const r of L){if(!cnEsA(r)||destTipoR(r)!=='botadero')continue;const pz=asig.get(r);
     const sin=pz?pz.filter(p=>!p.ley).reduce((a,p)=>a+p.ton,0):Number(r[F.TON])||0;
+    for(const p of pz||[])if(p.ley&&!(p.ley.bloques||[]).length){sinBl+=p.ton;porLey.set(p.ley,(porLey.get(p.ley)||0)+p.ton);}
     if(sin>1e-6){pend+=sin;const f=ymdIso(r[F.YMD]);if(!primera||f<primera)primera=f;}}
-  return {pend,primera};
+  return {pend,primera,sinBl,porLey};
 }
 /* Cambiar o quitar algo ya asignado se pregunta dos veces. Todos los guardados de Stockpiles y Conciliación pasan por aquí. */
 function cnPreguntar(pasos){
@@ -6289,6 +6345,20 @@ async function cnAnularLey(o,directo){
   return rpc('am_cancha_ley_anular',o);
 }
 const cnListo=txt=>h('span',{class:'pill ok'},'✓ '+txt);
+const cnTxtLeySin=porLey=>[...porLey.keys()].every(l=>l.fuente===CN_LEY_DESM.fuente)?'con ley común':'con ley';
+/* Pone bloque a lo que ya tiene ley: la ley no cambia. Quita la ley suelta y la guarda otra vez, una parte por bloque;
+   lo que no se reparte vuelve a quedar con su ley y sin bloque. */
+async function cnBloqueALey(m,porLey,reparto){
+  const r3=v=>Math.round(v*1000)/1000,cola=reparto.map(([g,v])=>({g,v})),L=[...porLey].sort((a,b)=>(a[0].id||0)-(b[0].id||0)),nuevos=[];
+  if(L.some(([l])=>l.parte==null))throw new Error('Esta ley rige por fecha: quítala y vuelve a asignarla con su bloque.');
+  cnValidarBloques({proyecto:m.proy,bloques:cola.map(q=>q.g)});
+  for(const [l,ton] of L){let queda=ton;const pon=(g,v)=>nuevos.push({cancha:CN_BOT,proyecto:l.proyecto,desde:l.desde,origen:'manual',...Object.fromEntries(CN_LEYES.map(([k])=>[k,l[k]??null])),sfes:l.sfes??null,parte:r3(v),fuente:l.fuente+(g?' · tonelaje al bloque '+g:''),...(g?{bloques:[g]}:{})});
+    while(queda>0.0005&&cola.length){const q=cola[0],v=Math.min(q.v,queda);if(v>0.0005)pon(q.g,v);q.v-=v;queda-=v;if(q.v<=0.0005)cola.shift();}
+    if(queda>0.0005)pon('',queda);}
+  if(!await cnPreguntar([{titulo:'¿Poner bloque al desmonte de '+m.proy+'?',lineas:[reparto.map(([g,v])=>'Bloque '+g+': '+t(v)+' t').join(' · '),'La ley no cambia: '+L.map(([l])=>'Fe '+cnFmt(l.fe,2)).join(' y ')+'.'],si:'Sí, guardar'}]))throw cnCancelado();
+  try{for(const [l] of L)await rpc('am_cancha_ley_anular',{p_id:l.id});for(const p of nuevos)await rpc('am_cancha_ley_guardar',{p});}
+  catch(err){try{CN.datos=await rpc('am_canchas');}catch(_){}throw new Error('No se terminó de guardar: '+mensajeError(err).replace(/\.?$/,'.')+' Lo que falte aparece como pendiente para asignarlo otra vez.');}
+}
 /* Propuesta de botadero: solo si el proyecto tiene UN bloque con destino Botadero. Nunca se guarda sola: el usuario acepta.
    Si con eso el bloque pasa del 110 % de su modelo, no se ofrece aceptar de un clic: hay que revisarlo. */
 function cnPropuestaBot(proy,pend){
@@ -6307,7 +6377,8 @@ async function cnAceptarBot(q,pend,primera){
 }
 function panelBotadero(m,L,repintar){
   if(!m.proy||!CN.datos)return null;
-  const {pend,primera}=cnBotaderoPendiente(L);
+  /* Primero lo que no tiene ley; cuando ya toda tiene ley, lo que falta es el bloque. */
+  const P0=cnBotaderoPendiente(L),primera=P0.primera,conLey=P0.pend<=0.5&&P0.sinBl>0.5,pend=conLey?P0.sinBl:P0.pend;
   const asign=(CN.datos.leyes||[]).filter(l=>l.cancha===CN_BOT&&cnClave(l.proyecto)===cnClave(m.proy));
   if(pend<0.5&&!asign.length)return null;
   const puedeG=puede('am_cancha_ley_guardar'),puedeQ=puede('am_cancha_ley_anular');
@@ -6323,16 +6394,17 @@ function panelBotadero(m,L,repintar){
       CN.bot=null;await recargar();}
     catch(err){e.guardando=false;e.confLC=false;e.aviso=mensajeError(err);}
     repintar();};
-  const prop=puedeG?cnPropuestaBot(m.proy,pend):null;
+  const prop=puedeG&&!conLey?cnPropuestaBot(m.proy,pend):null;
   const aceptar=async()=>{e.guardando=true;e.aviso='';repintar();try{await cnAceptarBot(prop,pend,primera);CN.bot=null;}catch(err){e.guardando=false;e.aviso=mensajeError(err);}repintar();};
   const cab=h('div',{class:'filtros cn-reparto'},h('strong',{},'A* enviado a botadero'),
-    pend>0.5?h('span',{class:'cn-pend'},t(pend)+' t sin bloque'):cnListo('Todo asignado'),pend<=0.5&&puedeQ&&asign.length?h('button',{class:'btn btn-mini',onclick:()=>{e.corrige=!e.corrige;e.quitar=null;repintar();}},e.corrige?'Listo':'Corregir'):null,
+    pend>0.5?h('span',{class:'cn-pend'},t(pend)+' t '+(conLey?cnTxtLeySin(P0.porLey)+' · falta el bloque':'sin ley ni bloque')):cnListo('Completo'),!conLey&&P0.sinBl>0.5?h('span',{class:'cn-pend'},t(P0.sinBl)+' t '+cnTxtLeySin(P0.porLey)+' · falta el bloque'):null,
+    pend>0.5&&!(m.bloques||[]).length?h('span',{class:'nota'},'Este proyecto no tiene modelo cargado: sin modelo no hay bloque para elegir.'):null,pend<=0.5&&puedeQ&&asign.length?h('button',{class:'btn btn-mini',onclick:()=>{e.corrige=!e.corrige;e.quitar=null;repintar();}},e.corrige?'Listo':'Corregir'):null,
     prop&&!e.abierto?h('span',{class:'pill '+(prop.pasa?'amb':'azul')},'Propuesto: bloque '+prop.b.gb):null,prop&&!prop.pasa&&!e.abierto?h('button',{class:'btn btn-pri',disabled:e.guardando?'':null,onclick:aceptar},e.guardando?'Guardando…':'Aceptar'):null,
     pend>0.5&&puedeG&&!e.abierto&&(m.bloques||[]).length?h('button',{class:'btn'+(prop&&!prop.pasa?'':' btn-pri'),onclick:()=>{e.abierto=true;e.aviso='';if(prop&&prop.pasa)e.sel.add(prop.b.gb);repintar();}},prop?(prop.pasa?'Revisar':'Elegir otro'):'Asignar bloque'):null,
-    pend>0.5&&puedeG&&!e.abierto&&!(m.bloques||[]).some(b=>b.dest==='Botadero')?(e.confLC
-      ?[h('span',{class:'nota'},'Fe '+CN_LEY_DESM.fe+' · FeO '+CN_LEY_DESM.feo+' · S '+CN_LEY_DESM.s+' · Cu '+CN_LEY_DESM.cu+' · Zn '+CN_LEY_DESM.zn+' a '+t(pend)+' t. ¿Confirmas?'),
+    pend>0.5&&!conLey&&puedeG&&!e.abierto&&!(m.bloques||[]).some(b=>b.dest==='Botadero')?(e.confLC
+      ?[h('span',{class:'nota'},'Fe '+CN_LEY_DESM.fe+' · FeO '+CN_LEY_DESM.feo+' · S '+CN_LEY_DESM.s+' · Cu '+CN_LEY_DESM.cu+' · Zn '+CN_LEY_DESM.zn+' a '+t(pend)+' t. Después falta elegir el bloque. ¿Confirmas?'),
         h('button',{class:'btn btn-pri',disabled:e.guardando?'':null,onclick:ldesm},e.guardando?'Guardando…':'Sí, aplicar'),h('button',{class:'btn',onclick:()=>{e.confLC=false;repintar();}},'Cancelar')]
-      :h('button',{class:'btn',title:'Este proyecto no tiene bloque de desmonte en el modelo: se le pone la ley promedio del grade control para Fe < 20 %.',onclick:()=>{e.confLC=true;e.aviso='';repintar();}},'Ley común de desmonte')):null);
+      :h('button',{class:'btn',title:'Este proyecto no tiene bloque de desmonte en el modelo: se le pone la ley promedio del grade control para Fe < 20 %. Después hay que elegir el bloque.',onclick:()=>{e.confLC=true;e.aviso='';repintar();}},'Ley común de desmonte')):null);
   const notaP=prop&&!e.abierto?h('p',{class:prop.pasa?'cn-pend':'nota'},prop.pasa?'Es el único bloque de botadero, pero quedaría con '+t(prop.total)+' t y el modelo tiene '+t(prop.plan)+' t ('+t(prop.exceso)+' t de más). Revísalo antes de asignar.':'Es el único bloque de botadero del modelo. Quedaría con '+t(prop.total)+' de '+t(prop.plan)+' t.'):null;
   if(!e.abierto||pend<0.5||!puedeG)return h('div',{class:'cn cn-bot'},cab,notaP,lista,e.aviso?h('p',{class:'cn-pend'},e.aviso):null);
   const bloques=(m.bloques||[]).map(b=>({...b,coincide:b.dest==='Botadero',libre:cnLibre(b)})).sort((a,b)=>(b.coincide-a.coincide)||(b.libre-a.libre)||String(a.gb).localeCompare(String(b.gb)));
@@ -6349,7 +6421,8 @@ function panelBotadero(m,L,repintar){
     if(reparte&&Math.abs(falta)>1){e.aviso='El reparto suma '+t(repartido)+' t, pero vas a asignar '+t(objetivo)+' t.';repintar();return;}
     e.guardando=true;repintar();
     try{
-      await cnGuardarLey({p:{cancha:CN_BOT,proyecto:m.proy,desde:primera,origen:'bloque',modelo:m.codigo,bloques:elegidos.map(b=>b.gb),
+      if(conLey)await cnBloqueALey(m,P0.porLey,elegidos.map(b=>[b.gb,reparte?tonDe(b):objetivo]));
+      else await cnGuardarLey({p:{cancha:CN_BOT,proyecto:m.proy,desde:primera,origen:'bloque',modelo:m.codigo,bloques:elegidos.map(b=>b.gb),
         parte:Math.round(objetivo*1000)/1000,...(reparte?{toneladas:Object.fromEntries(elegidos.map(b=>[b.gb,tonDe(b)]))}:{})}});
       CN.bot=null;await recargar();
     }catch(err){e.guardando=false;e.aviso=mensajeError(err);}
@@ -6366,11 +6439,11 @@ function panelBotadero(m,L,repintar){
     h('form',{class:'cn-form',onsubmit:guardar},
       h('div',{class:'filtros cn-reparto'},h('label',{},'Toneladas a asignar ',h('input',{inputmode:'decimal',class:'cn-ton','aria-label':'Toneladas a asignar a botadero',placeholder:'todo',value:e.parte,
           oninput:ev=>{e.parte=ev.target.value;},onchange:()=>{e.aviso='';repintar();}})),
-        h('span',{class:'nota'},parteNum>0?'Cubre '+t(Math.min(parteNum,pend))+' t de lo más antiguo; '+(pend-parteNum>0.5?'quedan '+t(pend-parteNum)+' t sin bloque.':'no queda nada pendiente.'):'Vacío: se asignan las '+t(pend)+' t pendientes (desde el '+primera+').')),
+        h('span',{class:'nota'},parteNum>0?'Cubre '+t(Math.min(parteNum,pend))+' t de lo más antiguo; '+(pend-parteNum>0.5?'quedan '+t(pend-parteNum)+' t sin bloque.':'no queda nada pendiente.'):'Vacío: se asignan las '+t(pend)+' t pendientes'+(primera?' (desde el '+primera+')':'')+'.')),
       h('div',{class:'tabla-caja'},h('table',{},h('thead',{},h('tr',{},['','Bloque','Material','Destino en el modelo','Toneladas del bloque','Fe',...(reparte?['Toneladas a asignar']:[]),''].map(c=>h('th',{},c)))),h('tbody',{},bloques.map(filaB)))),
       reparte?h('div',{class:'filtros cn-reparto'},h('span',{class:Math.abs(falta)>1?'cn-pend':'cn-ok'},'A asignar '+t(objetivo)+' t · repartido '+t(repartido)+' t'+(Math.abs(falta)<=1?' · completo':falta>0?' · faltan '+t(falta)+' t':' · sobran '+t(-falta)+' t')),
         falta>1&&elegidos.some(b=>!tonDe(b))?h('button',{type:'button',class:'btn',onclick:completar},'Poner el resto en el bloque vacío'):null):null,
-      cnAvisoMineral(CN_BOT,elegidos),cnExceso(elegidos,b=>reparte?tonDe(b):objetivo),
+      conLey?h('p',{class:'nota'},'La ley ya está puesta y no cambia: el bloque recibe solo el tonelaje.'):cnAvisoMineral(CN_BOT,elegidos),cnExceso(elegidos,b=>reparte?tonDe(b):objetivo),
       h('p',{class:'nota'},'Lo que llegue después a botadero sin bloque queda pendiente hasta que lo asignes.'),
       e.aviso?h('p',{class:'cn-pend'},e.aviso):null,
       h('div',{class:'filtros'},h('button',{class:'btn btn-pri',type:'submit',disabled:e.guardando?'':null},e.guardando?'Guardando…':'Guardar asignación'),h('button',{class:'btn',type:'button',onclick:()=>{CN.bot=null;repintar();}},'Cancelar'))));
@@ -6525,7 +6598,7 @@ function cargarCCM101(L,repintar,todo){
   CCM101.espera.add(repintar);if(CCM101.cargando)return;
   CCM101.cargando=true;CCM101.error='';CCM101.ix=null;CCM101.memo=new Map();
   trPorTramos('am_ccm_filas',...rango.split('|')).then(d=>{
-    CCM101.ix=trIndiceCCM((d||[]).map(x=>({fecha:x[0],origen:x[1],banco:x[2],proyecto:x[3],bloque:x[4],ton:x[5],pobl_t:x[6],poal_t:x[7],fe_insitu_bl:x[8],fe_insitu_al:x[9],feo_insitu_bl:x[10],feo_insitu_al:x[11],s_cab:x[12],cu:x[13],zn:x[14],sfes:x[15],s10:x[16],s100:x[17],insol:x[18],turno:x[19]})));
+    CCM101.filas=(d||[]).map(x=>({fecha:x[0],origen:x[1],banco:x[2],proyecto:x[3],bloque:x[4],ton:x[5],pobl_t:x[6],poal_t:x[7],fe_insitu_bl:x[8],fe_insitu_al:x[9],feo_insitu_bl:x[10],feo_insitu_al:x[11],s_cab:x[12],cu:x[13],zn:x[14],sfes:x[15],s10:x[16],s100:x[17],insol:x[18],turno:x[19]}));CCM101.ix=trIndiceCCM(CCM101.filas);
   }).catch(e=>{CCM101.error=mensajeError(e);}).finally(()=>{CCM101.rango=rango;CCM101.cargando=false;const L=[...CCM101.espera];CCM101.espera.clear();L.forEach(f=>f());});
 }
 /* Si el CCM no llegó, se dice: sin él, lo enviado a C-101 queda sin bloque. */
@@ -6600,7 +6673,7 @@ function vCanchasLeyes(z){
           F0.push({x,p:{proy:k,sinLey:hecho?0:o.ton-o.con,soloBloque:true},q:partesProy(k)});}}}
     /* Proyectos con A* enviado a botadero (desmonte): también se les asigna bloque aquí. */
     const gB=new Map();for(const r of cnFilasBotadero()){const k=cnClave(D.proy[r[F.PROY]]);if(!gB.has(k))gB.set(k,[]);gB.get(k).push(r);}
-    const B0=[...gB].map(([proy,L])=>({proy,L,q:partesProy(proy),pend:cnBotaderoPendiente(L).pend})).filter(b=>b.pend>0.5||(CN.datos.leyes||[]).some(l=>l.cancha===CN_BOT&&cnClave(l.proyecto)===b.proy));
+    const B0=[...gB].map(([proy,L])=>({proy,L,q:partesProy(proy),...cnBotaderoPendiente(L)})).map(b=>({...b,falta:b.pend>0.5||b.sinBl>0.5})).filter(b=>b.falta||(CN.datos.leyes||[]).some(l=>l.cancha===CN_BOT&&cnClave(l.proyecto)===b.proy));
     const etqMina=m=>m==='22'?'14A (22)':m;
     const porNum=(a,b)=>String(a).localeCompare(String(b),'es',{numeric:true});
     const minasB=[...new Set([...F0.map(f=>f.q.mina),...B0.map(b=>b.q.mina)])].sort(porNum);
@@ -6626,11 +6699,11 @@ function vCanchasLeyes(z){
     const mBot=CN.fProy?MODELOS.find(mm=>mm.proy&&cnClave(mm.proy)===CN.fProy):null;
     const nodoBot=CN.fProy&&resBot.length?(mBot?panelBotadero(mBot,resBot[0].L,pintarBot):panelBotadero({codigo:'SIN-MODELO',proy:CN.fProy,bloques:[]},resBot[0].L,pintarBot)):null;
     const buscador=coPanel('Pendientes por asignar',
-      h('p',{class:'nota'},'Elige mina, nivel y proyecto: te muestro lo que falta (canchas y botaderos) y desde ahí asignas el bloque y la ley. En la lista de proyectos, ✓ es completo y ● le falta algo.'),
+      h('p',{class:'nota'},'Elige mina, nivel y proyecto: te muestro lo que falta (canchas y botaderos) y desde ahí asignas el bloque y la ley. En la lista de proyectos, ✓ es completo (con ley y bloque) y ● le falta algo.'),
       h('div',{class:'filtros'},
         selB('Mina',CN.fMina||'',minasB.map(m=>[m,'Mina '+etqMina(m)]),v=>{CN.fMina=v;CN.fNivel='';CN.fProy='';},'Elige…'),
         selB('Nivel',CN.fNivel||'',nivelesB.map(b=>[b,b]),v=>{CN.fNivel=v;CN.fProy='';},CN.fMina?'Todos':'—'),
-        selB('Proyecto',CN.fProy||'',proysB.map(pr=>[pr,(candB.some(f=>f.p.proy===pr&&faltaF(f)>0)||candBot.some(b=>b.proy===pr&&b.pend>0.5)?'● ':'✓ ')+pr]),v=>{CN.fProy=v;},CN.fMina?'Todos':'—')),
+        selB('Proyecto',CN.fProy||'',proysB.map(pr=>[pr,(candB.some(f=>f.p.proy===pr&&faltaF(f)>0)||candBot.some(b=>b.proy===pr&&b.falta)?'● ':'✓ ')+pr]),v=>{CN.fProy=v;},CN.fMina?'Todos':'—')),
       !CN.fMina?h('p',{class:'nota'},'Elige una mina para empezar.')
         :(resB.length||(!CN.fProy&&resBot.length))?h('div',{class:'tabla-caja'},h('table',{},h('thead',{},h('tr',{},['Destino','Proyecto','Pendiente (t)','Bloque asignado',''].map(c=>h('th',{},c)))),
           h('tbody',{},resB.map(f=>{const sb=((CN.datos&&CN.datos.bloques)||[]).find(b=>b.cancha===f.x.s.c&&cnClave(b.proyecto)===f.p.proy);
@@ -6640,10 +6713,10 @@ function vCanchasLeyes(z){
               h('td',{class:'filtros'},!puedeG2?null:!(faltaF(f)>0)&&!corrige(f)?h('button',{class:'btn btn-mini',title:'Mostrar las opciones para cambiar lo ya asignado',onclick:()=>{CN.corrige=claveF(f);CN.verDetalle=false;CN.edita=null;if(CN.bot)Object.assign(CN.bot,{abierto:false,confLC:false,corrige:false,quitar:null});pintar();}},'Corregir'):[h('button',{class:'btn'+(sb&&!(f.p.pendBloque>0.5)?'':' btn-pri'),onclick:()=>irA(f,'asig')},sb?'Cambiar bloque':'Elegir bloque'),
                 f.p.soloBloque?null:h('button',{class:'btn'+(f.p.sinLey>0?' btn-pri':''),onclick:()=>{irA(f,'proy');editar(f.x,f.p);}},f.p.sinLey>0?'Poner ley':'Cambiar ley'),!(faltaF(f)>0)?h('button',{class:'btn btn-mini',onclick:()=>{CN.corrige='';CN.verDetalle=false;CN.edita=null;pintar();}},'Listo'):null]));}),
             CN.fProy?null:resBot.map(b=>{const q=puedeG2?cnPropuestaBot(b.proy,b.pend):null,ver=()=>{CN.fProy=b.proy;CN.verDetalle=false;CN.avisoBot='';CN.sim=CN.sim||{};CN.sim.foco=b.proy;pintar();};
-              return h('tr',{class:b.pend>0.5?'cn-falta':'cn-hecho'},h('td',{},'Botaderos (desmonte)'),h('td',{},h('strong',{},b.proy)),
-              h('td',{class:'num'},b.pend>0.5?h('span',{class:'cn-pend'},t(b.pend)+' sin bloque'):cnListo('Completo')),h('td',{},q?h('span',{class:'pill '+(q.pasa?'amb':'azul')},'Propuesto: '+q.b.gb+(q.pasa?' · pasa del modelo':'')):'—'),
+              return h('tr',{class:b.falta?'cn-falta':'cn-hecho'},h('td',{},'Botaderos (desmonte)'),h('td',{},h('strong',{},b.proy)),
+              h('td',{class:'num'},b.falta?[b.pend>0.5?h('div',{},h('span',{class:'cn-pend'},t(b.pend)+' sin ley ni bloque')):null,b.sinBl>0.5?h('div',{},h('span',{class:'cn-pend'},t(b.sinBl)+' '+cnTxtLeySin(b.porLey)+' · falta el bloque')):null]:cnListo('Completo')),h('td',{},q?h('span',{class:'pill '+(q.pasa?'amb':'azul')},'Propuesto: '+q.b.gb+(q.pasa?' · pasa del modelo':'')):'—'),
               h('td',{class:'filtros'},!puedeG2?null:q&&!q.pasa?[h('button',{class:'btn btn-pri',disabled:CN.acepta?'':null,onclick:async()=>{CN.acepta=b.proy;CN.avisoBot='';pintar();try{await cnAceptarBot(q,b.pend,cnBotaderoPendiente(b.L).primera);}catch(err){CN.avisoBot=b.proy+': '+mensajeError(err);}CN.acepta='';pintar();}},CN.acepta===b.proy?'Guardando…':'Aceptar '+q.b.gb),h('button',{class:'btn',onclick:ver},'Elegir otro')]
-                :h('button',{class:'btn'+(b.pend>0.5?' btn-pri':''),onclick:ver},b.pend>0.5?(q?'Revisar':'Elegir bloque'):'Ver')));}))))
+                :h('button',{class:'btn'+(b.falta?' btn-pri':''),onclick:ver},b.falta?(q?'Revisar':'Elegir bloque'):'Ver')));}))))
         :(CN.fProy&&nodoBot?null:h('p',{class:'nota'},'No falta nada en esta selección.')),CN.avisoBot&&!CN.fProy?h('p',{class:'cn-pend'},CN.avisoBot):null,
       nodoBot);
     /* El detalle (leyes, acumulado por día, asignar bloque) aparece solo cuando se elige un proyecto. */
