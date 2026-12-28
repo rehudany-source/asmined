@@ -1346,7 +1346,7 @@ function mdResumen(x,impreso){
   /* Aporte: qué parte de lo que recibió cada planta en el período vino de ese origen. */
   const ap=(d,p)=>{const t0=x['p'+p].hoy;return d.hoy>0&&t0>0?f(d.hoy/t0*100)+' % / P'+p:'—';},apT=T.hoy>0?[['P3',x.p3],['P4',x.p4]].filter(q=>q[1].hoy>0).map(([k,q])=>k+' '+f(q.hoy/T.hoy*100)+' %').join(' · '):'—';
   const corta=[['Mina 14',m14,3],['Mina 14A',m14a,3],['Mina 5',m5,4],['Cancha C-101',s1,3],['Stock Planta 4',s4,4]],td=(v,cl='')=>h('td',{class:'num '+cl},v),TR=(nm,d,p,cl)=>h('tr',{class:cl||''},h('td',{},nm),td(h('strong',{},c(d.hoy)),'md-sep'),td(p?ap(d,p):apT),td(f(d.l.fe)),td(f(d.l.sfes,2)),td(c(d.ayer),'md-sep md-ay'),conMes?[td(c(d.mes),'md-sep'),td(f(d.l.feMes)),td(f(d.l.sfesMes,2))]:null);
-  const cab=[['Toneladas','md-sep'],['Aporte por planta'],['Fe %'],['S/FeS'],...(conMes?[['Toneladas','md-sep'],['Fe %'],['S/FeS']]:[])];
+  const cab=[['Toneladas','md-sep'],['Aporte por planta'],['Fe %'],['S/FeS %'],...(conMes?[['Toneladas','md-sep'],['Fe %'],['S/FeS %']]:[])];
   return h('article',{class:'rp ap mp md mdr'+(L.length>8?' md-prieto':'')+(impreso?' ccm-informe rp-print':' panel')},impreso?h('style',{},'@page{size:A4 portrait;margin:9mm}'):null,
     h('header',{class:'md-cab'},h('div',{},h('h2',{},'Mineral a planta'),h('p',{},W.rep)),h('strong',{},W.fecha)),
     x.falta||x.sinCCM.length?h('p',{class:'amb'},'Falta cargar el CCM '+(D1?'de este día':'del '+(x.sinCCM.length>6?x.sinCCM.length+' días':x.sinCCM.join(', ')))+': el mineral a planta está incompleto.'):null,
@@ -1356,9 +1356,9 @@ function mdResumen(x,impreso){
       !conMes?tile('','Promedio por día',n(T.hoy/x.np)+' t','en '+x.np+(x.np===1?' día':' días')):mt?tile('','Lleva el mes',rpTon(T.mes),est(T.mes,mtd*x.nd),' de la meta a la fecha',bala(T.mes,mtd*x.nd)):tile('','Lleva el mes',rpTon(T.mes),'promedio '+n(T.mes/x.nd)+' t por día')),
     h('section',{},h('h3',{},'Origen del mineral a planta'),banda('Planta 3','3',x.p3,[['Mina 14',m14,'md-s14'],['Mina 14A',m14a,'md-s14a'],['C-101',s1,'md-sst']]),banda('Planta 4','4',x.p4,[['Mina 5',m5,'md-s5'],['Stock P4',s4,'md-sst']])),
     h('div',{class:'md-3 md-par'},ca('A planta por día',[...B('mp-c3','Planta 3'),...B('mp-c4','Planta 4'),mt?'┄ meta del día':W.prom],mdGrDias(x)),ca(W.ca,[h('b',{class:'md-cv'},'▲ +'),' subió   ',h('b',{class:'md-cr'},'▼ −'),' bajó'],mdGrCambio(x))),
-    h('div',{class:'rp-cols md-2'},h('section',{},h('h3',{},W.py),L.length?h('div',{class:'md-pys'},h('div',{class:'md-py md-pyh'},h('span'),h('span'),...['t','Fe %','S/FeS'].map(q=>h('small',{},q))),L.map(q=>h('div',{class:'md-py'},h('span',{},q.n),h('div',{class:'md-barra'},h('i',{class:'md-b'+q.p,style:{width:w(q.pl)}})),h('b',{},n(q.pl)),h('small',{},f(q.fe)),h('small',{},adLeyValida(q.sfes)?Number(q.sfes).toFixed(2):'—'))),R.length?h('p',{class:'nota'},'Y '+R.length+' más con '+n(R.reduce((a,q)=>a+q.pl,0))+' t.'):null,h('p',{class:'nota mp-ley'},...B('mp-c3','a Planta 3'),...B('mp-c4','a Planta 4'))):h('p',{class:'nota'},'No hubo envíos directos de mina.')),
+    h('div',{class:'rp-cols md-2'},h('section',{},h('h3',{},W.py),L.length?h('div',{class:'md-pys'},h('div',{class:'md-py md-pyh'},h('span'),h('span'),...['t','Fe %','S/FeS %'].map(q=>h('small',{},q))),L.map(q=>h('div',{class:'md-py'},h('span',{},q.n),h('div',{class:'md-barra'},h('i',{class:'md-b'+q.p,style:{width:w(q.pl)}})),h('b',{},n(q.pl)),h('small',{},f(q.fe)),h('small',{},adLeyValida(q.sfes)?Number(q.sfes).toFixed(2):'—'))),R.length?h('p',{class:'nota'},'Y '+R.length+' más con '+n(R.reduce((a,q)=>a+q.pl,0))+' t.'):null,h('p',{class:'nota mp-ley'},...B('mp-c3','a Planta 3'),...B('mp-c4','a Planta 4'))):h('p',{class:'nota'},'No hubo envíos directos de mina.')),
       h('div',{class:'md-3 md-col'},ca('Fe a planta (%)',[...B('mp-c3','Planta 3'),...B('mp-c4','Planta 4'),x.meta.fe?'┄ meta':''],mdGrLey(x,'f')),ca('S/FeS a planta (%)',[...B('mp-c3','Planta 3'),...B('mp-c4','Planta 4')],mdGrLey(x,'s')))),
-    h('section',{class:'md-num'},h('h3',{},'En números'),h('div',{class:'tabla-caja'},h('table',{class:'ap-t'},h('thead',{},h('tr',{},h('th',{rowspan:2},'Origen'),h('th',{colspan:4,class:'md-gr md-sep'},W.col),h('th',{rowspan:2,class:'num md-sep md-ay'},W.ant+' (t)'),conMes?h('th',{colspan:3,class:'md-gr md-sep'},'Mes'):null),h('tr',{},cab.map(([q,k])=>h('th',{class:'num '+(k||'')},q)))),h('tbody',{},corta.map(q=>TR(...q)),TR('Total a planta',T,0,'mp-tot'))))));
+    h('section',{class:'md-num'},h('h3',{},'Resumen'),h('div',{class:'tabla-caja'},h('table',{class:'ap-t'},h('thead',{},h('tr',{},h('th',{rowspan:2},'Origen'),h('th',{colspan:4,class:'md-gr md-sep'},W.col),h('th',{rowspan:2,class:'num md-sep md-ay'},W.ant+' (t)'),conMes?h('th',{colspan:3,class:'md-gr md-sep'},'Mes'):null),h('tr',{},cab.map(([q,k])=>h('th',{class:'num '+(k||'')},q)))),h('tbody',{},corta.map(q=>TR(...q)),TR('Total a planta',T,0,'mp-tot'))))));
 }
 /* ---------- Hoja 2 del PDF diario: dónde están los proyectos que enviaron mineral a planta ----------
    Un plano por mina, sobre su topografía. Límites del modelo o, si aún no hay modelo, el límite preliminar. Solo lectura. */
@@ -1386,13 +1386,13 @@ function mdUbicacion(x){
     const cajas=[];
     for(const q of g.pr){for(const b of q.L){const mi=q.bl.has(b.g);svg.append(s('path',{d:b.p.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('')+'Z',class:'mu-p mu-p'+q.p+(mi?' mu-mi':'')+(b.preliminar?' mu-pre':'')}));}
       const c=cajaDe(q.L);cajas.push([X(c.x0),Y(c.y1),X(c.x1),Y(c.y0)]);}
-    /* Etiquetas: un cuadro por proyecto; si se minó por dos o más bloques, un cuadro por bloque que lo señala.
+    /* Etiquetas: un cuadro por bloque minado, con su letra; sin letra si el proyecto tiene un solo bloque o no se sabe cuál fue.
        Van al primer lugar libre, sin tapar otra etiqueta ni un proyecto. */
     const ocup=[[W-40,0,W,48],[W-150,H-34,W,H]],toca=(a,b)=>a[0]<b[2]+3&&a[2]>b[0]-3&&a[1]<b[3]+3&&a[3]>b[1]-3,den=k=>k[0]>=4&&k[1]>=4&&k[2]<=W-4&&k[3]<=H-4,al=33;
     const poli=g.pr.flatMap(q=>q.L.map(o=>{const c=cajaDe([o]);return [X(c.x0),Y(c.y1),X(c.x1),Y(c.y0)];})),resto=[];
     const punta=(k,p)=>[Math.min(k[2],Math.max(k[0],p[0])),Math.min(k[3],Math.max(k[1],p[1]))],cruza=(p,q,r,t0)=>{const o=(a,b,c)=>Math.sign((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]));return o(p,q,r)!==o(p,q,t0)&&o(r,t0,p)!==o(r,t0,q);};
     const pasa=(k,p,o)=>{const c=punta(k,p);for(let e=1;e<16;e++){const u=c[0]+(p[0]-c[0])*e/16,v=c[1]+(p[1]-c[1])*e/16;if(u>o[0]&&u<o[2]&&v>o[1]&&v<o[3])return true;}return false;};
-    const pedidos=g.pr.map((q,i)=>{const con=q.blq.map(o=>({...o,pol:q.L.find(k=>k.g===o.g)})).filter(o=>o.g&&o.pol),varios=con.length>1;
+    const pedidos=g.pr.map((q,i)=>{const con=q.blq.map(o=>({...o,pol:q.L.find(k=>k.g===o.g)})).filter(o=>o.g&&o.pol),varios=con.length>1||(con.length===1&&new Set(q.L.map(k=>k.g)).size>1);   /* con letra si el proyecto tiene más de un bloque */
       if(varios){const f_=q.pl-con.reduce((a,o)=>a+o.t,0);if(f_>=.5)resto.push(proy3(q.n)+': '+n(f_)+' t sin bloque ubicado');}
       return {i,q,C:(varios?con.map(o=>({nm:proy3(q.n)+' ('+o.g+')',t:o.t,fe:o.fe,sf:o.sfes,p:o.pol.p})):[{nm:proy3(q.n),t:q.pl,fe:q.fe,sf:q.sfes,p:(q.L.filter(o=>q.bl.has(o.g)).concat(q.L))[0].p}]).map(o=>{const l2=n(o.t)+' t'+(o.fe==null?'':' · Fe '+Number(o.fe).toFixed(1))+(adLeyValida(o.sf)?' · S/FeS '+Number(o.sf).toFixed(2):''),c=mdCentro(o.p);return {...o,l2,w:Math.max(o.nm.length*7.1,l2.length*5.1)+14,pt:[X(c[0]),Y(c[1])]};})};});
     for(const {i,q,C} of pedidos.sort((a,b)=>b.C.length-a.C.length)){const [a,b,c,d]=cajas[i],mx=(a+c)/2,my=(b+d)/2;
@@ -4367,7 +4367,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 195, APP_ETIQUETA = '12.75';
+const APP_VERSION = 196, APP_ETIQUETA = '12.76';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
