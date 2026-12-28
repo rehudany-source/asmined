@@ -346,7 +346,11 @@ tfoot td { font-weight: 700; background: var(--cab-tabla); }
 @media screen and (max-width:900px){.ap .rp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ap .rp-cols{grid-template-columns:minmax(0,1fr)}}
 @media screen and (max-width:600px){.ap-t tr:not(.ap-g)>:nth-child(9),.ap-t .ap-g>:nth-child(6),.ap-t tr:not(.ap-g)>:nth-child(n+3):nth-child(-n+6),.ap-t .ap-g>:nth-child(3){display:none}.ap-t th,.ap-t td{padding-left:.45rem;padding-right:.45rem;white-space:normal}.ap-t td .nota{display:block}}
 .rp-print .ap-t{font-size:11px}.rp-print .ap-t td,.rp-print .ap-t th{padding:.13rem .35rem}.rp-print .ap-t .pill{padding:0 .4rem;font-size:10px}.rp-print .ap-t tbody tr:last-child{background:none!important}.rp-print .ap-t tbody tr:last-child td{background:none!important;font-weight:400}.rp-print .ap-t .nota{font-size:inherit}.ap>.nota:last-child{margin-top:1rem}@media print{.rp-print.ap .rp-kpi strong{font-size:1.15rem}.rp-print.ap .ap-t{font-size:9.5px}.rp-print.ap .ap-t .rp-barra{min-width:70px;height:8px}.rp-print.ap .ap-t .pill{font-size:8.5px;line-height:1.35}.rp-print.ap .ap-t td,.rp-print.ap .ap-t th{padding:.12rem .25rem}.rp-print.ap .ap-t th{font-size:9px}.rp-print.ap .rp-kpi small,.rp-print.ap .rp-kpi span{font-size:9.5px}}.ap-t td>strong{white-space:nowrap}.ap-t .ap-mas{white-space:normal!important}
-.cn-comun{display:grid;gap:.7rem}.cn-comun .cn-paso{display:grid;gap:.4rem}.cn-comun .tabla-caja{max-width:56rem}.cn-corregir{margin-bottom:1rem}.cn-mineral{display:grid;gap:.25rem}
+.mp{--mp-3:#1f5fb8;--mp-4:#2ba47c}:root[data-theme=dark] .mp:not(.rp-print){--mp-3:#5b9bef;--mp-4:#2fae86}.mp-p3{fill:var(--mp-3)}.mp-p4{fill:var(--mp-4)}.mp-c3{color:var(--mp-3)}.mp-c4{color:var(--mp-4)}.mp svg{display:block;width:100%;max-width:62rem;height:auto}.mp-eje{stroke:var(--borde);stroke-width:1}.mp-txt{font-size:10.5px;fill:var(--suave)}.mp-val{fill:var(--texto);font-weight:600}.mp section{margin-top:1.1rem}.mp h3{margin:0 0 .35rem}.mp .mp-tot td,.rp-print.mp .ap-t tbody .mp-tot td{font-weight:700!important;border-top:2px solid var(--texto)}.mp-ley{margin:0 0 .2rem;white-space:pre-wrap}.mp .mp-de{white-space:normal}.mp .mp-st th:last-child,.mp .mp-st td:last-child{text-align:left}.mp .rp-cols section{margin-top:0}.rp-print.mp section{margin-top:.55rem}.rp-print.mp .rp-cols{margin-top:.55rem}@media print{.rp-print.mp .rp-frase{font-size:13px;margin:.3rem 0}.rp-print.mp .rp-kpis{margin:.3rem 0 .4rem}.rp-print.mp h3{font-size:12px;margin-bottom:.15rem}.rp-print.mp section{break-inside:avoid}.rp-print.mp svg{max-height:120px}}@media screen and (max-width:600px){.mp .ap-t tr>th:nth-child(n),.mp .ap-t tbody tr>td:nth-child(n),.mp .ap-t tbody tr:not(.ap-g)>td:nth-child(n+1):nth-child(n){display:table-cell!important;white-space:nowrap}.mp-graf{overflow-x:auto}.mp-graf svg{min-width:36rem}}.mdr .md-cab{display:flex;justify-content:space-between;align-items:center;gap:1rem;background:#102b49;color:#fff;border-radius:10px;padding:.8rem 1.1rem}.mdr .md-cab h2,.rp-print.mdr .md-cab h2{color:#fff;margin:0;font-size:1.3rem}.rp.mdr .md-cab p{color:#b9c9da;margin:0}.md-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;margin:.8rem 0}.md-tile{border-radius:10px;padding:.65rem .85rem;background:var(--gris-fondo)}.md-tile span,.md-tile small{display:block;color:var(--suave);font-size:.8rem}.md-tile strong{font-size:1.55rem;white-space:nowrap}
+.md-tile.md-az{background:var(--primario-fondo,#e2edfb)}.md-banda{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:.8rem;align-items:center;margin:.45rem 0}.md-bn strong,.md-bn span,.md-bn small{display:block;line-height:1.25}.md-bn small{color:var(--suave)}.md-bs2{display:flex;gap:2px;height:46px}.md-sg{border-radius:4px;color:#fff;padding:.3rem .55rem;overflow:hidden;white-space:nowrap;font-size:.82rem;line-height:1.25}.md-sg b,.md-sg span{display:block}.md-s14{background:#1f5fb8}.md-s14a{background:#3f7fce}.md-s5{background:#1f7f5e}.md-sst{background:#a86f0c}.md-chi{margin:.15rem 0 0}.md-cel{display:none}.md-cel i{display:inline-block;width:.7rem;height:.7rem;border-radius:2px;vertical-align:-1px}
+.md-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem;margin-top:.9rem}.mdr .md-3 section{margin:0}.md-3 .mp-ley{font-size:.78rem}.md-hoy{fill:var(--gris-fondo)}.md-prom{stroke:var(--texto);stroke-width:1;stroke-dasharray:4 3;opacity:.7}.md-l3,.md-l4{fill:none;stroke-width:2}.md-l3{stroke:var(--mp-3)}.md-l4{stroke:var(--mp-4)}.md-pt{stroke:var(--panel,#fff);stroke-width:1}.md-ent{fill:#a86f0c}.mdr .rp-cols.md-2{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4rem;margin-top:.9rem}.md-py{display:grid;grid-template-columns:5.6rem minmax(0,1fr) 3.6rem 3.6rem;gap:.6rem;align-items:center;padding:.22rem 0;font-size:.88rem}.md-py b{text-align:right}.md-py small{color:var(--suave)}.md-py .md-barra{height:13px}.md-h3o{margin-top:.8rem!important}
+@media screen and (max-width:900px){.md-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.md-3,.mdr .rp-cols.md-2{grid-template-columns:minmax(0,1fr)}}@media screen and (max-width:600px){.md-sg b,.md-sg span,.md-chi{display:none!important}.md-bs2{height:26px}.md-cel{display:grid!important;gap:.1rem;margin:.3rem 0 0}.md-banda{grid-template-columns:5.4rem minmax(0,1fr)}.md-tile strong{font-size:1.25rem}.mdr .md-cab{flex-direction:column;align-items:flex-start;gap:.3rem}}
+@media print{.mdr .md-cab,.md-tile,.md-sg,.md-barra i{-webkit-print-color-adjust:exact;print-color-adjust:exact}.rp-print.mdr .md-cab{padding:9px 14px}.rp-print.mdr .md-cab h2{font-size:18px}.rp-print.mdr .md-tiles{gap:8px;margin:9px 0}.rp-print.mdr .md-tile{padding:7px 10px}.rp-print.mdr .md-tile strong{font-size:18px}.rp-print.mdr .md-tile span,.rp-print.mdr .md-tile small{font-size:10px}.rp-print.mdr .md-banda{grid-template-columns:78px minmax(0,1fr);margin:5px 0}.rp-print.mdr .md-bs2{height:44px}.rp-print.mdr .md-cel{display:none!important}.rp-print.mdr .md-sg b,.rp-print.mdr .md-sg span{display:block!important}.rp-print.mdr .md-sg{font-size:10px;padding:5px 7px}.rp-print.mdr .md-3{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}.rp-print.mdr .md-3 .mp-ley{font-size:8.5px;white-space:normal}.rp-print.mdr .mp-txt{font-size:12.5px}.rp-print.mdr .rp-cols.md-2{gap:16px;margin-top:12px}.rp-print.mdr .md-py{font-size:10.5px;padding:4px 0;grid-template-columns:62px minmax(0,1fr) 42px 44px;gap:7px}.rp-print.mdr .md-py .md-barra{height:11px}.rp-print.mdr section{margin-top:.9rem}.rp-print.mdr svg{max-height:none}.rp-print.mdr .ap-t td,.rp-print.mdr .ap-t th{padding:.3rem .3rem}.rp-print.mdr .md-3 section,.rp-print.mdr .md-2 section{margin-top:0}}.md-bala{height:6px;background:rgba(127,127,127,.28);border-radius:3px;margin-top:.3rem;overflow:hidden}.md-bala i{display:block;height:100%}.md-ok{background:#1f8a5b}.md-casi{background:#c98a1b}.md-mal{background:#c4463c}.md-ojo{color:#a86f0c}.md-meta{stroke:#c4463c;stroke-width:1.4;stroke-dasharray:5 3}.md-tt{fill:#6b7f99}.md-sube{fill:#1f8a5b}.md-baja{fill:#c4463c}.md-cv{color:#1f8a5b}.md-cr{color:#c4463c}@media print{.md-bala,.md-bala i{-webkit-print-color-adjust:exact;print-color-adjust:exact}}.md .md-t{white-space:nowrap}.md .md-up{color:var(--verde,#1b7a43)}.md .md-ref{color:var(--suave)}.md .md-sep{border-left:1px solid var(--borde)}.md .ap-g td{font-weight:700}.md-cs{color:#a86f0c}.md-barra{display:flex;gap:1.5px;height:10px;min-width:5rem}.md-barra i{display:block;height:100%;min-width:2px}.md-b3{background:var(--mp-3)}.md-b4{background:var(--mp-4)}.md-bs{background:#a86f0c}.md td.md-ba{width:30%}.md .rp-cols.md-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem;margin-top:0}.md-cols h3{font-size:.95rem}.md-obs{margin:.2rem 0 0;padding-left:1.2rem}.md-obs li{margin:.15rem 0}.rp-print.md .ap-t tbody tr:not(.mp-tot):last-child td{border-bottom:1px solid var(--borde)}@media screen and (max-width:900px){.md .rp-cols.md-cols{grid-template-columns:minmax(0,1fr)}}@media print{.rp-print.md .md-barra{height:7px;min-width:3rem}.rp-print.md .md-cols h3{font-size:10.5px}.rp-print.md .md-obs{font-size:10.5px}.rp-print.md .ap-t td,.rp-print.md .ap-t th{padding:.2rem .3rem}.rp-print.md section{margin-top:.6rem}}.cn-comun{display:grid;gap:.7rem}.cn-comun .cn-paso{display:grid;gap:.4rem}.cn-comun .tabla-caja{max-width:56rem}.cn-corregir{margin-bottom:1rem}.cn-mineral{display:grid;gap:.25rem}
 .rp-print{--texto:#1b2433;--suave:#526176;--borde:#dbe2ea;--gris-fondo:#eef1f5;--verde-fondo:#dff3e6;--verde:#1b7a43;--amb-fondo:#fdf0d5;--amb:#8a5200;--mal-fondo:#fbe4e4;--mal:#b02f2f;--primario-fondo:#e2edfb;--primario:#1a56b0;font-size:12px}
 @media screen and (max-width:900px){.rp-cols{grid-template-columns:minmax(0,1fr)}.rp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rp-fila{grid-template-columns:5.6rem minmax(0,1fr) 6.6rem}.rp-fila .rp-barra{grid-column:1/3;grid-row:2}}
 @media print{.rp-print .rp-cols{gap:1.2rem}.rp-print .rp-fila,.rp-print .rp-aten{padding:.28rem 0;break-inside:avoid}.rp-print .rp-kpis{margin:.4rem 0 .6rem}.rp-print .rp-kpi{padding:.35rem .6rem}.rp-print .rp-aten p{font-size:11px;line-height:1.3;margin:0}.rp-print .nota{font-size:10px;margin:.2rem 0}.rp-print .rp-frase{margin:.4rem 0}}
@@ -966,7 +970,7 @@ function abrirInformeImprimible(informe,etiqueta){
  const estilos=h('style',{},`
 #ccm-reporte-preview{width:min(1000px,94vw);max-height:94vh;padding:0;border:0;border-radius:12px;color:#12243b;background:#fff}
 #ccm-reporte-preview::backdrop{background:#10203799}
-.ccm-acciones{position:sticky;top:0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px 18px;background:#f0f4f9;border-bottom:1px solid #d8e3ef;z-index:1}
+.ccm-acciones{position:sticky;top:0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px 18px;background:#f0f4f9;border-bottom:1px solid #d8e3ef;z-index:1}.ccm-acciones .btn:not(.btn-pri){color:var(--texto)}
 .ccm-informe{--texto:#12243b;--rejilla:#edf2f7;color:#12243b;background:white;padding:24px;font:13px/1.45 Arial,sans-serif}
 .ccm-cabecera{background:#102b49;color:#fff;border-left:8px solid #2ba47c;padding:18px 24px;border-radius:5px}
 .ccm-cabecera h1{font-size:31px;margin:3px 0}.ccm-cabecera p{font-size:16px;margin:0}.ccm-marca{font-size:10px;font-weight:bold;letter-spacing:1.5px;color:#a9dfce}
@@ -1115,15 +1119,300 @@ function vAvancePoligonos(z){
       h('button',{class:'btn'+(eAP.todos?' btn-pri':''),'aria-pressed':String(eAP.todos),onclick:()=>{eAP.todos=!eAP.todos;pintar();}},eAP.todos?'Ver solo los de este día':'Ver todos los que están en marcha ('+x.marcha.length+')'),
       h('button',{class:'btn btn-pri',disabled:!x.hoy.length,onclick:()=>abrirInformeImprimible(apInforme(x,true),'Vista previa de minado y saldo')},'Descargar PDF'),
       h('button',{class:'btn',disabled:!x.L.length,onclick:csv},'Lista completa (CSV)')),
-      x.total>0?apInforme(x,false):h('p',{class:'vacio'},'No hay movimiento registrado ese día.'));
-    /* A* a C-101: el bloque sale del CCM del frente; am_ccm_filas admite hasta 6 meses. */
-    const tope=Number(psDia(ultimo,-110).replace(/-/g,''));cargarCCM101(filas.filter(r=>r[F.YMD]>=tope),pintar);};
+      avisoCCM101(filas,pintar),x.total>0?apInforme(x,false):h('p',{class:'vacio'},'No hay movimiento registrado ese día.'));
+    /* A* a C-101: el bloque sale del CCM del frente. */
+    cargarCCM101(filas,pintar);};
   pintar();
 }
-let modoProduccion = 'saldo';
+/* ---------- Reporte 1: mineral a planta y stock (diario, semanal y mensual) ----------
+   Planta 3 y 4: toneladas y leyes del CCM (la cifra validada). Minado a stock: toneladas del RDP con la ley de la Tabla.
+   Solo lectura. El período en curso se compara con los mismos días del período anterior. */
+const eMP={tipo:'dia',fecha:'',rango:'',ccm:null,stk:null,cargando:false,error:''};
+const MP_TIPOS=[['dia','Diario'],['sem','Semanal'],['mes','Mensual']];
+const MP_ORI=[['14','3','Mina 14'],['14A','3','Mina 14A'],['C101','3','Cancha C-101'],['5','4','Mina 5'],['STOCKP4','4','Stock Planta 4']];
+const MP_STOCK=new Set(['C101','STOCKP4']);
+const MP_MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','setiembre','octubre','noviembre','diciembre'];
+const mpOri=v=>{const o=adNorm(v);return o==='22'?'14A':o==='101'?'C101':o==='PQ4'||o==='CPQ4'?'STOCKP4':o;};
+const mpFinMes=iso=>new Date(Date.UTC(Number(iso.slice(0,4)),Number(iso.slice(5,7)),0)).toISOString().slice(0,10);
+/* Período: a..b completo; h = último día con datos dentro del período; pa..ph = mismos días del período anterior. */
+function mpPeriodo(tipo,fecha,ultimo){
+  let a=fecha,b=fecha,pa=psDia(fecha,-1);
+  if(tipo==='sem'){const d=(new Date(fecha+'T00:00:00Z').getUTCDay()+6)%7;a=psDia(fecha,-d);b=psDia(a,6);pa=psDia(a,-7);}
+  if(tipo==='mes'){a=fecha.slice(0,8)+'01';b=mpFinMes(a);pa=psDia(a,-1).slice(0,8)+'01';}
+  const h=b>ultimo?ultimo:b;let ph=psDia(pa,rpDias(a,h));
+  if(tipo==='mes'){const f=mpFinMes(pa);if(h===b||ph>f)ph=f;}
+  const [y,m]=a.split('-'),larga=iso=>Number(iso.slice(8))+' de '+MP_MES[Number(iso.slice(5,7))-1]+' de '+iso.slice(0,4);
+  return {tipo,a,b,h,pa,ph,parcial:h<b,titulo:tipo==='dia'?larga(a):tipo==='sem'?'Semana del '+rpCorta(a)+' al '+rpCorta(b)+' de '+b.slice(0,4):MP_MES[Number(m)-1][0].toUpperCase()+MP_MES[Number(m)-1].slice(1)+' de '+y,
+    ant:tipo==='dia'?'el día anterior':h<b?'los mismos días '+(tipo==='sem'?'de la semana anterior':'del mes anterior'):tipo==='sem'?'la semana anterior':'el mes anterior'};
+}
+function mpLey(rows){
+  let w=0,fi=0,fr=0,or=0;const dF=Number(CCM.params?.dc_fe)||4,dO=Number(CCM.params?.dc_feo)||2;let wF=0,wO=0;
+  for(const c of rows){w+=c.ton;for(const [t0,f,o,dc] of [[c.pobl_t,c.fe_insitu_bl,c.feo_insitu_bl,1],[c.poal_t,c.fe_insitu_al,c.feo_insitu_al,0]]){const q=Number(t0)||0;if(!(q>0))continue;
+    if(adLeyValida(f)){wF+=q;fi+=q*f;fr+=q*(Number(f)+(dc?dF:0));}if(adLeyValida(o)){wO+=q;or+=q*(Number(o)+(dc?dO:0));}}}
+  const m=k=>adPonderar(rows,k).valor;
+  return {ton:w,feIn:wF?fi/wF:null,fe:wF?fr/wF:null,feo:wO?or/wO:null,s:m('s_cab'),cu:m('cu'),zn:m('zn'),sfes:m('sfes'),dc:rows.reduce((q,c)=>q+(Number(c.pobl_t)||0),0)};
+}
+function mpDatos(P,ccm,stk){
+  const en=(f,a,b)=>f>=a&&f<=b,CC=(ccm||[]).map(c=>({...c,o:mpOri(c.origen),ton:Number(c.ton)||0})).filter(c=>c.ton>0&&MP_ORI.some(q=>q[0]===c.o));
+  const act=CC.filter(c=>en(c.fecha,P.a,P.h)),ant=CC.filter(c=>en(c.fecha,P.pa,P.ph)),sum=l=>l.reduce((a,c)=>a+c.ton,0),pl=o=>MP_ORI.find(q=>q[0]===o)[1];
+  const mes=P.h.slice(0,8)+'01',delMes=CC.filter(c=>en(c.fecha,mes,P.h));
+  const origen=MP_ORI.map(([o,p,n_])=>({o,p,n:n_,l:mpLey(act.filter(c=>c.o===o)),mes:sum(delMes.filter(c=>c.o===o))}));
+  const planta=['3','4'].map(p=>({p,l:mpLey(act.filter(c=>pl(c.o)===p)),ant:sum(ant.filter(c=>pl(c.o)===p)),mes:sum(delMes.filter(c=>pl(c.o)===p))}));
+  const total={l:mpLey(act),ant:sum(ant),mes:sum(delMes)};
+  /* Proyectos que enviaron mineral a planta (sin contar lo que salió de canchas). */
+  const G=new Map();for(const c of act){if(MP_STOCK.has(c.o))continue;const num=String(c.proyecto??'').trim(),k=c.o+'|'+(num?c.o+'-'+String(c.banco??'').trim()+'-'+(/^\d+$/.test(num)?num.padStart(2,'0'):num):'Sin proyecto');if(!G.has(k))G.set(k,[]);G.get(k).push(c);}
+  const proy=[...G].map(([k,r])=>({n:k.split('|')[1],p:pl(k.split('|')[0]),l:mpLey(r)})).sort((a,b)=>b.l.ton-a.l.ton);
+  /* Minado a stock: RDP. Lo que sale de una cancha a otra no es minado. */
+  const T=trConstruir(isoYmd(P.pa),isoYmd(P.h),ccm,stk),S=new Map();let stAnt=0;
+  for(const x of T){const v=x.v;if(v[12]!=='STOCK'||v[5]!=='MINA')continue;const t0=Number(v[18])||0,cod=String(v[13]);
+    if(en(v[1],P.pa,P.ph))stAnt+=t0;if(!en(v[1],P.a,P.h))continue;
+    const k=trCanchaClave(cod),sp=STOCKPILES.find(q=>(q.rdp||[]).some(r=>trCanchaClave(r)===k)),id=k==='101'?'C101':/^STOCKP?4$/.test(k)?'STOCKP4':k;
+    if(!S.has(id))S.set(id,{id,n:id==='C101'?'C-101':id==='STOCKP4'?'Stock Planta 4':(sp?sp.n:cod).replace(/^C(?=\d)/,'C-'),ton:0,w:0,x:0,mat:{},pr:new Map()});
+    const g=S.get(id),m=String(v[15]||''),tp=id==='C101'||id==='STOCKP4'?'min':/^M(7|8|9|1\d)\b/i.test(m)?'oxi':/^D/i.test(m)?'mar':/^M/i.test(m)?'min':'mar',pr=D.proy[x.r[F.PROY]]||'';
+    g.ton+=t0;g.mat[tp]=(g.mat[tp]||0)+t0;if(v[19]!=null&&v[19]!==''){g.w+=t0;g.x+=t0*v[19];}g.pr.set(pr,(g.pr.get(pr)||0)+t0);}
+  for(const id of MP_STOCK)if(!S.has(id)&&origen.find(q=>q.o===id).l.ton>0)S.set(id,{id,n:id==='C101'?'C-101':'Stock Planta 4',ton:0,w:0,x:0,mat:{min:1},pr:new Map()});
+  const stock=[...S.values()].map(g=>({...g,tipo:Object.entries(g.mat).sort((a,b)=>b[1]-a[1])[0]?.[0]||'mar',fe:g.w>0?g.x/g.w:null,cob:g.ton>0?g.w/g.ton:1,sale:MP_STOCK.has(g.id)?origen.find(q=>q.o===g.id).l.ton:null,pr:[...g.pr].sort((a,b)=>b[1]-a[1])}))
+    .sort((a,b)=>'minoximar'.indexOf(a.tipo)-'minoximar'.indexOf(b.tipo)||b.ton-a.ton);
+  /* Día por día: en el diario, los últimos 14 días. */
+  const d0=P.tipo==='dia'?psDia(P.h,-13):P.a,d1=P.tipo==='dia'?P.h:P.b,dias=[];
+  for(let d=d0;d<=d1;d=psDia(d,1))dias.push({d,3:sum(CC.filter(c=>c.fecha===d&&pl(c.o)==='3')),4:sum(CC.filter(c=>c.fecha===d&&pl(c.o)==='4')),fut:d>P.h});
+  /* Control: el mismo mineral según el RDP y días sin CCM. */
+  let rdp=0;const dr=new Set();for(const x of T){const v=x.v;if(v[12]!=='PLANTA'||!en(v[1],P.a,P.h))continue;const o=mpOri(v[6]),q=MP_ORI.find(y=>y[0]===o);if(q&&trCanchaClave(v[13])===q[1]){rdp+=Number(v[18])||0;dr.add(v[1]);}}
+  const dc=new Set(act.map(c=>c.fecha)),sinCCM=[...dr].filter(d=>!dc.has(d)).sort(),stTot=stock.reduce((a,g)=>a+g.ton,0);
+  return {P,origen,planta,total,proy,stock,stTot,stAnt,dias,rdp,sinCCM,deStock:origen.filter(q=>MP_STOCK.has(q.o)).reduce((a,q)=>a+q.l.ton,0)};
+}
+const MP_TIPO={min:'Mineral para planta',oxi:'Óxidos',mar:'Marginal'};
+const mpNom=q=>{if(!q)return 'sin proyecto';const a=partesProy(q);return a.banco?(a.mina==='22'?'14A':a.mina)+'-'+a.banco+'-'+(/^\d$/.test(a.num)?'0'+a.num:a.num):q;};
+function mpGrafico(x){
+  const L=x.dias,W=720,H=170,x0=44,y0=H-24,alto=y0-20,mx=Math.max(1,...L.map(d=>d[3]+d[4])),paso=[5e3,1e4,2e4,25e3,5e4,1e5].find(v=>mx/v<=4)||2e5,tope=Math.ceil(mx/paso)*paso,an=(W-x0-6)/L.length,ba=Math.min(24,an*.64),y=v=>y0-v/tope*alto;
+  const S='http://www.w3.org/2000/svg',s=(t0,a,...k)=>{const e=document.createElementNS(S,t0);for(const [q,v] of Object.entries(a))e.setAttribute(q,v);e.append(...k);return e;};
+  const g=s('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Toneladas por día a Planta 3 y Planta 4'});
+  for(let v=0;v<=tope;v+=paso)g.append(s('line',{x1:x0,x2:W,y1:y(v),y2:y(v),class:'mp-eje'}),s('text',{x:x0-6,y:y(v)+3.5,'text-anchor':'end',class:'mp-txt'},v?v/1e3+' k':'0'));
+  L.forEach((d,i)=>{const cx=x0+an*(i+.5),X=cx-ba/2,T=d[3]+d[4];let base=y0;
+    const gr=s('g',{},s('title',{},rpCorta(d.d)+': Planta 3 '+n(d[3])+' t · Planta 4 '+n(d[4])+' t · total '+n(T)+' t'),s('rect',{x:cx-an/2,y:10,width:an,height:y0-10,fill:'transparent'}));
+    [['3','mp-p3'],['4','mp-p4']].forEach(([p,c])=>{const al=d[p]/tope*alto;if(al>0){const hueco=base<y0?1.5:0;gr.append(s('rect',{x:X,y:base-al,width:ba,height:Math.max(.5,al-hueco),class:c,rx:1.5}));base-=al;}});
+    if(T>0&&L.length<=14)gr.append(s('text',{x:cx,y:base-5,'text-anchor':'middle',class:'mp-txt mp-val'},(T/1e3).toFixed(1)));
+    if(L.length<=14||i%2===0)gr.append(s('text',{x:cx,y:H-8,'text-anchor':'middle',class:'mp-txt'+(x.P.tipo==='dia'&&d.d===x.P.h?' mp-val':'')},L.length<=14?rpCorta(d.d):String(Number(d.d.slice(8)))));
+    g.append(gr);});
+  return g;
+}
+function mpInforme(x,impreso){
+  const P=x.P,T=x.total,f=(v,d=1)=>v==null?'—':Number(v).toFixed(d),pc=(v,w)=>w>0?(v/w*100).toFixed(0)+' %':'—',th=(L)=>h('thead',{},h('tr',{},L.map((c,i)=>h('th',{class:i?'num':''},c))));
+  const dif=(a,b)=>{if(!(b>0))return 'sin datos de '+P.ant;const q=(a/b-1)*100;if(q>100)return 'más del doble que '+P.ant;return Math.abs(q)<.5?'igual que '+P.ant:Math.abs(q).toFixed(0)+' % '+(q>0?'más':'menos')+' que '+P.ant;};
+  const kpi=(a,b,c)=>h('div',{class:'rp-kpi'},h('span',{},a),h('strong',{},b),h('small',{},c));
+  const conMes=P.tipo!=='mes',fila=(nm,l,mes,cl)=>h('tr',{class:cl||''},h('td',{},nm),h('td',{class:'num'},l.ton>0?n(l.ton):'—'),h('td',{class:'num'},l.ton>0?pc(l.ton,T.l.ton):'—'),
+    [[l.feIn,1],[l.fe,1],[l.feo,1],[l.s,2],[l.cu,3],[l.zn,3],[l.sfes,2]].map(([v,d],i)=>h('td',{class:'num'},i===1&&v!=null?h('strong',{},f(v,d)):f(v,d))),conMes?h('td',{class:'num'},n(mes)):null);
+  /* El PDF es de una sola hoja: los proyectos usan las filas que dejan libres las otras tablas. */
+  const filasUsadas=2+x.origen.filter(o=>o.l.ton>0||o.mes>0).length+1+x.stock.length+new Set(x.stock.map(g=>g.tipo)).size+(P.parcial?1:0)+(x.sinCCM.length?1:0);
+  const cupo=impreso?Math.max(3,26-filasUsadas):15,tablaP=p=>{const L=x.proy.filter(q=>q.p===p),corte=L.length===cupo+1?cupo+1:cupo,v=L.slice(0,corte),r=L.slice(corte),rt=r.reduce((a,q)=>a+q.l.ton,0);
+    return h('section',{},h('h3',{},'Proyectos que enviaron a Planta '+p),L.length?h('div',{class:'tabla-caja'},h('table',{class:'ap-t'},th(['Proyecto','Toneladas','Fe a planta']),h('tbody',{},v.map(q=>h('tr',{},h('td',{},q.n),h('td',{class:'num'},n(q.l.ton)),h('td',{class:'num'},f(q.l.fe)))),r.length?h('tr',{},h('td',{},'Otros '+r.length+' proyectos'),h('td',{class:'num'},n(rt)),h('td',{class:'num'},f(r.reduce((a,q)=>a+q.l.ton*(q.l.fe||0),0)/rt))):null))):h('p',{class:'nota'},'No hubo envíos directos de mina.'));};
+  const grupos=['min','oxi','mar'].map(k=>[k,x.stock.filter(g=>g.tipo===k)]).filter(q=>q[1].length),de=g=>g.pr.length?g.pr.slice(0,3).map(([q])=>mpNom(q)).join(', ')+(g.pr.length>3?' y '+(g.pr.length-3)+' más':''):'—';
+  const ctl=x.rdp-T.l.ton,min=x.stock.filter(g=>g.tipo==='min'),minT=min.reduce((a,g)=>a+g.ton,0),avisos=[P.parcial?'Período en curso: datos hasta el '+rpCorta(P.h)+'.':'',x.sinCCM.length?'Falta el CCM del '+x.sinCCM.map(rpCorta).join(', ')+': el mineral a planta está incompleto.':''].filter(Boolean);
+  return h('article',{class:'rp ap mp'+(impreso?' ccm-informe rp-print':' panel')},impreso?h('style',{},'@page{size:A4 portrait;margin:9mm}'):null,
+    h('header',{},h('h2',{},'Mineral a planta y stock'),h('p',{},'Reporte '+MP_TIPOS.find(q=>q[0]===P.tipo)[1].toLowerCase()+' · '+P.titulo)),
+    h('p',{class:'rp-frase'},T.l.ton>0?'Se enviaron '+n(T.l.ton)+' t de mineral a Planta 3 y 4 con Fe '+f(T.l.fe)+' %, '+dif(T.l.ton,T.ant)+'. ':'No hay mineral enviado a Planta 3 y 4 en el CCM. ',x.stTot>0?'De mina a stock fueron '+n(x.stTot)+' t'+(minT>0?', de ellas '+n(minT)+' t de mineral para planta (C-101 y Stock Planta 4).':'.'):'No se minó a stock.'),
+    avisos.map(a=>h('p',{class:'amb'},a)),
+    h('div',{class:'rp-kpis'},x.planta.map(q=>kpi('Planta '+q.p,n(q.l.ton)+' t',[q.l.fe!=null?'Fe '+f(q.l.fe)+' %':'',q.ant>0?'antes: '+n(q.ant)+' t':''].filter(Boolean).join(' · '))),kpi('Salió de stock a planta',n(x.deStock)+' t',pc(x.deStock,T.l.ton)+' de lo enviado'),kpi('Minado a stock',n(x.stTot)+' t',x.stAnt>0?'antes: '+n(x.stAnt)+' t':'')),
+    h('section',{},h('h3',{},'Mineral enviado a planta'),h('div',{class:'tabla-caja'},h('table',{class:'ap-t'},th(['Origen','Toneladas','%','Fe in situ','Fe a planta','FeO','S','Cu','Zn','S/FeS',...(conMes?['Lleva el mes (t)']:[])]),
+      h('tbody',{},x.planta.map(q=>[fila('Planta '+q.p,q.l,q.mes,'ap-g'),...x.origen.filter(o=>o.p===q.p&&(o.l.ton>0||o.mes>0)).map(o=>fila(o.n,o.l,o.mes))]),fila('Total',T.l,T.mes,'mp-tot'))))),
+    h('section',{},h('h3',{},'Toneladas a planta por día'+(P.tipo==='dia'?' · últimos 14 días':'')),h('p',{class:'nota mp-ley'},h('b',{class:'mp-c3'},'■'),' Planta 3   ',h('b',{class:'mp-c4'},'■'),' Planta 4',x.dias.length<=14?'   (total en miles de t)':''),h('div',{class:'mp-graf'},mpGrafico(x))),
+    h('section',{},h('h3',{},'Minado a stock'),x.stock.length?h('div',{class:'tabla-caja'},h('table',{class:'ap-t mp-st'},th(['Cancha','Entró de mina (t)','Fe','Salió a planta (t)','De qué proyectos']),
+      h('tbody',{},grupos.map(([k,L])=>[h('tr',{class:'ap-g'},h('td',{},MP_TIPO[k]),h('td',{class:'num'},n(L.reduce((a,g)=>a+g.ton,0))),h('td',{},''),h('td',{class:'num'},k==='min'?n(L.reduce((a,g)=>a+(g.sale||0),0)):''),h('td',{},'')),
+        ...L.map(g=>h('tr',{},h('td',{},g.n),h('td',{class:'num'},g.ton>0?n(g.ton):'—'),h('td',{class:'num'},g.ton>0?f(g.fe)+(g.cob<.995&&g.fe!=null?' *':''):'—'),h('td',{class:'num'},g.sale==null?'—':n(g.sale)),h('td',{class:'mp-de'},de(g))))])))):h('p',{class:'nota'},'No se minó a stock en este período.')),
+    h('div',{class:'rp-cols'},tablaP('3'),tablaP('4')),
+    h('p',{class:'nota'},'A planta: toneladas y leyes del CCM. Fe a planta y FeO incluyen la ganancia del drycobbing en la baja ley. A stock: toneladas del RDP. ',x.stock.some(g=>g.cob<.995&&g.fe!=null)?'* Fe con parte del tonelaje sin ley. ':'',T.l.ton>0?'Control: el RDP registra '+n(x.rdp)+' t a Planta 3 y 4'+(Math.abs(ctl)<1?', igual que el CCM.':', '+n(Math.abs(ctl))+' t '+(ctl>0?'más':'menos')+' que el CCM.'):''));
+}
+function mpExcel(x){
+  const r=(v,d)=>v==null?'':Math.round(v*10**d)/10**d,L=l=>[r(l.ton,1),r(l.feIn,2),r(l.fe,2),r(l.feo,2),r(l.s,2),r(l.cu,3),r(l.zn,3),r(l.sfes,2)];
+  const filasX=[...x.planta.flatMap(q=>[...x.origen.filter(o=>o.p===q.p&&o.l.ton>0).map(o=>['Mineral a planta','Planta '+q.p,o.n,...L(o.l)]),['Mineral a planta','Planta '+q.p,'TOTAL PLANTA '+q.p,...L(q.l)]]),['Mineral a planta','Planta 3 y 4','TOTAL',...L(x.total.l)],
+    ...x.proy.map(q=>['Proyecto a planta','Planta '+q.p,q.n,...L(q.l)]),
+    ...x.stock.flatMap(g=>[...(g.ton>0?[['Minado a stock',g.n+' ('+MP_TIPO[g.tipo]+')','Total cancha',r(g.ton,1),r(g.fe,2)]]:[]),...g.pr.map(([q,t0])=>['Minado a stock',g.n,mpNom(q),r(t0,1)]),...(g.sale>0?[['Salió de stock a planta',g.n,'Planta '+(g.id==='C101'?'3':'4'),r(g.sale,1)]]:[])]),
+    ...x.dias.filter(d=>!d.fut).flatMap(d=>[['Por día',d.d,'Planta 3',r(d[3],1)],['Por día',d.d,'Planta 4',r(d[4],1)]])];
+  return libroAlimentacion(['Sección','Destino / cancha / fecha','Origen / proyecto','Toneladas','Fe in situ %','Fe a planta %','FeO %','S %','Cu %','Zn %','S/FeS'],filasX,'Reporte '+MP_TIPOS.find(q=>q[0]===x.P.tipo)[1].toLowerCase()+' · '+x.P.titulo+(x.P.parcial?' (datos hasta el '+x.P.h+')':'')+' · A planta: CCM · A stock: RDP',{titulo:'MINERAL A PLANTA Y STOCK'});
+}
+/* ---------- Reporte diario: una sola tabla (mina a planta, stock a planta, total y minado a stock) ---------- */
+const MD_LEY=[['fe','Fe',1],['feMes','Fe mes',1],['feo','FeO',1],['s','S',2],['cu','Cu',3],['zn','Zn',3],['sfes','S/FeS',2]];
+/* Metas y saldos iniciales que escribe el usuario; se recuerdan solo en este navegador. */
+const MD_M=(()=>{const v={m3:'',m4:'',fe:'',b101:'',f101:'',bp4:'',fp4:''};try{Object.assign(v,JSON.parse(localStorage.getItem('am_metas_reporte')||'{}'));}catch(e){}return v;})();
+const mdGuardar=()=>{try{localStorage.setItem('am_metas_reporte',JSON.stringify(MD_M));}catch(e){}};
+const mdNum=v=>v!==''&&Number.isFinite(Number(v))&&Number(v)>=0?Number(v):null;
+const mdBases=()=>[[MD_M.b101,MD_M.f101],[MD_M.bp4,MD_M.fp4]].filter(q=>mdNum(q[0])!=null&&q[1]).map(q=>q[1]);
+const MD_DIA=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const mdFecha=iso=>MD_DIA[new Date(iso+'T00:00:00Z').getUTCDay()]+' '+Number(iso.slice(8))+' de '+MP_MES[Number(iso.slice(5,7))-1]+' de '+iso.slice(0,4);
+function mdDatos(P,ccm,stk){
+  const hoy=P.a,ayer=P.pa,m0=hoy.slice(0,8)+'01',nd=rpDias(m0,hoy)+1,sum=l=>l.reduce((a,c)=>a+c.ton,0);
+  const CC=(ccm||[]).map(c=>({...c,o:mpOri(c.origen),ton:Number(c.ton)||0})).filter(c=>c.ton>0&&MP_ORI.some(q=>q[0]===c.o)),del=(os,a,b)=>CC.filter(c=>os.includes(c.o)&&c.fecha>=a&&c.fecha<=b);
+  const plan=os=>{const h_=mpLey(del(os,hoy,hoy)),m=mpLey(del(os,m0,hoy));return {hoy:h_.ton,ayer:sum(del(os,ayer,ayer)),mes:m.ton,l:{fe:h_.fe,feMes:m.fe,feo:h_.feo,s:h_.s,cu:h_.cu,zn:h_.zn,sfes:h_.sfes}};};
+  /* Minado a stock de mineral (RDP) con la ley de la Tabla. */
+  const d14=psDia(hoy,-13),T=trConstruir(isoYmd([ayer,m0,d14,...mdBases()].sort()[0]),isoYmd(hoy),ccm,stk),en=[],otras=new Map();let rdp=0;
+  for(const x of T){const v=x.v,t0=Number(v[18])||0;
+    if(v[12]==='STOCK'&&v[5]==='MINA'){const k=trCanchaClave(v[13]),c=k==='101'?'C101':/^STOCKP?4$/.test(k)?'STOCKP4':'';
+      if(c)en.push({c,f:v[1],ton:t0,fe:v[19],feo:v[20],s:v[21],cu:v[22],zn:v[23],sfes:v[24],pr:D.proy[x.r[F.PROY]]||''});
+      else if(v[1]===hoy){const sp=STOCKPILES.find(q=>(q.rdp||[]).some(r=>trCanchaClave(r)===k)),nm=(sp?sp.n:String(v[13])).replace(/^C(?=\d)/,'C-');otras.set(nm,(otras.get(nm)||0)+t0);}}
+    if(v[12]==='PLANTA'&&v[1]===hoy){const q=MP_ORI.find(y=>y[0]===mpOri(v[6]));if(q&&trCanchaClave(v[13])===q[1])rdp+=t0;}}
+  const pon=(L,k)=>{let a=0,w=0;for(const e of L)if(e[k]!=null&&e[k]!==''&&Number.isFinite(Number(e[k]))){a+=e.ton*Number(e[k]);w+=e.ton;}return w>0?a/w:null;};
+  const entra=cs=>{const h_=en.filter(e=>cs.includes(e.c)&&e.f===hoy),m=en.filter(e=>cs.includes(e.c)&&e.f>=m0);return {hoy:sum(h_),ayer:sum(en.filter(e=>cs.includes(e.c)&&e.f===ayer)),mes:sum(m),l:{fe:pon(h_,'fe'),feMes:pon(m,'fe'),feo:pon(h_,'feo'),s:pon(h_,'s'),cu:pon(h_,'cu'),zn:pon(h_,'zn'),sfes:pon(h_,'sfes')}};};
+  const F_=(n_,d,cl='')=>({n:n_,...d,cl}),filas_=[
+    F_('Minado directo a planta',plan(['14','14A','5']),'ap-g'),F_('Mina 14 → Planta 3',plan(['14'])),F_('Mina 14A → Planta 3',plan(['14A'])),F_('Mina 5 → Planta 4',plan(['5'])),
+    F_('De stock a planta',plan(['C101','STOCKP4']),'ap-g'),F_('C-101 → Planta 3',plan(['C101'])),F_('Stock P4 → Planta 4',plan(['STOCKP4'])),
+    F_('Total a planta',plan(MP_ORI.map(q=>q[0])),'mp-tot'),F_('Planta 3',plan(['14','14A','C101'])),F_('Planta 4',plan(['5','STOCKP4'])),
+    F_('Minado a stock de mineral',entra(['C101','STOCKP4']),'ap-g'),F_('Mina 14 y 14A → C-101',entra(['C101'])),F_('Mina 5 → Stock P4',entra(['STOCKP4']))];
+  const [mina,,,,deSt,sC,sP,tot,p3,p4,aSt,eC,eP]=filas_;
+  /* Proyectos del día: lo que fue a planta (CCM) y lo que dejaron en stock (RDP). */
+  const G=new Map(),pon2=(p,o,ton,a,L)=>{const k=o+'|'+p;if(!G.has(k))G.set(k,{n:p,o,pl:0,st:0,rp:[],rs:[]});const g=G.get(k);g[a]+=ton;(a==='pl'?g.rp:g.rs).push(L);};
+  for(const c of del(['14','14A','5'],hoy,hoy)){const q=String(c.proyecto??'').trim();pon2(q?c.o+'-'+String(c.banco??'').trim()+'-'+(/^\d$/.test(q)?'0'+q:q):'Sin proyecto',c.o==='5'?'4':'3',c.ton,'pl',c);}
+  for(const e of en)if(e.f===hoy)pon2(mpNom(e.pr),e.c==='C101'?'3':'4',e.ton,'st',e);
+  const proy=[...G.values()].map(g=>{const l=g.rp.length?mpLey(g.rp):{fe:pon(g.rs,'fe'),sfes:pon(g.rs,'sfes')};return {n:g.n,p:g.o,pl:g.pl,st:g.st,fe:l.fe,sfes:l.sfes};}).sort((a,b)=>b.pl+b.st-a.pl-a.st);
+  /* Observaciones: solo hechos que salen de los datos. */
+  const obs=[],f1=v=>Number(v).toFixed(1),hd=del(MP_ORI.map(q=>q[0]),hoy,hoy);
+  for(const [q,d,os] of [['3',p3,['14','14A','C101']],['4',p4,['5','STOCKP4']]]){
+    if(!(d.hoy>0)){if(tot.hoy>0)obs.push('Planta '+q+': no recibió mineral en el día.');continue;}const o_=[];
+    const tu=new Set(hd.filter(c=>os.includes(c.o)).map(c=>String(c.turno??''))),sin=['1','2','3'].filter(t0=>!tu.has(t0));if(sin.length&&sin.length<3)o_.push('sin mineral en '+(sin.length>1?'los turnos ':'el turno ')+sin.join(' y '));
+    const df=d.l.fe!=null&&d.l.feMes!=null?Number(f1(d.l.fe))-Number(f1(d.l.feMes)):0;if(Math.abs(df)>=.95&&nd>1)o_.push('Fe '+f1(Math.abs(df))+' puntos '+(df>0?'sobre':'bajo')+' el mes');if(o_.length)obs.push('Planta '+q+': '+o_.join('; ')+'.');}
+  const dif=rdp-tot.hoy;if(tot.hoy>0&&Math.abs(dif)>=1)obs.push('El RDP registra '+n(Math.abs(dif))+' t '+(dif>0?'más':'menos')+' que el CCM a planta.');
+  /* Últimos 14 días para los gráficos. */
+  const dias=[];for(let d=d14;d<=hoy;d=psDia(d,1)){const a=mpLey(del(['14','14A','C101'],d,d)),b=mpLey(del(['5','STOCKP4'],d,d)),C1=en.filter(e=>e.f===d&&e.c==='C101');dias.push({d,3:a.ton,4:b.ton,f3:a.ton>=1000?a.fe:null,f4:b.ton>=1000?b.fe:null,ent:sum(C1),sal:sum(del(['C101'],d,d))});}
+  /* Saldo de cancha: saldo inicial + lo que entró − lo que salió desde esa fecha. */
+  const bal=[['C-101','C101',MD_M.b101,MD_M.f101],['Stock Planta 4','STOCKP4',MD_M.bp4,MD_M.fp4]].map(([nm,c,v,f])=>{const E=(a,b)=>sum(en.filter(q=>q.c===c&&q.f>=a&&q.f<=b)),S=(a,b)=>sum(del([c],a,b)),ent=E(hoy,hoy),sal=S(hoy,hoy),base=mdNum(v),fin=base!=null&&f&&f<=hoy?base+E(f,hoy)-S(f,hoy):null;
+    return {n:nm,ent,sal,fin,ini:fin==null?null:fin-ent+sal,mes:E(m0,hoy)-S(m0,hoy),desde:f};});
+  for(const q of bal)if(q.fin!=null&&q.fin<-.5)obs.push(q.n+': el saldo sale negativo, revisa el saldo inicial.');
+  const meta={3:mdNum(MD_M.m3)||null,4:mdNum(MD_M.m4)||null,fe:mdNum(MD_M.fe)||null};
+  return {bal,meta,dias,P,hoy,ayer,nd,filas:filas_,mina,deSt,tot,p3,p4,aSt,proy,obs,otras:[...otras].sort((a,b)=>b[1]-a[1]),falta:rdp>0&&!(tot.hoy>0),
+    saldo:[['C-101',eC,sC],['Stock Planta 4',eP,sP]].map(([nm,e,q])=>({n:nm,entra:e.hoy,sale:q.hoy,neto:e.hoy-q.hoy,mes:e.mes-q.mes}))};
+}
+function mdVar(a,b){if(!(b>0))return a>0?['ayer sin envíos','']:['—',''];if(!(a>0))return ['sin envíos','ap-mas'];const q=(a/b-1)*100;if(Math.abs(q)<.5)return ['igual',''];return q>=300?['▲ '+Math.round(a/b)+' veces','md-up']:[(q>0?'▲ +':'▼ −')+Math.abs(q).toFixed(0)+' %',q>0?'md-up':'ap-mas'];}
+const mdSg=v=>Math.abs(v)<.5?'0':(v>0?'+':'−')+n(Math.abs(v));
+function mdFrase(x){const T=x.tot;return T.hoy>0?[h('b',{},n(T.hoy)+' t'),' a Planta 3 y 4 con Fe ',h('b',{},(T.l.fe==null?'—':T.l.fe.toFixed(1))+' %'),': '+n(x.mina.hoy)+' t directo de mina y '+n(x.deSt.hoy)+' t de stock. ']:['No hubo mineral a Planta 3 y 4. '];}
+const mdSvgE=(t0,a,...k)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t0);for(const [q,v] of Object.entries(a))e.setAttribute(q,v);e.append(...k);return e;};
+const mdPaso=(mx,m=4)=>[1e3,2e3,2.5e3,5e3,1e4,2e4,2.5e4,5e4,1e5].find(v=>mx/v<=m)||2e5;
+const mdMil=v=>v>=1e3?(v/1e3).toFixed(v<1e4?1:0).replace(/\.0$/,'')+' k':String(Math.round(v));
+/* Marco común de los gráficos por día: ejes, fechas y el día del reporte marcado. */
+function mdMarco(x,etq,y0,ticks,y,fmt){
+  const L=x.dias,W=350,H=182,x0=34,an=(W-x0-4)/L.length,g=mdSvgE('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':etq}),cx=i=>x0+an*(i+.5);
+  g.append(mdSvgE('rect',{x:x0+an*(L.length-1),y:8,width:an,height:y0-8,class:'md-hoy'}));
+  for(const v of ticks)g.append(mdSvgE('line',{x1:x0,x2:W,y1:y(v),y2:y(v),class:'mp-eje'}),mdSvgE('text',{x:x0-5,y:y(v)+3.5,'text-anchor':'end',class:'mp-txt'},fmt(v)));
+  L.forEach((d,i)=>{if((L.length-1-i)%3===0)g.append(mdSvgE('text',{x:i===L.length-1?W-1:cx(i),y:H-6,'text-anchor':i===L.length-1?'end':'middle',class:'mp-txt'+(i===L.length-1?' mp-val':'')},rpCorta(d.d)));});
+  return {g,cx,an,W,H};
+}
+function mdGrDias(x){
+  const y0=160,mx=Math.max(1,(x.meta[3]||0)+(x.meta[4]||0),...x.dias.map(d=>d[3]+d[4])),ps=mdPaso(mx),top=Math.ceil(mx*1.08/ps)*ps,y=v=>y0-v/top*(y0-14),tk=[];for(let v=0;v<=top;v+=ps)tk.push(v);
+  const {g,cx,an,W}=mdMarco(x,'Toneladas a planta de los últimos 14 días',y0,tk,y,v=>v?v/1e3+' k':'0'),ba=Math.min(16,an*.68),pr=x.tot.mes/x.nd;
+  let fin=y0;x.dias.forEach((d,i)=>{let b=y0;const k=mdSvgE('g',{},mdSvgE('title',{},rpCorta(d.d)+': Planta 3 '+n(d[3])+' t · Planta 4 '+n(d[4])+' t · total '+n(d[3]+d[4])+' t'));for(const q of [3,4]){const al=d[q]/top*(y0-14);if(al>0){const hu=b<y0?1.2:0;k.append(mdSvgE('rect',{x:cx(i)-ba/2,y:b-al,width:ba,height:Math.max(.5,al-hu),rx:1.5,class:'mp-p'+q}));b-=al;}}
+    if(i===x.dias.length-1)fin=b;g.append(k);});
+  const mt=(x.meta[3]||0)+(x.meta[4]||0),ref=mt||pr;if(ref<=top)g.append(mdSvgE('line',{x1:34,x2:W,y1:y(ref),y2:y(ref),class:mt?'md-meta':'md-prom'}));
+  /* El total de hoy va encima; si la línea lo cruza, sube sobre ella. */
+  if(fin<y0){const u=x.dias[x.dias.length-1],q=y(ref);let yt=fin-4;if(ref<=top&&q<yt+3&&q>yt-12)yt=q-4;g.append(mdSvgE('text',{x:W-1,y:yt,'text-anchor':'end',class:'mp-txt mp-val'},mdMil(u[3]+u[4])));}
+  return g;
+}
+function mdGrFe(x){
+  const v=x.dias.flatMap(d=>[d.f3,d.f4]).filter(q=>q!=null).concat(x.meta.fe&&x.dias.some(d=>d.f3!=null||d.f4!=null)?[x.meta.fe]:[]);if(!v.length)return h('p',{class:'nota'},'Sin leyes en estos días.');
+  const y0=160,lo=Math.floor((Math.min(...v)-.5)/2)*2,hi=Math.max(lo+4,Math.ceil((Math.max(...v)+.5)/2)*2),st=Math.max(2,Math.ceil((hi-lo)/8)*2),y=q=>y0-(q-lo)/(hi-lo)*(y0-14),tk=[];for(let q=lo;q<=hi;q+=st)tk.push(q);
+  const {g,cx}=mdMarco(x,'Fe a planta de los últimos 14 días',y0,tk,y,q=>String(q));
+  if(x.meta.fe)g.append(mdSvgE('line',{x1:34,x2:350,y1:y(x.meta.fe),y2:y(x.meta.fe),class:'md-meta'}));
+  for(const p of [3,4]){let d='',nu=true;x.dias.forEach((e,i)=>{const q=e['f'+p];if(q==null){nu=true;return;}d+=(nu?'M':'L')+cx(i).toFixed(1)+','+y(q).toFixed(1);nu=false;});if(d)g.append(mdSvgE('path',{d,class:'md-l'+p}));
+    x.dias.forEach((e,i)=>{const q=e['f'+p],ult=i===x.dias.length-1;if(q!=null)g.append(mdSvgE('circle',{cx:cx(i),cy:y(q),r:ult?4:2.4,class:'mp-p'+p+' md-pt'},mdSvgE('title',{},rpCorta(e.d)+': Planta '+p+' Fe '+q.toFixed(1)+' %')));});}
+  return g;
+}
+/* Cascada: qué origen explica el cambio de ayer a hoy. */
+function mdGrCambio(x){
+  const F=nm=>x.filas.find(q=>q.n===nm),L=[['Mina 14','Mina 14 → Planta 3'],['14A','Mina 14A → Planta 3'],['Mina 5','Mina 5 → Planta 4'],['C-101','C-101 → Planta 3'],['Stk P4','Stock P4 → Planta 4']].map(([a,b])=>({a,d:F(b).hoy-F(b).ayer}));
+  let ac=x.tot.ayer;const B=[{a:'Ayer',de:0,al:ac,c:'md-tt',t:mdMil(ac)}];for(const q of L){B.push({a:q.a,de:ac,al:ac+q.d,c:q.d>=0?'md-sube':'md-baja',t:Math.abs(q.d)<.5?'0':(q.d>0?'+':'−')+mdMil(Math.abs(q.d))});ac+=q.d;}B.push({a:'Hoy',de:0,al:x.tot.hoy,c:'md-tt',t:mdMil(x.tot.hoy)});
+  const W=350,H=182,y0=160,top=Math.max(1,...B.map(q=>Math.max(q.de,q.al)))*1.12,y=v=>y0-v/top*(y0-14),an=W/B.length,g=mdSvgE('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Cambio de ayer a hoy por origen'});
+  g.append(mdSvgE('line',{x1:0,x2:W,y1:y0,y2:y0,class:'mp-eje'}));
+  B.forEach((q,i)=>{const cx=an*(i+.5),a=y(Math.max(q.de,q.al)),al=Math.abs(y(q.de)-y(q.al));g.append(mdSvgE('rect',{x:cx-17,y:a,width:34,height:Math.max(1.5,al),rx:2,class:q.c},mdSvgE('title',{},q.a+': '+q.t)),mdSvgE('text',{x:cx,y:a-4,'text-anchor':'middle',class:'mp-txt mp-val'},q.t),mdSvgE('text',{x:cx,y:H-6,'text-anchor':'middle',class:'mp-txt'},q.a));
+    if(i<B.length-1)g.append(mdSvgE('line',{x1:cx+17,x2:cx+an-17,y1:y(i?q.al:q.al),y2:y(q.al),class:'mp-eje'}));});
+  return g;
+}
+/* Reporte diario en gráficos: lo principal de un vistazo y una tabla corta. El detalle completo queda en mdInforme. */
+function mdResumen(x,impreso){
+  const T=x.tot,f=(v,d=1)=>v==null?'—':Number(v).toFixed(d),c=v=>v>0?n(v):'—',V=(a,b)=>{const [t0,k]=mdVar(a,b);return h('b',{class:k},t0);},F=nm=>x.filas.find(q=>q.n===nm);
+  const m14=F('Mina 14 → Planta 3'),m14a=F('Mina 14A → Planta 3'),m5=F('Mina 5 → Planta 4'),s1=F('C-101 → Planta 3'),s4=F('Stock P4 → Planta 4'),neto=x.saldo.reduce((a,q)=>a+q.neto,0);
+  const dfe=T.l.fe!=null&&T.l.feMes!=null?Number(f(T.l.fe))-Number(f(T.l.feMes)):null;
+  const tile=(cl,a,b,...k)=>h('div',{class:'md-tile '+cl},h('span',{},a),h('strong',{},b),h('small',{},...k));
+  const mt=(x.meta[3]||0)+(x.meta[4]||0),pct=(a,b)=>Math.round(a/b*100),bala=(a,b)=>h('div',{class:'md-bala'},h('i',{class:a>=b*.995?'md-ok':a>=b*.9?'md-casi':'md-mal',style:{width:Math.min(100,a/b*100).toFixed(1)+'%'}}));
+  const est=(a,b)=>h('b',{class:a>=b*.995?'md-up':a>=b*.9?'md-ojo':'ap-mas'},pct(a,b)+' %');
+  const mxp=Math.max(1,x.p3.hoy,x.p4.hoy),banda=(nm,p,tot,L)=>h('div',{class:'md-banda'},h('div',{class:'md-bn'},h('strong',{},nm),h('span',{},n(tot.hoy)+' t'),h('small',{},tot.l.fe!=null?'Fe '+f(tot.l.fe)+' %':''),x.meta[p]?h('small',{},est(tot.hoy,x.meta[p]),' de '+rpTon(x.meta[p])):null),
+    h('div',{class:'md-bb'},tot.hoy>0?h('div',{class:'md-bs2',style:{width:(tot.hoy/mxp*100).toFixed(1)+'%'}},L.filter(q=>q[1].hoy>0).map(([t0,d,k])=>h('div',{class:'md-sg '+k,style:{width:(d.hoy/tot.hoy*100).toFixed(2)+'%'},title:t0+': '+n(d.hoy)+' t · Fe '+f(d.l.fe)+' %'},d.hoy/mxp>.13?[h('b',{},t0),h('span',{},n(d.hoy)+' t')]:null))):h('p',{class:'nota'},'No recibió mineral en el día.'),
+      L.some(q=>q[1].hoy>0&&q[1].hoy/mxp<=.13)?h('p',{class:'nota md-chi'},L.filter(q=>q[1].hoy>0&&q[1].hoy/mxp<=.13).map(([t0,d])=>t0+': '+n(d.hoy)+' t').join(' · ')):null,
+      tot.hoy>0?h('p',{class:'nota md-cel'},L.filter(q=>q[1].hoy>0).map(([t0,d,k])=>h('span',{},h('i',{class:k}),' '+t0+' '+n(d.hoy)+' t'))):null));
+  const ca=(t0,ley,g)=>h('section',{class:'md-ca'},h('h3',{},t0),h('p',{class:'nota mp-ley'},...ley),g),B=(k,t0)=>[h('b',{class:k},'■'),' '+t0+'   '];
+  const cupo=impreso?11:14,L=x.proy.slice(0,x.proy.length===cupo+1?cupo+1:cupo),R=x.proy.slice(L.length),mp_=Math.max(1,...x.proy.map(q=>q.pl+q.st)),w=q=>(q/mp_*100).toFixed(1)+'%';
+  const corta=[['Mina 14',m14],['Mina 14A',m14a],['Mina 5',m5],['Cancha C-101',s1],['Stock Planta 4',s4]],TR=(nm,d,cl)=>h('tr',{class:cl||''},h('td',{},nm),h('td',{class:'num'},h('strong',{},c(d.hoy))),h('td',{class:'num'},c(d.ayer)),h('td',{class:'num'},c(d.mes)),h('td',{class:'num'},f(d.l.fe)),h('td',{class:'num'},f(d.l.s,2)),h('td',{class:'num'},f(d.l.sfes,2)));
+  return h('article',{class:'rp ap mp md mdr'+(impreso?' ccm-informe rp-print':' panel')},impreso?h('style',{},'@page{size:A4 portrait;margin:9mm}'):null,
+    h('header',{class:'md-cab'},h('div',{},h('h2',{},'Mineral a planta y stock'),h('p',{},'Reporte diario')),h('strong',{},mdFecha(x.hoy))),
+    x.falta?h('p',{class:'amb'},'Falta cargar el CCM de este día: el mineral a planta está incompleto.'):null,
+    h('div',{class:'md-tiles'},mt?tile('md-az','A Planta 3 y 4',n(T.hoy)+' t',est(T.hoy,mt),' de la meta ('+n(mt)+' t)',bala(T.hoy,mt)):tile('md-az','A Planta 3 y 4',n(T.hoy)+' t',V(T.hoy,T.ayer),T.ayer>0&&T.hoy>0?' contra ayer':''),
+      x.meta.fe&&T.l.fe!=null?tile('','Fe a planta',f(T.l.fe)+' %',h('b',{class:Number(f(T.l.fe))>=x.meta.fe?'md-up':'ap-mas'},(Number(f(T.l.fe))>=x.meta.fe?'▲ +':'▼ −')+f(Math.abs(Number(f(T.l.fe))-x.meta.fe))),' contra la meta ('+f(x.meta.fe)+')'):tile('','Fe a planta',f(T.l.fe)+' %',dfe==null||x.nd<2?'':Math.abs(dfe)<.05?'igual que el mes':h('b',{class:dfe>0?'md-up':'ap-mas'},(dfe>0?'▲ +':'▼ −')+f(Math.abs(dfe))),dfe==null||x.nd<2||Math.abs(dfe)<.05?'':' contra el mes ('+f(T.l.feMes)+')'),
+      tile('','Stock de mineral, hoy',mdSg(neto)+' t','entró '+n(x.aSt.hoy)+' · salió '+n(x.deSt.hoy)),mt?tile('','Lleva el mes',rpTon(T.mes),est(T.mes,mt*x.nd),' de la meta a la fecha',bala(T.mes,mt*x.nd)):tile('','Lleva el mes',rpTon(T.mes),'promedio '+n(T.mes/x.nd)+' t por día')),
+    h('section',{},h('h3',{},'De dónde salió el mineral de hoy'),banda('Planta 3','3',x.p3,[['Mina 14',m14,'md-s14'],['Mina 14A',m14a,'md-s14a'],['C-101',s1,'md-sst']]),banda('Planta 4','4',x.p4,[['Mina 5',m5,'md-s5'],['Stock P4',s4,'md-sst']]),h('p',{class:'nota mp-ley'},...B('md-cs','salió de stock'),'Lo demás vino directo de mina.')),
+    (()=>{const S=x.bal.some(q=>q.fin!=null),H=['Cancha',...(S?['Saldo al empezar (t)']:[]),'Entró hoy (t)','Salió hoy (t)',...(S?['Saldo al cerrar (t)']:['Cambio hoy (t)']),'Cambio en el mes (t)'],sg=v=>mdSg(v),sd=v=>v==null?'—':v<0?'−'+n(-v):n(v);
+      return h('section',{},h('h3',{},'Stock de mineral'),h('div',{class:'tabla-caja'},h('table',{class:'ap-t md-bal'},h('thead',{},h('tr',{},H.map((q,i)=>h('th',{class:i?'num':''},q)))),h('tbody',{},x.bal.map(q=>h('tr',{},h('td',{},q.n),S?h('td',{class:'num'},sd(q.ini)):null,h('td',{class:'num'},c(q.ent)),h('td',{class:'num'},c(q.sal)),h('td',{class:'num'},h('strong',{},S?sd(q.fin):sg(q.ent-q.sal))),h('td',{class:'num'},sg(q.mes))))))),
+        !S&&!impreso?h('p',{class:'nota'},'Para ver cuánto queda en cada cancha, escribe el saldo inicial en «Metas y saldos».'):null);})(),
+    h('div',{class:'md-3'},ca('A planta por día',[...B('mp-c3','Planta 3'),...B('mp-c4','Planta 4'),mt?'┄ meta del día':'┄ promedio del mes'],mdGrDias(x)),ca('Fe a planta (%)',[...B('mp-c3','Planta 3'),...B('mp-c4','Planta 4'),x.meta.fe?'┄ meta':''],mdGrFe(x)),ca('De ayer a hoy (t)',[...B('md-cv','subió'),...B('md-cr','bajó')],mdGrCambio(x))),
+    h('div',{class:'rp-cols md-2'},h('section',{},h('h3',{},'Proyectos del día'),L.length?h('div',{class:'md-pys'},L.map(q=>h('div',{class:'md-py'},h('span',{},q.n),h('div',{class:'md-barra'},q.pl>0?h('i',{class:'md-b'+q.p,style:{width:w(q.pl)}}):null,q.st>0?h('i',{class:'md-bs',style:{width:w(q.st)}}):null),h('b',{},n(q.pl+q.st)),h('small',{},q.fe!=null?'Fe '+f(q.fe)+(q.pl>0?'':' *'):''))),R.length?h('p',{class:'nota'},'Y '+R.length+' más con '+n(R.reduce((a,q)=>a+q.pl+q.st,0))+' t.'):null,h('p',{class:'nota mp-ley'},...B('mp-c3','a Planta 3'),...B('mp-c4','a Planta 4'),...B('md-cs','a stock'),L.some(q=>!(q.pl>0)&&q.fe!=null)?'* Fe in situ: solo fue a stock':'')):h('p',{class:'nota'},'Sin minado a planta ni a stock de mineral.')),
+      h('section',{},h('h3',{},'En números'),h('div',{class:'tabla-caja'},h('table',{class:'ap-t'},h('thead',{},h('tr',{},['A planta (t)','Hoy','Ayer','Mes','Fe a planta','S','S/FeS'].map((q,i)=>h('th',{class:i?'num':''},q)))),h('tbody',{},corta.map(q=>TR(...q)),TR('Total a planta',T,'mp-tot'),TR('Minado a stock (Fe in situ)',x.aSt,'ap-g')))),
+        x.obs.length?[h('h3',{class:'md-h3o'},'Para tener en cuenta'),h('ul',{class:'md-obs'},x.obs.map(o=>h('li',{},o)))]:null)),
+    h('p',{class:'nota'},'A planta: CCM. A stock: RDP. El Fe a planta incluye la ganancia del drycobbing; el Fe in situ, no. Stock de mineral: C-101 y Stock Planta 4.'));
+}
+function mdInforme(x,impreso){
+  const c=v=>v>0?n(v):'—',f=(v,d)=>v==null?'—':Number(v).toFixed(d),th=(L,cl={})=>h('thead',{},h('tr',{},L.map((q,i)=>h('th',{class:(i?'num':'')+(cl[i]||'')},q))));
+  const fila=r=>{const [vt,vc]=mdVar(r.hoy,r.ayer);return h('tr',{class:r.cl},h('td',{},r.n),h('td',{class:'num'},h('strong',{},c(r.hoy))),h('td',{class:'num'},c(r.ayer)),h('td',{class:'num '+vc},r.hoy>0||r.ayer>0?vt:'—'),h('td',{class:'num md-sep'},r.mes>0?n(r.mes/x.nd):'—'),h('td',{class:'num'},c(r.mes)),
+    MD_LEY.map(([k,,d],i)=>h('td',{class:'num'+(i?'':' md-sep')+(k==='feMes'?' md-ref':'')},k==='fe'&&r.l.fe!=null?h('strong',{},f(r.l.fe,d)):f(r.l[k],d))));};
+  const cupo=impreso?Math.max(5,11-Math.max(0,x.obs.length-2)):99,mx=Math.max(1,...x.proy.map(q=>q.pl+q.st));
+  const tabla=p=>{const L=x.proy.filter(q=>q.p===p),corte=L.length===cupo+1?cupo+1:cupo,v=L.slice(0,corte),r=L.slice(corte),S=(l,k)=>l.reduce((a,q)=>a+q[k],0),nm=p==='3'?'C-101':'Stock P4',w=q=>(q/mx*100).toFixed(1)+'%';
+    return h('section',{},h('h3',{},p==='3'?'Mina 14 y 14A':'Mina 5'),L.length?h('div',{class:'tabla-caja'},h('table',{class:'ap-t'},th(['Proyecto','A Planta '+p+' (t)','A '+nm+' (t)','Fe','S/FeS','']),h('tbody',{},v.map(q=>h('tr',{},h('td',{},q.n),h('td',{class:'num'},c(q.pl)),h('td',{class:'num'},c(q.st)),h('td',{class:'num'},f(q.fe,1)),h('td',{class:'num'},f(q.sfes,2)),
+        h('td',{class:'md-ba'},h('div',{class:'md-barra'},q.pl>0?h('i',{class:'md-b'+p,style:{width:w(q.pl)}}):null,q.st>0?h('i',{class:'md-bs',style:{width:w(q.st)}}):null)))),
+        r.length?h('tr',{},h('td',{},'Otros '+r.length),h('td',{class:'num'},c(S(r,'pl'))),h('td',{class:'num'},c(S(r,'st'))),h('td',{},''),h('td',{},''),h('td',{},'')):null,
+        h('tr',{class:'mp-tot'},h('td',{},'Total'),h('td',{class:'num'},c(S(L,'pl'))),h('td',{class:'num'},c(S(L,'st'))),h('td',{},''),h('td',{},''),h('td',{},'')))))
+      :h('p',{class:'nota'},'Sin minado a planta ni a stock de mineral.'));};
+  return h('article',{class:'rp ap mp md'+(impreso?' ccm-informe rp-print':' panel')},impreso?h('style',{},'@page{size:A4 portrait;margin:9mm}'):null,
+    h('header',{},h('h2',{},'Reporte diario de mineral a planta y stock'),h('p',{},mdFecha(x.hoy))),
+    x.falta?h('p',{class:'amb'},'Falta cargar el CCM de este día: el mineral a planta está incompleto.'):null,
+    h('p',{class:'rp-frase'},x.tot.hoy>0?'Se enviaron ':'',mdFrase(x),x.aSt.hoy>0?'A stock de mineral entraron '+n(x.aSt.hoy)+' t.':'A stock de mineral no entró nada.'),
+    h('div',{class:'tabla-caja'},h('table',{class:'ap-t md-t'},th(['','Hoy (t)','Ayer (t)','Contra ayer','Promedio día (t)','Lleva el mes (t)',...MD_LEY.map(q=>q[1])],{4:' md-sep',6:' md-sep'}),h('tbody',{},x.filas.map(fila)))),
+    h('section',{},h('h3',{},'Stock de mineral'),h('div',{class:'tabla-caja'},h('table',{class:'ap-t'},th(['Cancha','Entró hoy (t)','Salió hoy (t)','Subió o bajó hoy (t)','Subió o bajó en el mes (t)']),h('tbody',{},x.saldo.map(q=>h('tr',{},h('td',{},q.n),h('td',{class:'num'},c(q.entra)),h('td',{class:'num'},c(q.sale)),h('td',{class:'num'},h('strong',{},mdSg(q.neto))),h('td',{class:'num'},mdSg(q.mes)))))))),
+    h('section',{},h('h3',{},'De qué proyectos salió'),h('p',{class:'nota mp-ley'},h('b',{class:'mp-c3'},'■'),' a Planta 3   ',h('b',{class:'mp-c4'},'■'),' a Planta 4   ',h('b',{class:'md-cs'},'■'),' a stock de mineral'),h('div',{class:'rp-cols md-cols'},tabla('3'),tabla('4'))),
+    x.obs.length?h('section',{},h('h3',{},'Para tener en cuenta'),h('ul',{class:'md-obs'},x.obs.map(o=>h('li',{},o)))):null,
+    h('p',{class:'nota'},'A planta: CCM; el Fe y el FeO incluyen la ganancia del drycobbing en la baja ley. A stock: toneladas del RDP y ley in situ. Promedio día = lo que lleva el mes entre '+x.nd+(x.nd===1?' día.':' días.')+(x.otras.length?' Otras canchas, que no van a planta: '+x.otras.map(([k,v])=>k+' '+n(v)+' t').join(' · ')+'.':'')));
+}
+function mdExcel(x){
+  const r=(v,d)=>v==null?'':Math.round(v*10**d)/10**d,vacio=['','','','','','','','','','','',''];
+  const F1=x.filas.map(q=>[q.n,r(q.hoy,1),r(q.ayer,1),q.ayer>0?r((q.hoy/q.ayer-1)*100,1):'',r(q.mes/x.nd,1),r(q.mes,1),...MD_LEY.map(([k,,d])=>r(q.l[k],Math.max(2,d)))]);
+  return libroAlimentacion(['Origen → destino','Hoy (t)','Ayer (t)','Contra ayer %','Promedio día (t)','Lleva el mes (t)',...MD_LEY.map(q=>q[1]+(q[0]==='sfes'?'':' %'))],[...F1,vacio,
+    ['STOCK DE MINERAL','Saldo al empezar (t)','Entró hoy (t)','Salió hoy (t)','Saldo al cerrar (t)','Cambio en el mes (t)'],...x.bal.map(q=>[q.n,r(q.ini,1),r(q.ent,1),r(q.sal,1),r(q.fin,1),r(q.mes,1)]),vacio,
+    ['PROYECTO','A planta (t)','A stock de mineral (t)','Planta','Fe %','S/FeS'],...x.proy.map(q=>[q.n,r(q.pl,1),r(q.st,1),'Planta '+q.p,r(q.fe,2),r(q.sfes,2)]),
+    ...(x.meta[3]||x.meta[4]||x.meta.fe?[vacio,['META','Planta 3 (t)','Planta 4 (t)','Fe %'],['Del día',x.meta[3]||'',x.meta[4]||'',x.meta.fe||'']]:[]),...(x.obs.length?[vacio,['PARA TENER EN CUENTA'],...x.obs.map(o=>[o])]:[])],mdFecha(x.hoy)+' · A planta: CCM, Fe con drycobbing · A stock: RDP, Fe in situ',{titulo:'REPORTE DIARIO DE MINERAL A PLANTA Y STOCK'});
+}
+function vMineralStock(z){
+  const e=eMP,ultimo=ymdIso(YMAX);if(!e.fecha||e.fecha>ultimo)e.fecha=ultimo;
+  const cargar=async P=>{
+    /* ±30 días: la ley de lo enviado a C-101 puede venir del día más cercano del frente. */
+    const a0=[P.pa,P.h.slice(0,8)+'01',psDia(P.h,-13),...mdBases().filter(f=>f<=P.h)].sort()[0],a=a0,rango=psDia(a,-30)+'|'+psDia(P.h,30);if(e.rango===rango||e.cargando)return;
+    e.cargando=true;e.error='';e.ccm=null;pintar();
+    try{if(!conectado())throw Error('Inicia sesión para traer el CCM y armar el reporte.');
+      const [c,s0]=await Promise.all([trPorTramos('am_ccm_filas',...rango.split('|')),trPorTramos('am_stock_ccm_filas',a0,P.h).catch(()=>[])]);
+      e.ccm=(c||[]).map(x=>({fecha:x[0],origen:x[1],banco:x[2],proyecto:x[3],bloque:x[4],ton:x[5],pobl_t:x[6],poal_t:x[7],fe_insitu_bl:x[8],fe_insitu_al:x[9],feo_insitu_bl:x[10],feo_insitu_al:x[11],s_cab:x[12],cu:x[13],zn:x[14],sfes:x[15],s10:x[16],s100:x[17],insol:x[18],turno:x[19]}));
+      e.stk=(s0||[]).map(x=>({fecha:x[0],mina:x[1],nivel:x[2],py:x[3],bloque:x[4],destino:x[5],ton:+x[6]||0,fe:x[7],feo:x[8],s:x[9],cu:x[10],zn:x[11],s100:x[12],sfes:x[13]}));e.rango=rango;
+    }catch(err){e.error=mensajeError(err);e.rango='';}
+    e.cargando=false;pintar();
+  };
+  const pintar=()=>{if(!z.isConnected&&z.childElementCount)return;
+    const P=mpPeriodo(e.tipo,e.fecha,ultimo),ir=d=>{const q=d<0?psDia(P.a,-1):psDia(P.b,1);e.fecha=q>ultimo?ultimo:q;pintar();cargar(mpPeriodo(e.tipo,e.fecha,ultimo));},cambia=()=>{pintar();cargar(mpPeriodo(e.tipo,e.fecha,ultimo));};
+    const dia=P.tipo==='dia',x=e.ccm&&!e.cargando?(dia?mdDatos:mpDatos)(P,e.ccm,e.stk):null,informe=dia?(e.completo?mdInforme:mdResumen):mpInforme,nom=(dia?'Reporte_diario_':'Mineral_a_planta_y_stock_')+{dia:P.a,sem:'semana_'+P.a,mes:'mes_'+P.a.slice(0,7)}[P.tipo];
+    const imprimir=()=>{abrirInformeImprimible(informe(x,true),'Vista previa de mineral a planta y stock');const t0=document.title;document.title=nom;document.getElementById('ccm-reporte-preview')?.addEventListener('close',()=>{document.title=t0;},{once:true});};
+    reemplazar(z,h('div',{class:'filtros'},h('div',{class:'filtros',role:'group','aria-label':'Tipo de reporte'},MP_TIPOS.map(([k,nm])=>h('button',{class:'btn'+(e.tipo===k?' btn-pri':''),'aria-pressed':String(e.tipo===k),onclick:()=>{e.tipo=k;cambia();}},nm))),
+      h('button',{class:'btn','aria-label':'Período anterior',onclick:()=>ir(-1)},'‹ Anterior'),h('label',{},P.tipo==='dia'?'Día ':P.tipo==='sem'?'Semana del día ':'Mes del día ',h('input',{type:'date',value:e.fecha,max:ultimo,onchange:ev=>{if(ev.target.value&&ev.target.value<=ultimo)e.fecha=ev.target.value;cambia();}})),
+      h('button',{class:'btn',disabled:P.b>=ultimo,onclick:()=>ir(1)},'Siguiente ›'),h('button',{class:'btn btn-pri',disabled:!x,onclick:imprimir},'Descargar PDF'),h('button',{class:'btn',disabled:!x,onclick:()=>descargar(nom+'.xlsx',(dia?mdExcel:mpExcel)(x))},'Descargar Excel'),dia?h('button',{class:'btn','aria-pressed':String(!!e.completo),onclick:()=>{e.completo=!e.completo;pintar();}},e.completo?'Ver con gráficos':'Ver tabla completa'):null,dia?h('button',{class:'btn','aria-expanded':String(!!e.verMetas),onclick:()=>{e.verMetas=!e.verMetas;pintar();}},'Metas y saldos'):null),
+      dia&&e.verMetas?(()=>{const campo=(k,t,tipo='number')=>h('label',{},t+' ',h('input',{type:tipo,value:MD_M[k],min:tipo==='number'?'0':null,max:tipo==='date'?ultimo:null,step:k==='fe'?'0.1':null,onchange:ev=>{MD_M[k]=ev.target.value;mdGuardar();cambia();}}));
+        return h('div',{class:'panel'},h('h3',{},'Metas del día'),h('div',{class:'filtros'},campo('m3','Planta 3 (t)'),campo('m4','Planta 4 (t)'),campo('fe','Fe (%)')),h('h3',{},'Saldo inicial de las canchas'),h('div',{class:'filtros'},campo('b101','C-101 (t)'),campo('f101','al empezar el día','date')),h('div',{class:'filtros'},campo('bp4','Stock Planta 4 (t)'),campo('fp4','al empezar el día','date')),h('p',{class:'nota'},'Todo es opcional. Se recuerda solo en este equipo; si dejas algo en blanco, no se muestra.'));})():null,
+      e.cargando?h('p',{class:'vacio',role:'status'},'Cargando el CCM…'):e.error?h('div',{class:'vacio'},h('p',{role:'alert'},e.error),h('button',{class:'btn',onclick:()=>{e.rango='';cargar(P);}},'Reintentar')):x?informe(x,false):null);
+  };
+  pintar();cargar(mpPeriodo(e.tipo,e.fecha,ultimo));
+}
+let modoProduccion = 'mineral';
 const periodoAnalisis = {desde:'',hasta:''};
 function vProduccionDiariaSemanal(z) {
- const PESTANAS=[['saldo','Minado y saldo por polígono','analisis'],['diario','Análisis diario','analisis'],['semanal','Programa semanal','programa'],['chancado','Chancado mensual','ccm-historico']];
+ const PESTANAS=[['mineral','Mineral a planta y stock','analisis'],['saldo','Minado y saldo por polígono','analisis'],['diario','Análisis diario','analisis'],['semanal','Programa semanal','programa'],['chancado','Chancado mensual','ccm-historico']];
  const zonas=Object.fromEntries(PESTANAS.map(([id])=>[id,h('div')])), montado=new Set();
  const selector=h('nav',{class:'filtros','aria-label':'Vista de producción'});
  const activo=()=>actual==='analisis'&&selector.isConnected;
@@ -1141,6 +1430,7 @@ function vProduccionDiariaSemanal(z) {
    }
    if(montado.has(modo))return;
    montado.add(modo);
+   if(modo==='mineral')vMineralStock(zonas.mineral);
    if(modo==='saldo')vAvancePoligonos(zonas.saldo);
    if(modo==='semanal')vPrograma(zonas.semanal,(desde,hasta)=>{
      abrir('diario',{desde,hasta});
@@ -2023,7 +2313,7 @@ let modoCarga='rdp';
 function rutaVistaActual() {
  if(actual==='importar'&&modoCarga==='ccm')return 'ccm';
  if(actual==='importar'&&modoCarga==='datos')return 'revisar-datos';
- if(actual==='analisis'&&modoProduccion!=='saldo')return {diario:'analisis-diario',semanal:'programa',chancado:'ccm-historico'}[modoProduccion];
+ if(actual==='analisis'&&modoProduccion!=='mineral')return {saldo:'saldo-poligonos',diario:'analisis-diario',semanal:'programa',chancado:'ccm-historico'}[modoProduccion];
  return actual;
 }
 /* Revisar datos: qué vino mal o incompleto en los RDP cargados. Solo lectura. */
@@ -2096,7 +2386,7 @@ function ir(id) {
   else if (id === 'poligonos') id = 'mapa';
   if (id === 'ccm') { modoCarga='ccm'; id='importar'; }
   else if (id === 'importar' && pedido === 'importar') modoCarga='rdp';
-  const pestanaProd = { programa: 'semanal', 'kpi-calidad': 'saldo', 'ccm-historico': 'chancado', 'analisis-diario': 'diario', 'saldo-poligonos': 'saldo', analisis: 'saldo' }[id];
+  const pestanaProd = { programa: 'semanal', 'kpi-calidad': 'saldo', 'ccm-historico': 'chancado', 'analisis-diario': 'diario', 'saldo-poligonos': 'saldo', analisis: 'mineral' }[id];
   if (pestanaProd) { modoProduccion = pestanaProd; id = 'analisis'; }
   if (id === 'seguimiento') { eD.modo = 'seguimiento'; id = 'dashboard'; }
   if (id === 'proyectos') { pestanaConciliacion = 'proyecto'; id = 'conciliacion'; }
@@ -3972,7 +4262,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 180, APP_ETIQUETA = '12.60';
+const APP_VERSION = 181, APP_ETIQUETA = '12.61';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -4920,7 +5210,7 @@ async function sincronizarModelos() {
       + (r.vigentes_sin_proyecto ? ` · ${r.vigentes_sin_proyecto} aún sin proyecto del RDP` : ''));
   } catch (e) { aviso('No se pudo sincronizar: ' + mensajeError(e)); }
 }
-const destModeloClase = d => /chanc/i.test(d) ? 'azul' : /bot/i.test(d) ? 'g' : /eval/i.test(d) ? 'amb' : 'c';
+const destModeloClase = d => /^sin destino/i.test(d) ? 'amb' : /chanc/i.test(d) ? 'azul' : /bot/i.test(d) ? 'g' : /eval/i.test(d) ? 'amb' : 'c';
 
 /* ---------- Conciliación ---------- */
 const esEvaluacion = b => /^evalua/i.test(b.dest);
@@ -4956,9 +5246,9 @@ const codigoPlantaConciliacion = destino => /^(?:PLANTA)?([1-4])$/.exec(normaliz
 const destinosRdpPorMina = {
   '14': { '14M': ['14M', 'Cancha 14M'] },
   '14A': { '11M': ['Stock Marginal · 11M', 'Cancha 11M'], '274': ['Stock 274', 'Cancha 274'],
-    '277': ['Stock 277', 'Cancha 277'], '278': ['Stock 278', 'C-278'] },
-  '5': { '242': ['Stock 242', 'Cancha 242'], '%M': ['Stock Marginal · %M', 'Cancha %M'],
-    '280': ['Stock planta 4', 'Cancha 280'] },
+    '277': ['Stock 277', 'Cancha 277', 'Stk Ox-FeCu'], '278': ['Stock 278', 'C-278'] },
+  '5': { '242': ['Stock 242', 'Cancha 242', 'Stk Ox-Fe'], '5M': ['Stock Marginal · 5M', 'Cancha 5M', 'M5', 'Cancha Marginal'],
+    '280': ['Stock planta 4', 'Cancha 280', 'STOCK P4'] },
 };
 const destinoRdpPorMina = (de, mina) => {
   const mi = String(mina || '').trim().toUpperCase(), codigo = normalizarCodigoDestino(de);
@@ -4987,11 +5277,12 @@ const destinoPlanBloque = (b, mina) => {
   const a = b && b.asignacion;
   if (!a) {
     if (esEvaluacion(b)) return 'Evaluación · destino pendiente';
+    if (!String(b.dest || '').trim()) return 'Sin destino';
     const directo = destinoConciliacionPorMina(b.dest, mina); if (directo) return directo;
     const nombre = String(b.dest || '').trim().toLowerCase();
     const eq = EQGRUPO.find(q => q.dests.some(d => String(d).trim().toLowerCase() === nombre));
     if (eq && /marginal/i.test(nombre)) {
-      const codigoMarginal = String(mina).toUpperCase() === '14' ? '14M' : String(mina).toUpperCase() === '5' ? '%M' : '11M';
+      const codigoMarginal = String(mina).toUpperCase() === '14' ? '14M' : String(mina).toUpperCase() === '5' ? '5M' : '11M';
       const destino = destinoConciliacionPorMina(codigoMarginal, mina); if (destino) return destino;
     }
     if (eq && eq.rdp.length === 1) { const porRdp = destinoConciliacionPorMina(eq.rdp[0], mina); if (porRdp) return porRdp; }
@@ -5024,10 +5315,10 @@ const equivRdpTxt = (k, mina) => {
   if (k === 'Planta por identificar') return 'Destino pendiente de identificar';
   if (minaDestinoEspecial(mina)) {
     const especial = {
-      'Stock planta 4': String(mina).toUpperCase() === '5' ? 'STOCK 4 / cancha 280 (stock planta 4)' : 'Stock planta 4 (STOCK 4)',
+      'Stock planta 4': String(mina).toUpperCase() === '5' ? 'STOCK P4 / STOCK 4 / cancha 280' : 'Stock planta 4 (STOCK 4)',
       '14M': 'Cancha 14M (código 14 M)', 'Stock Marginal · 11M': 'Stock Marginal (código 11M)',
       'Stock 274': 'Cancha 274', 'Stock 277': 'Cancha 277', 'Stock 278': 'C-278',
-      'Stock 242': 'Cancha 242', 'Stock Marginal · %M': 'Cancha %M',
+      'Stock 242': 'Cancha 242', 'Stock Marginal · 5M': 'Cancha 5M (código M5)',
       'Otros destinos': 'Códigos restantes' }[k];
     if (especial) return especial;
   }
@@ -5051,6 +5342,7 @@ function tonelajeConciliacionPorDestino(m, movimientos) {
   const planD = new Map(), realD = new Map(), manualD = new Set();
   for (const b of m.bloques) {
     const destino = destinoPlanBloque(b, mina);
+    if (destino === 'Sin destino' && !(b.t > 0)) continue;   /* sobrerotura: 0 t de plan */
     planD.set(destino, (planD.get(destino) || 0) + b.t);
     if (b.asignacion) manualD.add(destino);
   }
@@ -5209,228 +5501,6 @@ function libroProgramaSemanal(minas, cabeceras, filas, parciales, contexto) {
 }
 
 
-function panelReporteConciliacion() {
-  const campoMina = h('select', { 'aria-label': 'Mina del reporte' }, h('option', { value: '' }, 'Todas las minas'),
-    Object.keys(ARBOLM).sort().map(m => h('option', { value: m }, minaModeloNombre(m))));
-  campoMina.value = partesModelo(mSel).mina || '';
-  const campoBanco = h('select', { 'aria-label': 'Banco del reporte' });
-  const resumenProyectos = h('summary', { class: 'selector-proyectos' }, 'Todos');
-  const opcionesProyectos = h('div', { style: { display: 'grid', gap: '.35rem', maxHeight: '14rem', overflowY: 'auto', padding: '.3rem' } });
-  const seleccionados = new Set();
-  let candidatos = [];
-  const cuerpo = h('div');
-  const nota = notaEjecucionCCM() + ' Estado: '+(ESTADO.tipo==='vivo'?'en vivo':'copia local')+'. La variación compara ejecución con plan. El reporte usa las cifras vigentes, incluso para proyectos cerrados.';
-  const sumar = valores => valores.reduce((a, b) => a + b, 0);
-  const subcab = ['Plan (t)', 'Ejecutado (t)'];
-  const cabTotal = ['Plan (t)', 'Ejecutado (t)', 'Diferencia (t)', 'Variación (%)'];
-  const exportar = h('button', { class: 'btn' }, 'Descargar CSV');
-  const excel = h('button', { class: 'btn' }, 'Descargar Excel (.xlsx)');
-  const imprimir = h('button', { class: 'btn btn-pri' }, 'Vista previa PDF');
-
-  function actualizarBancos() {
-    const minas = campoMina.value ? [campoMina.value] : Object.keys(ARBOLM);
-    const bancos = [...new Set(minas.flatMap(m => Object.keys(ARBOLM[m] || {})))].sort((a,b) => a.localeCompare(b, 'es', { numeric: true }));
-    reemplazar(campoBanco, h('option', { value: '' }, 'Todos los bancos'), bancos.map(b => h('option', { value: b }, b)));
-  }
-
-  function actualizarProyectos() {
-    const mina = campoMina.value, banco = campoBanco.value;
-    candidatos = MODELOS.filter(m => {
-      const q = partesModelo(m.codigo);
-      return (!mina || q.mina === mina) && (!banco || q.banco === banco);
-    }).sort((a,b) => a.codigo.localeCompare(b.codigo, 'es', { numeric: true }));
-    marcarProyectos(true);
-  }
-
-  function marcarProyectos(todos) {
-    seleccionados.clear();
-    if (todos) for (const m of candidatos) seleccionados.add(m.codigo);
-    reemplazar(opcionesProyectos, candidatos.length ? candidatos.map(m =>
-      h('label', { style: { display: 'flex', alignItems: 'center', gap: '.5rem' } },
-        h('input', { type: 'checkbox', checked: seleccionados.has(m.codigo), onchange: e => {
-          if (e.currentTarget.checked) seleccionados.add(m.codigo);
-          else seleccionados.delete(m.codigo);
-          pintarReporte();
-        } }), m.codigo, m.proy && h('span', { class: 'nota' }, ' · ' + m.proy))) : 'No hay proyectos para esta mina y banco.');
-    pintarReporte();
-  }
-
-  function pintarReporte() {
-    const mina = campoMina.value, banco = campoBanco.value;
-    resumenProyectos.textContent = seleccionados.size === candidatos.length && candidatos.length ? 'Todos (' + candidatos.length + ')' : seleccionados.size ? seleccionados.size + ' de ' + candidatos.length + ' seleccionados' : 'Sin selección';
-    const alcance = (mina ? minaModeloNombre(mina) : 'Todas las minas') + ' · ' + (banco ? 'Banco ' + banco : 'Todos los bancos');
-    const enlaces = new Map(), movimientos = new Map();
-    for (const m of MODELOS) if (m.proy) enlaces.set(m.proy, (enlaces.get(m.proy) || 0) + 1);
-    const seleccion = candidatos.filter(m => seleccionados.has(m.codigo));
-    for (const m of seleccion) if (m.proy && enlaces.get(m.proy) === 1) movimientos.set(m.proy, []);
-    for (const proyecto of movimientos.keys()) movimientos.set(proyecto, oficialPorProyecto.get(proyecto) || []);
-    const destinos = new Set();
-    const proyectos = seleccion.map(m => {
-      const lista = movimientos.get(m.proy) || [];
-      const { planD, realD } = tonelajeConciliacionPorDestino(m, lista);
-      for (const d of planD.keys()) destinos.add(d);
-      for (const d of realD.keys()) destinos.add(d);
-      const plan = sumar([...planD.values()]), real = lista.length ? sumar([...realD.values()]) : null;
-      const estado = !m.proy ? 'Sin vínculo RDP' : enlaces.get(m.proy) > 1 ? 'Vínculo RDP compartido' : !lista.length ? 'Sin ejecución' : 'Con ejecución';
-      const sinCCM = Array.isArray(ALIMENTACION_CCM) && diferenciaPlantaProyecto(m.proy).some(g=>g.rdp != null && g.ccm == null);
-      return { codigo: m.codigo, proy: m.proy || '—', estado: sinCCM ? 'RDP a planta sin CCM' : estado, planD, realD, plan, real, parcial: sinCCM };
-    });
-    const claves = [...destinos].sort((a,b) => a.localeCompare(b, 'es', { numeric: true }));
-    const conRdp = proyectos.filter(p => p.real != null);
-    const total = { codigo: 'Total', proy: '—', estado: conRdp.length + ' de ' + proyectos.length + ' con ejecución',
-      planD: new Map(claves.map(d => [d, sumar(proyectos.map(p => p.planD.get(d) || 0))])),
-      realD: new Map(claves.map(d => [d, sumar(conRdp.map(p => p.realD.get(d) || 0))])),
-      plan: sumar(proyectos.map(p => p.plan)), real: conRdp.length ? sumar(conRdp.map(p => p.real)) : null,
-      parcial: conRdp.length < proyectos.length || proyectos.some(p => p.parcial) };
-    const destinosFila = (p, ds) => ds.flatMap(d => [p.planD.get(d) || 0, p.real == null ? null : p.realD.get(d) || 0]);
-    const totalFila = p => [p.plan, p.real, p.real == null || p.parcial ? null : p.real - p.plan,
-      p.real == null || p.parcial || !p.plan ? null : (p.real - p.plan) / p.plan * 100];
-    const identidad = ['Modelo', 'Proyecto RDP', 'Cobertura'];
-    const atributos = (p, ds, mostrarTotal) => [p.codigo, p.proy, p.estado, ...destinosFila(p, ds), ...(mostrarTotal ? totalFila(p) : [])];
-
-    function graficoDestinos() {
-      const crearSvg = (grupo) => {
-        const ns = 'http://www.w3.org/2000/svg';
-        const svg = document.createElementNS(ns, 'svg');
-        svg.setAttribute('viewBox', '0 0 900 330');
-        svg.setAttribute('role', 'img');
-        svg.setAttribute('aria-label', 'Comparación de toneladas planificadas y ejecutadas por destino');
-        svg.style.cssText = 'display:block;width:100%;height:auto;max-height:330px';
-        const elemento = (nombre, atributos, contenido) => {
-          const nodo = document.createElementNS(ns, nombre);
-          for (const [clave, valor] of Object.entries(atributos)) nodo.setAttribute(clave, String(valor));
-          if (contenido != null) nodo.textContent = contenido;
-          svg.appendChild(nodo);
-        };
-        const maximo = Math.max(1, ...grupo.flatMap(d => [total.planD.get(d) || 0, total.real == null ? 0 : (total.realD.get(d) || 0)]));
-        const izquierda = 92, base = 235, altura = 165, ancho = 780;
-        for (let i = 0; i <= 4; i++) {
-          const y = base - altura * i / 4;
-          elemento('line', { x1: izquierda, x2: izquierda + ancho, y1: y, y2: y, stroke: '#d9e3ed' });
-          elemento('text', { x: izquierda - 8, y: y + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#24415f' }, t(maximo * i / 4));
-        }
-        const paso = ancho / grupo.length;
-        const anchoBarra = Math.min(36, paso * .28);
-        grupo.forEach((destino, i) => {
-          const centro = izquierda + paso * (i + .5);
-          const valores = [total.planD.get(destino) || 0, total.real == null ? null : (total.realD.get(destino) || 0)];
-          valores.forEach((valor, j) => {
-            if (valor == null) return;
-            const alto = Math.max(0, valor) / maximo * altura;
-            const x = centro + (j ? 3 : -anchoBarra - 3);
-            elemento('rect', { x, y: base - alto, width: anchoBarra, height: alto, fill: j ? '#12a976' : '#2463a6' });
-            elemento('text', { x: x + anchoBarra / 2, y: Math.max(14, base - alto - 5), 'text-anchor': 'middle', 'font-size': 10, fill: '#12243b' }, t(valor));
-          });
-          const palabras = destino.split(/\s+/);
-          const lineas = [];
-          let linea = '';
-          for (const palabra of palabras) {
-            if (linea && (linea + ' ' + palabra).length > 18) { lineas.push(linea); linea = palabra; }
-            else linea += (linea ? ' ' : '') + palabra;
-          }
-          if (linea) lineas.push(linea);
-          lineas.forEach((texto, fila) => elemento('text', { x: centro, y: base + 18 + fila * 13, 'text-anchor': 'middle', 'font-size': 11, fill: '#12243b' }, texto));
-        });
-        return svg;
-      };
-      const grupos = [];
-      for (let i = 0; i < claves.length; i += 6) grupos.push(crearSvg(claves.slice(i, i + 6)));
-      return h('section', { class: 'ccm-bloque' },
-        h('h2', {}, 'Tonelaje por destino'),
-        h('p', { class: 'nota' }, 'Azul: plan del modelo · Verde: ejecución CCM / RDP · Toneladas' +
-          (total.real == null ? ' · Sin ejecución' : total.parcial ? ' · Ejecución parcial: ' + total.estado : '')),
-        grupos);
-    }
-
-
-
-    function tablaReporte(ds, mostrarTotal) {
-      const fila = p => h('tr', {}, atributos(p, ds, mostrarTotal).map((v,i,a) => {
-        const diferencia = mostrarTotal && i >= a.length - 2;
-        const texto = v == null ? '—' : diferencia && i === a.length - 1 ? v.toFixed(1) + ' %' : i >= 3 ? t(v) : v;
-        return h('td', { class: i < 3 ? '' : 'num' + (diferencia && v != null && v !== 0 ? v < 0 ? ' neg' : ' pos' : '') }, texto);
-      }));
-      return h('div', { class: 'tabla-caja' }, h('table', { 'aria-label': 'Programado vs. ejecutado por destino' },
-        h('thead', {},
-          h('tr', {}, identidad.map(c => h('th', { rowspan: 2, scope: 'col' }, c)),
-            ds.map(d => h('th', { colspan: 2, scope: 'colgroup', style: { textAlign: 'center' } }, d)),
-            mostrarTotal && h('th', { colspan: 4, scope: 'colgroup', style: { textAlign: 'center' } }, 'Total del proyecto')),
-          h('tr', {}, ds.flatMap(() => subcab).concat(mostrarTotal ? cabTotal : []).map(c => h('th', { class: 'num', scope: 'col', style: { textAlign: 'center' } }, c)))),
-        h('tbody', {}, proyectos.map(fila)), h('tfoot', {}, fila(total))));
-    }
-
-    reemplazar(cuerpo, proyectos.length ? tablaReporte(claves, true) : h('p', { class: 'vacio' }, 'Selecciona al menos un proyecto para generar el reporte.'));
-    exportar.disabled = excel.disabled = imprimir.disabled = !proyectos.length;
-    const cabecera = [...identidad, ...claves.flatMap(d => subcab.map(c => d + ' · ' + c)), ...cabTotal.map(c => 'Total · ' + c)];
-    const datosExportacion = () => [...proyectos, total].map(p => atributos(p, claves, true)
-      .map(v => typeof v === 'number' ? Math.round(v * 100) / 100 : v));
-    const nombre = proyectos.length === 1 ? 'conciliacion_' + proyectos[0].codigo.replace(/[^\w-]/g, '_') : 'conciliacion_por_destino';
-    exportar.onclick = () => descargar(nombre + '.csv', aCSV(cabecera, datosExportacion()));
-    excel.onclick = () => descargar(nombre + '.xlsx', libroConciliacion(cabecera, datosExportacion(), claves, alcance));
-    imprimir.onclick = () => {
-      const completo = total.real != null && !total.parcial;
-      const avance = completo && total.plan > 0 ? total.real / total.plan * 100 : null;
-      const pendiente = completo ? Math.max(0, total.plan - total.real) : null;
-      const sinPlan = completo ? sumar(claves.filter(d => !(total.planD.get(d) || 0)).map(d => total.realD.get(d) || 0)) : null;
-      const mostrar = v => v == null ? '—' : t(v) + ' t';
-      const indicador = (nombre, valor) => h('div', { class: 'ccm-indicador' }, h('small', {}, nombre), h('strong', {}, valor));
-      const secciones = [];
-      for (let i = 0; i < claves.length; i += 4) {
-        secciones.push(h('section', { class: 'ccm-detalle' }, tablaReporte(claves.slice(i, i + 4), false)));
-      }
-      const progreso = avance == null
-        ? h('p', { class: 'nota' }, 'Avance no disponible · ' + total.estado)
-        : h('div', {},
-            h('div', { style: { display: 'flex', height: '28px', borderRadius: '6px', overflow: 'hidden', background: '#d6e3eb' } },
-              h('div', { style: { width: Math.min(100, Math.max(0, avance)) + '%', background: '#009b79', color: 'white', textAlign: 'center', fontWeight: 'bold' } }, avance.toFixed(1) + ' %')),
-            h('p', { class: 'nota' }, avance > 100 ? 'Ejecución superior al plan en ' + t(total.real - total.plan) + ' t' : 'Ejecutado: ' + mostrar(total.real) + ' · Pendiente: ' + mostrar(pendiente)));
-      const filasDestino = claves.map(d => {
-        const plan = total.planD.get(d) || 0;
-        const real = total.real == null ? null : (total.realD.get(d) || 0);
-        const diferencia = completo ? real - plan : null;
-        return h('tr', {}, h('td', {}, d), h('td', { class: 'num' }, mostrar(plan)),
-          h('td', { class: 'num' }, mostrar(real)), h('td', { class: 'num' }, mostrar(diferencia)),
-          h('td', {}, !completo ? 'Cobertura parcial' : plan === 0 && real > 0 ? 'Sin plan' : 'Con plan'));
-      });
-      const tablaDestino = h('div', { class: 'tabla-caja' }, h('table', {},
-        h('thead', {}, h('tr', {}, ['Destino', 'Plan (t)', 'Ejecutado (t)', 'Diferencia (t)', 'Estado'].map(c => h('th', {}, c)))),
-        h('tbody', {}, filasDestino),
-        h('tfoot', {}, h('tr', {}, h('th', {}, 'Total'), h('th', { class: 'num' }, mostrar(total.plan)),
-          h('th', { class: 'num' }, mostrar(total.real)), h('th', { class: 'num' }, mostrar(completo ? total.real - total.plan : null)), h('th', {}, '—')))));
-      abrirInformeImprimible(h('article', { class: 'ccm-informe ps-informe' },
-        h('header', { class: 'ccm-cabecera' }, h('div', { class: 'ccm-marca' }, 'AS-MINED · CONTROL DE PRODUCCIÓN'),
-          h('h1', {}, 'Conciliación por destino'), h('p', {}, 'Modelo planificado vs. ejecución CCM / RDP')),
-        h('div', { class: 'ccm-meta' }, h('span', {}, alcance + (proyectos.length === 1 ? ' · Proyecto ' + proyectos[0].proy : ' · ' + proyectos.length + ' proyectos')),
-          h('span', {}, 'Emitido ' + new Date().toLocaleDateString('es-PE'))),
-        h('div', { class: 'ccm-indicadores', style: { gridTemplateColumns: 'repeat(auto-fit, minmax(125px, 1fr))' } },
-          indicador('PLANIFICADO', mostrar(total.plan)), indicador('EJECUTADO' + (total.parcial ? ' · PARCIAL' : ''), mostrar(total.real)),
-          indicador('AVANCE', avance == null ? '—' : avance.toFixed(1) + ' %'), indicador('PENDIENTE', mostrar(pendiente)),
-          indicador('DESTINO SIN PLAN', mostrar(sinPlan))),
-        h('section', { class: 'ccm-bloque' }, h('h2', {}, 'Avance del proyecto'), progreso),
-        graficoDestinos(),
-        h('section', { class: 'ccm-detalle' }, h('h2', {}, 'Conciliación por destino'), tablaDestino),
-        h('section', { class: 'ccm-detalle' }, h('h2', {}, 'Resumen por proyecto'), tablaReporte([], true)), secciones,
-        h('div', { class: 'ccm-metodo' }, h('p', {}, nota))), 'Vista previa del reporte de conciliación');
-    };
-  }
-
-  campoMina.addEventListener('change', () => { actualizarBancos(); actualizarProyectos(); });
-  campoBanco.addEventListener('change', actualizarProyectos);
-  return h('details', { class: 'panel', ontoggle: e => {
-    if (e.currentTarget.open && !cuerpo.childElementCount) { actualizarBancos(); actualizarProyectos(); }
-  } }, h('summary', { style: { cursor: 'pointer' } }, h('h3', { style: { display: 'inline' } }, 'Reporte programado vs. ejecutado por destino')),
-    h('div', { class: 'filtros', style: { marginTop: '.75rem' } },
-      h('label', {}, 'Mina ', campoMina), h('label', {}, 'Banco ', campoBanco),
-      h('span', { style: { fontSize: '.82rem', color: 'var(--suave)', marginRight: '-.45rem' } }, 'Proyecto'),
-      h('details', { style: { position: 'relative' } }, resumenProyectos,
-        h('div', { style: { position: 'absolute', zIndex: 5, minWidth: '280px', maxWidth: 'min(420px, 85vw)', background: 'var(--panel)', border: '1px solid var(--borde)', borderRadius: '.5rem', padding: '.6rem', boxShadow: '0 6px 18px #0003' } },
-          h('div', { class: 'filtros' },
-            h('button', { class: 'btn', onclick: () => marcarProyectos(true) }, 'Marcar todos'),
-            h('button', { class: 'btn', onclick: () => marcarProyectos(false) }, 'Limpiar selección')),
-          opcionesProyectos)),
-      exportar, excel, imprimir),
-    h('p', { class: 'nota' }, nota), cuerpo);
-}
 
 function concilia(m) {
   const L = oficialPorProyecto.get(m.proy) || [];
@@ -5638,6 +5708,101 @@ function panelReconciliacionSemanal(){
 }
 
 
+/* ---------- Conciliación por stock ----------
+   Marginales y óxidos: plan de los bloques del modelo contra lo que llegó a la cancha según el RDP.
+   Dinámicos (C-101 y Stock Planta 4): saldo = inicial + entró − salió. Solo lectura: no guarda nada en la base. */
+const eCS={grupo:'mar',c:{mar:'',oxi:'',din:'C101'},estado:'',abierto:''};
+const CS_GRUPOS=[['mar','Marginales'],['oxi','Óxidos'],['din','Dinámicos']];
+const CS_EST={ok:['ok','Con plan'],sin:['mal','Sin plan'],eva:['amb','Evaluación (M6)'],falta:['amb','Planificado, no llegó'],nomod:['g','Sin modelo']};
+const csNom=s=>s.n.replace(/^C(?=\d)/,'C-');
+const csStocks=g=>STOCKPILES.filter(s=>!s.dinamica&&CN_MARGINALES.includes(s.c)===(g==='mar')).sort((a,b)=>CN_MARGINALES.indexOf(a.c)-CN_MARGINALES.indexOf(b.c)||a.n.localeCompare(b.n));
+const csNorm=v=>normalizarCodigoDestino(v);
+/* Cancha a la que el modelo manda el bloque: la asignada a mano o la que corresponde a su clase y mina. */
+function csCanchaPlan(b,mina){
+  if(b.asignacion)return b.asignacion.tipo==='stockpile'||b.asignacion.stockpile_codigo?b.asignacion.stockpile_codigo:'';
+  const d=destinoPlanBloque(b,mina),s=STOCKPILES.find(q=>!q.dinamica&&(q.rdp||[]).some(r=>destinoConciliacionPorMina(r,mina)===d));
+  return s?s.c:'';
+}
+function csDatos(s){
+  const cod=new Set((s.rdp||[]).map(csNorm)),aqui=r=>!r.fuenteCCM&&cod.has(csNorm(D.destino[r[F.DESTINO]])),P=new Map();
+  const fila=(k,nombre)=>{if(!P.has(k))P.set(k,{k,nombre,plan:0,real:0,pf:0,pw:0,modelos:[],bl:new Map(),d:0,h:0,traspaso:false});return P.get(k);};
+  const bloque=(g,k)=>{if(!g.bl.has(k))g.bl.set(k,{k,plan:0,clase:'',fe:null,eva:false,aqui:0,otros:new Map()});return g.bl.get(k);};
+  for(const r of filas){if(!aqui(r))continue;
+    const de=D.cancha[r[F.CANCHA]],cp=String(D.proy[r[F.PROY]]||'').trim(),g=de?fila('>'+de,'Traspaso desde '+de):fila(cnClave(cp)||'?',cp||'Sin proyecto'),y=r[F.YMD];
+    if(de)g.traspaso=true;g.real+=Number(r[F.TON])||0;g.d=g.d?Math.min(g.d,y):y;g.h=Math.max(g.h,y);
+    for(const p of bloquesDeFila(r))bloque(g,adBloque(p.g)||String(p.g||'')||'(sin bloque)').aqui+=p.ton;
+  }
+  for(const m of MODELOS){if(!m.proy)continue;const k=cnClave(m.proy),mina=partesModelo(m.codigo).mina,pl=m.bloques.filter(b=>csCanchaPlan(b,mina)===s.c);
+    if(!pl.length&&!P.has(k))continue;const g=fila(k,m.proy);g.modelos.push(m.codigo);
+    for(const b of m.bloques){const x=bloque(g,adBloque(b.gb)||b.gb);x.clase=b.dest||'Sin destino';x.eva=esEvaluacion(b);x.fe=adLeyValida(b.fe)?Number(b.fe):null;
+      if(pl.includes(b)){x.plan+=b.t;g.plan+=b.t;if(x.fe!=null){g.pf+=b.t*x.fe;g.pw+=b.t;}}}
+    /* A dónde fue lo que el modelo mandaba a este stock. */
+    if(pl.length)for(const r of oficialPorProyecto.get(m.proy)||[]){if(aqui(r))continue;const de=equivDe(r,mina);
+      for(const p of bloquesDeFila(r)){const x=g.bl.get(adBloque(p.g));if(x&&x.plan>0)x.otros.set(de,(x.otros.get(de)||0)+p.ton);}}
+  }
+  const L=[...P.values()].map(g=>{const B=[...g.bl.values()].filter(b=>b.plan>0||b.aqui>0).sort((a,b)=>String(a.k).localeCompare(String(b.k)));
+    const est=!g.modelos.length?'nomod':g.plan>0?(g.real>0?'ok':'falta'):B.length&&B.every(b=>b.eva)?'eva':'sin';
+    return {...g,B,est,dif:g.plan>0?g.real-g.plan:null,fe:g.pw>0?g.pf/g.pw:null};}).sort((a,b)=>Math.max(b.real,b.plan)-Math.max(a.real,a.plan));
+  const sum=(e,c)=>L.filter(g=>e.includes(g.est)).reduce((a,g)=>a+g[c],0);
+  return {s,L,plan:sum(['ok','falta'],'plan'),con:sum(['ok'],'real'),sin:sum(['sin'],'real'),eva:sum(['eva'],'real'),nomod:sum(['nomod'],'real'),total:L.reduce((a,g)=>a+g.real,0),falta:sum(['falta'],'plan')};
+}
+/* Dinámicos: entradas del RDP y salidas (a planta con el CCM; a otra cancha con el RDP), mes por mes. */
+const CS_DIN=[['C101','C-101','b101','f101'],['STOCKP4','Stock Planta 4','bp4','fp4']];
+const csDinClave=v=>{const k=csNorm(v);return k==='101'||k==='C101'?'C101':['STOCKP4','STOCK4','C4','PQ4','CPQ4'].includes(k)?'STOCKP4':'';};
+function csDinamico(id){
+  const [,nom,kb,kf]=CS_DIN.find(q=>q[0]===id),M=new Map(),P=new Map(),A=new Map(),mes=iso=>{const k=iso.slice(0,7);if(!M.has(k))M.set(k,{k,e:0,s:0,e1:0,s1:0});return M.get(k);};
+  const base=mdNum(MD_M[kb]),f=MD_M[kf]||'',vale=base!=null&&!!f;let ent=0,sal=0;
+  for(const r of filasOficiales){const y=r[F.YMD],ton=Number(r[F.TON])||0;if(y<YMIN||y>YMAX||!ton)continue;const iso=ymdIso(y),can=D.cancha[r[F.CANCHA]]||'',or=csDinClave(can)||(can?'':csDinClave(D.origen[r[F.ORIGEN]]));
+    if(or===id){const m=mes(iso),a=destTipoR(r)==='planta'?'Planta '+D.destino[r[F.DESTINO]]:'Destino '+D.destino[r[F.DESTINO]];m.s+=ton;sal+=ton;if(vale&&iso>=f)m.s1+=ton;A.set(a,(A.get(a)||0)+ton);}
+    else if(!r.fuenteCCM&&csDinClave(D.destino[r[F.DESTINO]])===id){const m=mes(iso),p=can?'Traspaso desde '+can:String(D.proy[r[F.PROY]]||'').trim()||'Sin proyecto',g=P.get(p)||{n:p,ton:0,d:y,h:y};m.e+=ton;ent+=ton;if(vale&&iso>=f)m.e1+=ton;g.ton+=ton;g.d=Math.min(g.d,y);g.h=Math.max(g.h,y);P.set(p,g);}
+  }
+  let q=base;const meses=[...M.values()].sort((a,b)=>a.k.localeCompare(b.k)).map(m=>{if(!vale||m.k<f.slice(0,7))return {...m,queda:null};q+=m.e1-m.s1;return {...m,queda:q};});
+  return {id,nom,kb,kf,base,f,vale,ent,sal,queda:vale?q:null,meses,proy:[...P.values()].sort((a,b)=>b.ton-a.ton),a:[...A].sort((a,b)=>b[1]-a[1])};
+}
+function panelConciliacionStock(alRevisar){
+  const nodo=h('div',{style:{display:'flex',flexDirection:'column',gap:'1rem'}}),T=v=>v>0?n(v):'–',P=(a,b)=>b>0?(a/b*100).toFixed(1)+' %':'–',S=v=>(v>0?'+':v<0?'−':'')+n(Math.abs(v)),py=k=>k+(k===1?' proyecto':' proyectos');
+  const th=(L,m=1)=>h('thead',{},h('tr',{},L.map((c,i)=>h('th',{class:i>=m?'num':''},c)))),kpi=(a,b,c,mal)=>h('div',{class:'kpi-simple'},h('span',{},a),h('strong',{style:mal?{color:'var(--mal)'}:null},b),h('small',{},c));
+  const botones=(L,v,al,et)=>h('nav',{class:'filtros','aria-label':et},L.map(([k,x])=>h('button',{class:'btn'+(k===v?' btn-pri':''),'aria-pressed':String(k===v),onclick:()=>al(k)},x)));
+  const nd=ymdTxt(YMIN)+' – '+ymdTxt(YMAX);
+  function plan(){
+    const X=csStocks(eCS.grupo).map(csDatos);if(!X.length)return h('p',{class:'vacio'},'No hay canchas en este grupo.');
+    if(!X.some(x=>x.s.c===eCS.c[eCS.grupo]))eCS.c[eCS.grupo]=X[0].s.c;
+    const x=X.find(q=>q.s.c===eCS.c[eCS.grupo]),nom=csNom(x.s),elegir=c=>{eCS.c[eCS.grupo]=c;eCS.estado='';eCS.abierto='';pintar();};
+    const cuenta=e=>x.L.filter(g=>g.est===e).length,V=x.L.filter(g=>!eCS.estado||g.est===eCS.estado);
+    const detalle=g=>h('tr',{},h('td',{colspan:7},h('table',{},th(['Bloque','Clase del modelo','Plan (t)','Fe %','Llegó (t)','Fue a otro destino (t)'],2),
+      h('tbody',{},g.B.map(b=>h('tr',{},h('td',{class:'mono'},h('b',{},b.k)),h('td',{},b.clase||(b.k==='A*'||b.k==='(sin bloque)'?'Sin designar':g.modelos.length?'No está en el modelo':'Sin modelo')),h('td',{class:'num'},T(b.plan)),h('td',{class:'num'},b.fe!=null?b.fe.toFixed(2):'–'),h('td',{class:'num'},T(b.aqui)),
+        h('td',{class:'num'},b.otros.size?[...b.otros].sort((p,q)=>q[1]-p[1]).map(([k,v])=>h('div',{},k+' · '+n(v))):'–'))))),
+      g.modelos.length?h('p',{style:{marginTop:'.5rem'}},h('button',{class:'btn btn-mini',onclick:()=>alRevisar(g.modelos[0])},'Ver el proyecto completo')):null));
+    const excel=()=>descargar('Conciliacion_stock_'+x.s.n.replace(/\W+/g,'_')+'_'+ymdIso(YMAX)+'.xlsx',libroAlimentacion(['Stock','Proyecto','Estado','Bloque','Clase del modelo','Plan al stock (t)','Fe plan %','Llegó al stock (t)','Diferencia (t)','Fue a otro destino (t)','Detalle de otros destinos'],
+      x.L.flatMap(g=>[[nom,g.nombre,CS_EST[g.est][1],'TOTAL','',g.plan||'',g.fe==null?'':Math.round(g.fe*100)/100,g.real,g.dif==null?'':g.dif,'',''],...g.B.map(b=>[nom,g.nombre,CS_EST[g.est][1],b.k,b.clase,b.plan||'',b.fe==null?'':b.fe,b.aqui||'',b.plan>0?b.aqui-b.plan:'',[...b.otros.values()].reduce((p,q)=>p+q,0)||'',[...b.otros].map(([k,v])=>k+': '+t(v)).join(' · ')])]),nom+' · llegadas del RDP '+nd,{titulo:'CONCILIACIÓN POR STOCK'}));
+    return [h('section',{class:'panel'},h('div',{class:'panel-cab'},h('h3',{},'Resumen en toneladas'),h('span',{class:'nota'},'toca un stock para ver sus proyectos')),
+        h('div',{class:'tabla-caja'},h('table',{},th(['Stock','Plan','Llegó con plan','Cumple','Sin plan','Evaluación','Sin modelo','Total llegó']),
+          h('tbody',{},X.map(q=>h('tr',{class:q===x?'conc-sel':null},h('td',{},h('button',{class:'btn btn-mini'+(q===x?' btn-pri':''),'aria-pressed':String(q===x),onclick:()=>elegir(q.s.c)},csNom(q.s))),h('td',{class:'num'},T(q.plan)),h('td',{class:'num'},T(q.con)),h('td',{class:'num'},P(q.con,q.plan)),h('td',{class:'num'},T(q.sin)),h('td',{class:'num'},T(q.eva)),h('td',{class:'num'},T(q.nomod)),h('td',{class:'num'},h('b',{},T(q.total))))))))),
+      h('div',{class:'kpis',style:{gridTemplateColumns:'repeat(auto-fit, minmax(170px, 1fr))'}},kpi('Plan a '+nom,n(x.plan)+' t',py(cuenta('ok')+cuenta('falta'))),kpi('Llegó con plan',n(x.con)+' t',P(x.con,x.plan)+' del plan'),kpi('Diferencia',S(x.con-x.plan)+' t','llegó con plan − plan',x.con<x.plan),
+        kpi('Llegó sin plan',n(x.sin)+' t',py(cuenta('sin')),x.sin>0),kpi('Evaluación (M6)',n(x.eva)+' t','puede ir a cualquier destino · '+py(cuenta('eva'))),kpi('Planificado, no llegó',n(x.falta)+' t',py(cuenta('falta')))),
+      h('section',{class:'panel'},h('div',{class:'panel-cab'},h('h3',{},'Proyectos · '+nom),h('div',{class:'filtros'},h('label',{},'Estado ',h('select',{onchange:ev=>{eCS.estado=ev.target.value;pintar();}},h('option',{value:''},'Todos ('+x.L.length+')'),Object.entries(CS_EST).filter(([k])=>cuenta(k)).map(([k,v])=>h('option',{value:k,selected:eCS.estado===k},v[1]+' ('+cuenta(k)+')')))),h('button',{class:'btn',onclick:excel},'Descargar Excel'))),
+        V.length?h('div',{class:'tabla-caja'},h('table',{},h('thead',{},h('tr',{},['Proyecto','Estado','Plan (t)','Llegó (t)','Diferencia','Cumple','Última'].map((c,i)=>h('th',{class:i>=2?'num':''},c)))),
+          h('tbody',{},V.flatMap(g=>[h('tr',{class:eCS.abierto===g.k?'conc-sel':null},h('td',{},h('button',{class:'btn btn-mini','aria-expanded':String(eCS.abierto===g.k),onclick:()=>{eCS.abierto=eCS.abierto===g.k?'':g.k;pintar();}},(eCS.abierto===g.k?'▾ ':'▸ ')+g.nombre),!g.traspaso&&cierreDe(g.nombre)?h('div',{class:'nota'},'cerrado'):null),
+            h('td',{},g.traspaso?h('span',{class:'pill c'},'Traspaso'):h('span',{class:'pill '+CS_EST[g.est][0]},CS_EST[g.est][1])),h('td',{class:'num'},T(g.plan)),h('td',{class:'num'},T(g.real)),h('td',{class:'num '+(g.dif<0?'neg':'pos')},g.dif==null?'–':S(g.dif)),h('td',{class:'num'},P(g.real,g.plan)),h('td',{class:'num'},g.h?ymdTxt(g.h):'–')),eCS.abierto===g.k?detalle(g):null]).filter(Boolean)))):h('p',{class:'vacio'},'No hay proyectos con ese estado.'),
+        h('p',{class:'nota',style:{marginTop:'.6rem'}},'Llegadas: RDP del '+nd+'. El plan es el total del modelo: si un proyecto empezó antes de esa fecha, lo anterior no está contado. "Sin plan" = el modelo no manda ningún bloque del proyecto a este stock. "Sin modelo" = no hay plan con qué comparar.'))];
+  }
+  function dinamico(){
+    const X=CS_DIN.map(q=>csDinamico(q[0])),x=X.find(q=>q.id===eCS.c.din)||X[0];
+    const campo=(k,tx,tipo)=>h('label',{},tx+' ',h('input',{type:tipo,value:MD_M[k],min:tipo==='number'?'0':null,max:tipo==='date'?ymdIso(YMAX):null,onchange:ev=>{MD_M[k]=ev.target.value;mdGuardar();pintar();}}));
+    const mesN=k=>MP_MES[Number(k.slice(5))-1]+' '+k.slice(0,4),excel=()=>descargar('Saldo_'+x.id+'_'+ymdIso(YMAX)+'.xlsx',libroAlimentacion(['Sección','Detalle','Entró (t)','Salió (t)','Cambio (t)','Queda (t)'],
+      [...x.meses.map(m=>['Por mes',mesN(m.k),m.e,m.s,m.e-m.s,m.queda==null?'':m.queda]),...x.proy.map(p=>['Proyecto que entró',p.n,p.ton,'','','']),...x.a.map(([k,v])=>['Destino de salida',k,'',v,'',''])],x.nom+' · '+nd+(x.vale?' · saldo inicial '+t(x.base)+' t al '+x.f:' · sin saldo inicial'),{titulo:'CONTROL DE STOCK DINÁMICO'}));
+    return [botones(X.map(q=>[q.id,q.nom]),x.id,k=>{eCS.c.din=k;pintar();},'Stock dinámico'),
+      h('div',{class:'kpis',style:{gridTemplateColumns:'repeat(auto-fit, minmax(170px, 1fr))'}},kpi('Entró',n(x.ent)+' t',x.proy.length+' orígenes · RDP'),kpi('Salió',n(x.sal)+' t','a planta: CCM'),kpi('Cambio',S(x.ent-x.sal)+' t',nd,x.ent<x.sal),
+        kpi('Queda',x.vale?n(x.queda)+' t':'—',x.vale?'desde el saldo del '+x.f:'falta el saldo inicial',x.vale&&x.queda<0)),
+      x.vale&&x.queda<0?h('p',{class:'amb'},'El saldo sale negativo: revisa el saldo inicial y su fecha.'):null,
+      h('section',{class:'panel'},h('h3',{},'Saldo inicial de '+x.nom),h('div',{class:'filtros'},campo(x.kb,'Toneladas','number'),campo(x.kf,'Al empezar el día','date')),h('p',{class:'nota'},'Es el mismo de «Metas y saldos» del reporte diario. Se guarda solo en este equipo.')),
+      h('div',{class:'conc-1p'},h('section',{class:'panel'},h('div',{class:'panel-cab'},h('h3',{},'Mes por mes'),h('button',{class:'btn',onclick:excel},'Descargar Excel')),h('div',{class:'tabla-caja'},h('table',{},th(['Mes','Entró (t)','Salió (t)','Cambio (t)','Queda (t)']),h('tbody',{},x.meses.map(m=>h('tr',{},h('td',{},mesN(m.k)),h('td',{class:'num'},T(m.e)),h('td',{class:'num'},T(m.s)),h('td',{class:'num '+(m.e<m.s?'neg':'pos')},S(m.e-m.s)),h('td',{class:'num'},m.queda==null?'–':h('b',{},n(m.queda)))))))),
+          x.a.length?h('p',{class:'nota',style:{marginTop:'.6rem'}},'Salió a: '+x.a.map(([k,v])=>k+' '+n(v)+' t').join(' · ')+'.'):null),
+        h('section',{class:'panel'},h('h3',{},'De qué proyectos entró'),x.proy.length?h('div',{class:'tabla-caja',style:{maxHeight:'28rem',overflowY:'auto'}},h('table',{},th(['Proyecto','Toneladas','%','Primera','Última']),h('tbody',{},x.proy.map(p=>h('tr',{},h('td',{},p.n),h('td',{class:'num'},n(p.ton)),h('td',{class:'num'},P(p.ton,x.ent)),h('td',{class:'num'},ymdTxt(p.d)),h('td',{class:'num'},ymdTxt(p.h))))))):h('p',{class:'vacio'},'Sin entradas.')))].filter(Boolean);
+  }
+  function pintar(){cargarCCM101(filas,pintar);reemplazar(nodo,avisoCCM101(filas,pintar),botones(CS_GRUPOS,eCS.grupo,k=>{eCS.grupo=k;eCS.estado='';eCS.abierto='';pintar();},'Tipo de stock'),eCS.grupo==='din'?dinamico():plan());}
+  pintar();return nodo;
+}
 let pestanaConciliacion = 'proyecto';
 function vConciliacion(z) {
   const zona = h('div', { style: { display: 'flex', flexDirection: 'column', gap: '1rem' } });
@@ -5658,26 +5823,22 @@ function vConciliacion(z) {
       onclick: async e => { const boton = e.currentTarget; boton.disabled = true; try { await sincronizarModelos(); } finally { boton.disabled = false; } } }, ico('capas'), 'Sincronizar BlastHole Leyes'));
   const columna = { display: 'flex', flexDirection: 'column', gap: '1rem' };
   const tabProyecto = h('div', { style: columna }, filtrosModelo, zona);
-  /* El reporte va en su propia pestaña: siempre desplegado, sin el título plegable. */
-  const reporte = panelReporteConciliacion();
-  reporte.querySelector(':scope > summary').style.display = 'none';
-  const tabReporte = h('div', { style: columna }, reporte);
-  const tabNivel = h('div', { style: columna });
+  const tabNivel = h('div', { style: columna }), tabStock = h('div', { style: columna });
   const pestanas = h('nav', { class: 'filtros', 'aria-label': 'Secciones de conciliación' });
   function mostrarPestana(cual) {
     pestanaConciliacion = cual;
     tabProyecto.style.display = cual === 'proyecto' ? 'flex' : 'none';
-    tabReporte.style.display = cual === 'reporte' ? 'flex' : 'none';
     tabNivel.style.display = cual === 'nivel' ? 'flex' : 'none';
+    tabStock.style.display = cual === 'stock' ? 'flex' : 'none';
+    if (cual === 'stock') reemplazar(tabStock, panelConciliacionStock(codigo => { mSel = codigo; pestanaConciliacion = 'proyecto'; ir('conciliacion'); window.scrollTo(0, 0); }));
     if (cual === 'nivel') { reemplazar(tabNivel, panelConciliacionNivel()); alRedimensionar = () => mapaNivel && mapaNivel.dibujar(); }
     else alRedimensionar = () => mapaConc.dibujar();
-    if (cual === 'reporte') reporte.open = true;
-    reemplazar(pestanas, [['proyecto', 'Por proyecto'], ['nivel', 'Por nivel'], ['reporte', 'Reporte por destino']].map(([k, txt]) =>
+    reemplazar(pestanas, [['proyecto', 'Por proyecto'], ['nivel', 'Por nivel'], ['stock', 'Por stock']].map(([k, txt]) =>
       h('button', { class: 'btn' + (cual === k ? ' btn-pri' : ''), 'aria-pressed': String(cual === k),
         onclick: () => { mostrarPestana(k); if (k === 'proyecto') mapaConc.dibujar(); } }, txt)));
   }
   z.append(h('div', { class: 'cabecera' }, h('div', {}, h('h1', {}, 'Conciliación modelo vs. extracción'), h('p', { class: 'sub' }, notaEjecucionCCM()))),
-    pestanas, tabProyecto, tabReporte, tabNivel);
+    pestanas, tabProyecto, tabNivel, tabStock);
   mostrarPestana(pestanaConciliacion);
 
   function pintar() {
@@ -5689,7 +5850,8 @@ function vConciliacion(z) {
       return;
     }
     const x = concilia(sel), { m, L } = x;
-    cargarCCM101(L, pintar);
+    cargarCCM101(L, pintar, true);
+    const leyEx = leyExtraidaCCM(m), ley2 = v => v == null || v === '' || !Number.isFinite(Number(v)) ? '–' : Number(v).toFixed(2);
     const minaModelo = partesModelo(m.codigo).mina;
     const bloquesRDP = [...L.flatMap(bloquesDeFila).reduce((mp, p) => { const k = p.g || '(sin bloque)', e = mp.get(k) || { k, ton: 0, asig: 0 }; e.ton += p.ton; if (p.asignado) e.asig += p.ton; mp.set(k, e); return mp; }, new Map()).values()];
     /* Lo que sigue sin bloque, por destino y fechas: así se ve a dónde fue y por qué no entra en lo asignado. */
@@ -5721,6 +5883,7 @@ function vConciliacion(z) {
               title: puede('am_cerrar') ? null : avisoSinPermiso('am_cerrar'),
               onclick: () => modalCerrar([m.proy], () => pintar()) }, ico('check'), 'Cerrar este proyecto')),
       /* Una sola pantalla: tarjetas y tablas a la izquierda, plano a la derecha (en pantallas angostas se apilan). */
+      avisoCCM101(L, pintar, true),
       h('div', { class: 'conc-1p' }, h('div', { class: 'conc-izq' },
       h('div', { class: 'kpis', style: { gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))' } },
         h('div', { class: 'kpi-simple' + (x.plan ? '' : ' vacio') }, h('span', {}, 'Tonelaje planificado'), h('strong', {}, t(x.plan) + ' t'), h('small', {}, fePlan ? `Fe prom. ${fePlan} % · incluye evaluación` : 'el proyecto es solo evaluación')),
@@ -5731,14 +5894,16 @@ function vConciliacion(z) {
       h('div', { class: 'conc-pila' },
         h('section', { class: 'panel' }, h('div', { class: 'panel-cab' }, h('h3', {}, 'Detalle por bloque')),
           h('div', { class: 'tabla-caja' }, h('table', {},
-          h('thead', {}, h('tr', {}, ['Bloque', 'Plan (t)', 'Extraído (t)', 'Fe %', 'Clase del modelo', 'Ruta física'].map((c, i) => h('th', { class: i >= 1 && i <= 3 ? 'num' : '' }, c)))),
-            h('tbody', {}, gbs.map(g => { const b = m.bloques.find(y => y.gb === g), e = bloquesRDP.find(y => y.k === g);
+          h('thead', {}, h('tr', {}, ['Bloque', 'Plan (t)', 'Fe %', 'S/FeS', 'Extraído (t)', 'Fe %', 'S/FeS', 'Clase del modelo', 'Ruta física'].map((c, i) => h('th', { class: i >= 1 && i <= 6 ? 'num' : '', title: i === 2 || i === 3 ? 'Ley del polígono en el modelo' : i === 5 ? 'Fe in situ del CCM: solo lo que fue a planta' : i === 6 ? 'S/FeS del CCM: solo lo que fue a planta' : null }, c)))),
+            h('tbody', {}, gbs.map(g => { const b = m.bloques.find(y => y.gb === g), e = bloquesRDP.find(y => y.k === g), lx = leyEx.get(adBloque(g)) || {};
               return h('tr', { class: gSelConc && adBloque(gSelConc) === adBloque(g) ? 'conc-sel' : null }, h('td', { class: 'mono' }, h('b', {}, g)), h('td', { class: 'num' }, b ? (esEvaluacion(b) ? h('span', { class: 'nota' }, t(b.t) + ' (eval. incluida)') : t(b.t)) : '–'),
+                h('td', { class: 'num' }, b ? ley2(b.fe) : '–'), h('td', { class: 'num' }, b ? ley2(b.sfes_plan) : '–'),
                 h('td', { class: 'num' }, e ? t(e.ton) : '–', e && e.asig > 0 ? h('div', { class: 'nota' }, (e.asig < e.ton - 0.05 ? 'incluye ' : '') + t(e.asig) + ' t asignadas') : null,
-                  ...[...sinDest.values()].filter(z => z.k === (g || '(sin bloque)')).map(z => h('div', { class: 'nota' }, 'sin asignar → ' + z.dn + ' · ' + t(z.ton) + ' t · ' + z.d + (z.h !== z.d ? ' al ' + z.h : '')))), h('td', { class: 'num' }, b && Number.isFinite(Number(b.fe)) ? Number(b.fe).toFixed(2) : '–'),
-                h('td', {}, b ? h('span', { class: 'pill ' + destModeloClase(b.dest) }, b.dest || 'Sin destino') : g === 'A*' ? h('span', { class: 'pill amb' }, 'Sin designar') : '–'),
+                  ...[...sinDest.values()].filter(z => z.k === (g || '(sin bloque)')).map(z => h('div', { class: 'nota' }, 'sin asignar → ' + z.dn + ' · ' + t(z.ton) + ' t · ' + z.d + (z.h !== z.d ? ' al ' + z.h : '')))), h('td', { class: 'num' }, CCM101.cargando ? '…' : ley2(lx.fe), lx.fe != null && e && lx.tFe < e.ton - 0.5 ? h('div', { class: 'nota' }, 'de ' + t(lx.tFe) + ' t') : null),
+                h('td', { class: 'num' }, CCM101.cargando ? '…' : ley2(lx.sfes), lx.sfes != null && Math.abs(lx.tS - lx.tFe) > 0.5 ? h('div', { class: 'nota' }, 'de ' + t(lx.tS) + ' t') : null),
+                h('td', {}, b ? h('span', { class: 'pill ' + destModeloClase(b.dest || 'Sin destino') }, b.dest || 'Sin destino') : g === 'A*' ? h('span', { class: 'pill amb' }, 'Sin designar') : '–'),
                 h('td', {}, b ? h('span', { class: 'pill ' + (destinoPlanBloque(b, minaModelo).includes('pendiente') ? 'amb' : destModeloClase(destinoPlanBloque(b, minaModelo))) }, destinoPlanBloque(b, minaModelo)) : '–')); })))),
-          h('p', { class: 'nota', style: { marginTop: '.6rem' } }, 'La clase del modelo y la ruta física son datos separados. A* = la contrata no designó el polígono; ese tonelaje se concilia a nivel de proyecto y por destino.', fuentesAsig.length ? ' El tonelaje A* con bloque asignado (Stockpiles o botadero) pasa a ese bloque: ' + fuentesAsig.join('; ') + '.' : '')   /* recuadro A* oculto (12.29): panelStockA / panelBotadero */),
+          h('p', { class: 'nota', style: { marginTop: '.6rem' } }, 'Ley del plan: la del polígono en el modelo. Ley de lo extraído: Fe in situ y S/FeS del CCM, medidos solo en lo que fue a planta; «de … t» es el tonelaje con ley. Lo que fue a cancha o botadero no tiene ley medida por bloque. La clase del modelo y la ruta física son datos separados. A* = la contrata no designó el polígono; ese tonelaje se concilia a nivel de proyecto y por destino.', fuentesAsig.length ? ' El tonelaje A* con bloque asignado (Stockpiles o botadero) pasa a ese bloque: ' + fuentesAsig.join('; ') + '.' : '')   /* recuadro A* oculto (12.29): panelStockA / panelBotadero */),
         h('section', { class: 'panel' }, h('div', { class: 'panel-cab' }, h('h3', {}, 'Plan vs. real por destino')),
           x.plan ? (() => {
             const mina = minaModelo;
@@ -5749,7 +5914,7 @@ function vConciliacion(z) {
               h('thead', {}, h('tr', {}, ['Destino', 'Equivale en RDP', 'Plan (t)', 'Real (t)', 'Diferencia (t)'].map((c, i) => h('th', { class: i >= 2 ? 'num' : '' }, c)))),
               h('tbody', {}, ks.map(k => { const p = planD.get(k) || 0, rr = realD.get(k) || 0;
                 return h('tr', {}, h('td', {}, h('span', { class: 'pill ' + destModeloClase(k) }, k)),
-                  h('td', { class: 'nota' }, k === 'Otros destinos' && otrosDetalle.length ? otrosDetalle.map(d=>h('div',{},d.nombre+' · código '+(d.codigo||'sin código')+' · '+t(d.ton)+' t')) : k === 'Evaluación · destino pendiente' ? 'Requiere asignación' : manualD.has(k) ? 'Asignación física manual' : equivRdpTxt(k, mina)),
+                  h('td', { class: 'nota' }, k === 'Otros destinos' && otrosDetalle.length ? otrosDetalle.map(d=>h('div',{},d.nombre+' · código '+(d.codigo||'sin código')+' · '+t(d.ton)+' t')) : k === 'Evaluación · destino pendiente' ? 'Requiere asignación' : k === 'Sin destino' ? 'El modelo no trae destino para: ' + m.bloques.filter(b => b.t > 0 && destinoPlanBloque(b, mina) === k).map(b => b.gb).join(', ') : manualD.has(k) ? 'Asignación física manual' : equivRdpTxt(k, mina)),
                   h('td', { class: 'num' }, p ? t(p) : '–'), h('td', { class: 'num' }, rr ? t(rr) : '–'), h('td', { class: 'num ' + (rr - p < 0 ? 'neg' : 'pos') }, t(rr - p))); }))));
           })() : h('p', { class: 'vacio' }, 'Proyecto solo de evaluación: todo lo extraído es recuperado.'),
           h('p', { class: 'nota', style: { marginTop: '.6rem' } }, 'El tonelaje real a Plantas 3 y 4 proviene del CCM. Todo el tonelaje del modelo, incluida Evaluación, suma al plan total. La ruta física asignada manualmente se muestra aparte de la clase del modelo; lo pendiente aún requiere decisión. Los destinos del modelo que van a la misma cancha (Stk Ox-Fe y Stk To-Fe → C-274) se muestran juntos, porque el RDP solo anota el código de la cancha.')))),
@@ -6335,7 +6500,7 @@ function cnBloqueAsignado(r){
 }
 /* Reparto de una fila por bloque: el del RDP o, si es A*, el asignado en Stockpiles. */
 /* A* enviado a C-101: el bloque sale del CCM del frente (mismo día y turno o el día más cercano), igual que la ley. */
-const CCM101={ix:null,rango:'',cargando:false,memo:new Map()};
+const CCM101={ix:null,rango:'',cargando:false,error:'',espera:new Set(),memo:new Map()};
 function bloquesC101(r){
   if(!CCM101.ix||D.cancha[r[F.CANCHA]]||adBloque(D.bloque[r[F.BLOQUE]]))return null;
   if(destTipoR(r)!=='stockpile'||trCanchaClave(D.destino[r[F.DESTINO]])!=='101')return null;
@@ -6351,17 +6516,33 @@ function bloquesC101(r){
   }
   CCM101.memo.set(r,out);return out;
 }
-function cargarCCM101(L,repintar){
-  if(CCM101.cargando||!conectado())return;
-  const ys=L.filter(r=>destTipoR(r)==='stockpile'&&trCanchaClave(D.destino[r[F.DESTINO]])==='101').map(r=>r[F.YMD]);
-  if(!ys.length)return;
-  const d0=ymdIso(Math.min(...ys)),d1=ymdIso(Math.max(...ys)),rango=d0+'|'+d1;
+/* Se pide una sola vez todo el historial, por tramos: el servidor acepta hasta 6 meses por consulta. */
+function cargarCCM101(L,repintar,todo){
+  if(!conectado())return;
+  if(!todo&&!L.some(r=>destTipoR(r)==='stockpile'&&trCanchaClave(D.destino[r[F.DESTINO]])==='101'))return;
+  const rango=psDia(ymdIso(YMIN),-30)+'|'+psDia(ymdIso(YMAX),30);
   if(CCM101.rango===rango)return;
-  const dd=(iso,n)=>{const x=new Date(iso+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10);};
-  CCM101.cargando=true;CCM101.ix=null;CCM101.memo=new Map();
-  rpc('am_ccm_filas',{p_desde:dd(d0,-30),p_hasta:dd(d1,30)}).then(d=>{
+  CCM101.espera.add(repintar);if(CCM101.cargando)return;
+  CCM101.cargando=true;CCM101.error='';CCM101.ix=null;CCM101.memo=new Map();
+  trPorTramos('am_ccm_filas',...rango.split('|')).then(d=>{
     CCM101.ix=trIndiceCCM((d||[]).map(x=>({fecha:x[0],origen:x[1],banco:x[2],proyecto:x[3],bloque:x[4],ton:x[5],pobl_t:x[6],poal_t:x[7],fe_insitu_bl:x[8],fe_insitu_al:x[9],feo_insitu_bl:x[10],feo_insitu_al:x[11],s_cab:x[12],cu:x[13],zn:x[14],sfes:x[15],s10:x[16],s100:x[17],insol:x[18],turno:x[19]})));
-  }).catch(()=>{}).finally(()=>{CCM101.rango=rango;CCM101.cargando=false;if(CCM101.ix)repintar();});
+  }).catch(e=>{CCM101.error=mensajeError(e);}).finally(()=>{CCM101.rango=rango;CCM101.cargando=false;const L=[...CCM101.espera];CCM101.espera.clear();L.forEach(f=>f());});
+}
+/* Si el CCM no llegó, se dice: sin él, lo enviado a C-101 queda sin bloque. */
+/* Ley medida de lo extraído, por bloque: filas del CCM (mineral a planta) de los días que cubre el RDP. Fe in situ; S/FeS reportado.
+   No se le pone ley a lo que fue a cancha o botadero: ahí no hay medición por bloque. */
+function leyExtraidaCCM(m){
+  const out=new Map();if(!CCM101.ix||!m.proy)return out;
+  const [,pb,pn]=m.proy.split('-'),a=ymdIso(YMIN),b=ymdIso(YMAX),G=new Map();
+  for(const c of CCM101.ix.porFrente.get(CCM101.ix.k(partesModelo(m.codigo).mina,pb,String(Number(pn))))||[]){if(c.fecha<a||c.fecha>b)continue;const g=adBloque(c.bloque);if(!G.has(g))G.set(g,[]);G.get(g).push({...c,ton:Number(c.ton)||0});}
+  for(const [g,R] of G){const l=mpLey(R);out.set(g,{ton:l.ton,fe:l.feIn,tFe:adInSitu(R,'fe').cobertura,sfes:l.sfes,tS:adPonderar(R,'sfes').cobertura});}
+  return out;
+}
+function avisoCCM101(L,repintar,todo){
+  if(todo&&CCM101.error&&!CCM101.cargando)return h('p',{class:'amb',role:'alert'},'No se pudo traer el CCM: faltan las leyes de lo extraído y puede haber material de C-101 sin bloque. '+CCM101.error+' ',
+    h('button',{class:'btn btn-mini',onclick:()=>{CCM101.rango='';cargarCCM101(L,repintar,true);}},'Reintentar'));
+  return CCM101.error&&!CCM101.cargando&&L.some(r=>trCanchaClave(D.destino[r[F.DESTINO]])==='101')?h('p',{class:'amb',role:'alert'},'No se pudo traer el CCM de C-101: lo enviado ahí puede salir sin bloque. '+CCM101.error+' ',
+    h('button',{class:'btn btn-mini',onclick:()=>{CCM101.rango='';cargarCCM101(L,repintar);}},'Reintentar')):null;
 }
 function bloquesDeFila(r){const a=cnBloqueAsignado(r),ton=Number(r[F.TON])||0,orig=D.bloque[r[F.BLOQUE]]||'';
   if(!a){const c=bloquesC101(r);if(c)return c.map(([g,f])=>({g,ton:ton*f,asignado:true,ccm:true}));return [{g:orig,ton,asignado:false}];}
