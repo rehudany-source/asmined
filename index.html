@@ -748,8 +748,12 @@ const ICONOS = {
 };
 const ico = k => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ico'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = `<path d="${ICONOS[k]}"/>`; return s; };
 
+/* El número del proyecto se ve siempre con tres cifras (5-658-16 → 5-658-016). Solo cambia el texto
+   en pantalla: por dentro el proyecto sigue tal como viene en el RDP, que es la llave que une todo. */
+const PROY3 = /(^|[^\w-])((?:S\d{2}-)?(?:\d{1,2}[A-Z]?)-\d{3}-)(\d{1,2})(?![\w-]|\.\w)/g;
+const proy3 = v => { const s = String(v); return s.length < 7 || !s.includes('-') ? s : s.replace(PROY3, (_, a, b, c) => a + b + c.padStart(3, '0')); };
 const reemplazar = (el, ...hijos) => el.replaceChildren(...hijos.flat(Infinity)
-  .filter(c => c != null && c !== false).map(c => c.nodeType ? c : String(c)));
+  .filter(c => c != null && c !== false).map(c => c.nodeType ? c : proy3(c)));
 function h(tag, attrs, ...hijos) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {
@@ -757,9 +761,9 @@ function h(tag, attrs, ...hijos) {
     if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
     else if (k === 'style' && typeof v === 'object') Object.assign(e.style, v);
     else if (k === 'html') e.innerHTML = v;
-    else e.setAttribute(k, v === true ? '' : v);
+    else e.setAttribute(k, v === true ? '' : k === 'title' || k === 'aria-label' ? proy3(v) : v);
   }
-  for (const c of hijos.flat(Infinity)) if (c != null && c !== false) e.append(c.nodeType ? c : String(c));
+  for (const c of hijos.flat(Infinity)) if (c != null && c !== false) e.append(c.nodeType ? c : proy3(c));
   return e;
 }
 function suma(lista, clave) {
@@ -923,7 +927,7 @@ function ccmBarrasAportes(origenes,total,nivel){
    const elemento=(nombre,atributos,texto)=>{
      const nodo=document.createElementNS(ns,nombre);
      for(const [k,v] of Object.entries(atributos))nodo.setAttribute(k,String(v));
-     if(texto!=null)nodo.textContent=texto;
+     if(texto!=null)nodo.textContent=proy3(texto);
      svg.appendChild(nodo);
    };
    const izquierda=78,ancho=795,base=235,altura=165,paso=ancho/grupo.length;
@@ -1202,10 +1206,10 @@ function mpDatos(P,ccm,stk){
   return {P,origen,planta,total,proy,stock,stTot,stAnt,dias,rdp,sinCCM,deStock:origen.filter(q=>MP_STOCK.has(q.o)).reduce((a,q)=>a+q.l.ton,0)};
 }
 const MP_TIPO={min:'Mineral para planta',oxi:'Óxidos',mar:'Marginal'};
-const mpNom=q=>{if(!q)return 'sin proyecto';const a=partesProy(q);return a.banco?(a.mina==='22'?'14A':a.mina)+'-'+a.banco+'-'+(/^\d$/.test(a.num)?'0'+a.num:a.num):q;};
+const mpNom=q=>{if(!q)return 'sin proyecto';const a=partesProy(q);return a.banco?(a.mina==='22'?'14A':a.mina)+'-'+a.banco+'-'+(/^\d{1,2}$/.test(a.num)?a.num.padStart(3,'0'):a.num):q;};
 function mpGrafico(x){
   const L=x.dias,W=720,H=170,x0=44,y0=H-24,alto=y0-20,mx=Math.max(1,...L.map(d=>d[3]+d[4])),paso=[5e3,1e4,2e4,25e3,5e4,1e5].find(v=>mx/v<=4)||2e5,tope=Math.ceil(mx/paso)*paso,an=(W-x0-6)/L.length,ba=Math.min(24,an*.64),y=v=>y0-v/tope*alto;
-  const S='http://www.w3.org/2000/svg',s=(t0,a,...k)=>{const e=document.createElementNS(S,t0);for(const [q,v] of Object.entries(a))e.setAttribute(q,v);e.append(...k);return e;};
+  const S='http://www.w3.org/2000/svg',s=(t0,a,...k)=>{const e=document.createElementNS(S,t0);for(const [q,v] of Object.entries(a))e.setAttribute(q,v);e.append(...k.map(c=>typeof c==='string'?proy3(c):c));return e;};
   const g=s('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Toneladas por día a Planta 3 y Planta 4'});
   for(let v=0;v<=tope;v+=paso)g.append(s('line',{x1:x0,x2:W,y1:y(v),y2:y(v),class:'mp-eje'}),s('text',{x:x0-6,y:y(v)+3.5,'text-anchor':'end',class:'mp-txt'},v?v/1e3+' k':'0'));
   L.forEach((d,i)=>{const cx=x0+an*(i+.5),X=cx-ba/2,T=d[3]+d[4];let base=y0;
@@ -1318,7 +1322,7 @@ function mdDatos(P,ccm,stk,fallaStk){
 function mdVar(a,b,sin='ayer sin envíos'){if(!(b>0))return a>0?[sin,'']:['—',''];if(!(a>0))return ['sin envíos','ap-mas'];const q=(a/b-1)*100;if(Math.abs(q)<.5)return ['igual',''];return q>=300?['▲ '+Math.round(a/b)+' veces','md-up']:[(q>0?'▲ +':'▼ −')+Math.abs(q).toFixed(0)+' %',q>0?'md-up':'ap-mas'];}
 const mdSg=v=>Math.abs(v)<.5?'0':(v>0?'+':'−')+n(Math.abs(v));
 function mdFrase(x){const T=x.tot;return T.hoy>0?[h('b',{},n(T.hoy)+' t'),' a Planta 3 y 4 con Fe ',h('b',{},(T.l.fe==null?'—':T.l.fe.toFixed(1))+' %'),': '+n(x.mina.hoy)+' t directo de mina y '+n(x.deSt.hoy)+' t de stock. ']:['No hubo mineral a Planta 3 y 4. '];}
-const mdSvgE=(t0,a,...k)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t0);for(const [q,v] of Object.entries(a))e.setAttribute(q,v);e.append(...k);return e;};
+const mdSvgE=(t0,a,...k)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t0);for(const [q,v] of Object.entries(a))e.setAttribute(q,v);e.append(...k.map(c=>typeof c==='string'?proy3(c):c));return e;};
 const mdPaso=(mx,m=4)=>[1e3,2e3,2.5e3,5e3,1e4,2e4,2.5e4,5e4,1e5].find(v=>mx/v<=m)||2e5;
 const mdMil=v=>v>=1e3?(v/1e3).toFixed(v<1e4?1:0).replace(/\.0$/,'')+' k':String(Math.round(v));
 /* Marco común de los gráficos por día: ejes, fechas y el día del reporte marcado. */
@@ -1754,7 +1758,7 @@ function vAnalisisDiario(z,periodo){
        const grupo=aportes.slice(inicio,inicio+6),ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
        svg.setAttribute('viewBox','0 0 900 230');svg.setAttribute('role','img');
        svg.setAttribute('aria-label','Toneladas RDP y CCM por origen o proyecto');svg.style.cssText='display:block;width:100%;height:160px';
-       const dibujar=(tipo,atributos,texto)=>{const e=document.createElementNS(ns,tipo);for(const [k,v] of Object.entries(atributos))e.setAttribute(k,String(v));if(texto!=null)e.textContent=texto;svg.appendChild(e);};
+       const dibujar=(tipo,atributos,texto)=>{const e=document.createElementNS(ns,tipo);for(const [k,v] of Object.entries(atributos))e.setAttribute(k,String(v));if(texto!=null)e.textContent=proy3(texto);svg.appendChild(e);};
        const base=155,altura=110,paso=780/grupo.length;
        dibujar('line',{x1:80,x2:860,y1:base,y2:base,stroke:'#aebfd0'});
        grupo.forEach((a,i)=>{const x=80+paso*(i+.5),ancho=Math.min(32,paso*.3);
@@ -2209,7 +2213,7 @@ function vTablaRDP(z){
     const fmt=(i,v)=>{if(v==null||v==='')return '';if(i===18)return t(v);if(i>=19&&i<=27){const d=TR_LEYES[i-19][1];return Number(v).toFixed(d);}if(i>=29)return Number(v).toFixed(1);if(i===17)return n(v);return String(v);};
     /* Filtros por columna, como en Excel: e.colf[i] = valores visibles (texto mostrado). */
     const pasaCol=(x,salvo)=>Object.entries(e.colf).every(([i,set])=>+i===salvo||set.has(fmt(+i,x.v[i])));
-    const base=cache.todas.filter(x=>(!e.origen||x.v[5]===e.origen)&&(!e.destino||x.v[12]===e.destino)&&(!q||x.v.join(' ').toLocaleLowerCase('es').includes(q)));
+    const base=cache.todas.filter(x=>(!e.origen||x.v[5]===e.origen)&&(!e.destino||x.v[12]===e.destino)&&(!q||(x.v.join(' ')+' '+proy3(x.v.join(' '))).toLocaleLowerCase('es').includes(q)));
     const vis=base.filter(x=>pasaCol(x,-1));
     const comp=new Intl.Collator('es',{numeric:true});
     vis.sort((a,b)=>{const x=a.v[e.orden],y=b.v[e.orden];if(x==null||x==='')return y==null||y===''?0:1;if(y==null||y==='')return -1;return (typeof x==='number'&&typeof y==='number'?x-y:comp.compare(String(x),String(y)))*(e.asc?1:-1);});
@@ -2226,7 +2230,7 @@ function vTablaRDP(z){
       const marcado=new Set(e.colf[i]?valores.filter(v=>e.colf[i].has(v)):valores);
       const lista=h('div',{class:'lista'}),busca=h('input',{type:'search',placeholder:'Buscar…','aria-label':'Buscar valores'});
       const todos=h('input',{type:'checkbox'});
-      const pintarLista=()=>{const f=busca.value.trim().toLocaleLowerCase('es'),vs=valores.filter(v=>!f||v.toLocaleLowerCase('es').includes(f));
+      const pintarLista=()=>{const f=busca.value.trim().toLocaleLowerCase('es'),vs=valores.filter(v=>!f||(v+' '+proy3(v)).toLocaleLowerCase('es').includes(f));
         todos.checked=vs.length>0&&vs.every(v=>marcado.has(v));
         reemplazar(lista,vs.map(v=>h('label',{},h('input',{type:'checkbox',checked:marcado.has(v),onchange:ev=>{ev.target.checked?marcado.add(v):marcado.delete(v);todos.checked=vs.every(w=>marcado.has(w));}}),(v===''?'(Vacías)':v)+' ('+conteo.get(v)+')')));};
       todos.onchange=()=>{const f=busca.value.trim().toLocaleLowerCase('es');for(const v of valores)if(!f||v.toLocaleLowerCase('es').includes(f))todos.checked?marcado.add(v):marcado.delete(v);pintarLista();};
@@ -2282,7 +2286,7 @@ function vTablaBloques(z){
   const op=(v,label,sel)=>h('option',{value:v,selected:sel},label),unicos=(lista,k)=>[...new Set(lista.map(x=>x[k]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'es',{numeric:true}));
   const filtro=(label,k,lista)=>h('label',{},label+' ',h('select',{value:e[k],onchange:ev=>{e[k]=ev.target.value;if(k==='mina'){e.banco='';e.proy='';}if(k==='banco')e.proy='';e.pagina=1;pintar();}},op('','Todos',!e[k]),...lista.map(v=>op(v,v,e[k]===v))));
   const minas=unicos(todos,'mina'),porMina=todos.filter(x=>!e.mina||x.mina===e.mina),porBanco=porMina.filter(x=>!e.banco||x.banco===e.banco);
-  const visibles=porBanco.filter(x=>(!e.observados||observado(x))&&(!e.proy||x.proy===e.proy)&&(!e.bloque||x.gb===e.bloque)&&(!e.estado||x.estado===e.estado)&&(!e.busca||tbValores(x).join(' ').toLocaleLowerCase('es').includes(e.busca.toLocaleLowerCase('es'))));
+  const visibles=porBanco.filter(x=>(!e.observados||observado(x))&&(!e.proy||x.proy===e.proy)&&(!e.bloque||x.gb===e.bloque)&&(!e.estado||x.estado===e.estado)&&(!e.busca||[...tbValores(x),x.proy,proy3(x.proy)].join(' ').toLocaleLowerCase('es').includes(e.busca.toLocaleLowerCase('es'))));
   const val=(g,i)=>i===4?g.proy:tbValores(g)[i];
   if(!e.ordenElegido){e.orden=4;e.asc=true;}
   const comparar=new Intl.Collator('es',{numeric:true});
@@ -3454,7 +3458,7 @@ function crearMapa(est, opc) {
         const cxm = g.p.reduce((a, q) => a + q[0], 0) / g.p.length, cym = g.p.reduce((a, q) => a + q[1], 0) / g.p.length;
         const [x, y] = aPx(cxm, cym);
         if (x < -40 || y < -20 || x > w + 40 || y > hh + 20) return;
-        const txt = g.preliminar ? `${g.mina}-${g.banco}-${g.numero} · Límite preliminar` : `${partesModelo(g.m).num}-${g.g}`;
+        const txt = g.preliminar ? proy3(`${g.mina}-${g.banco}-${g.numero}`) + ' · Límite preliminar' : `${partesModelo(g.m).num}-${g.g}`;
         ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.strokeText(txt, x, y);
         ctx.fillStyle = '#0f172a'; ctx.fillText(txt, x, y);
       });
@@ -4299,7 +4303,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 183, APP_ETIQUETA = '12.63';
+const APP_VERSION = 184, APP_ETIQUETA = '12.64';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
@@ -4850,7 +4854,7 @@ function vEstadoProyectos(z){
     const P=x=>partesProy(x.proy),q=EP.q.trim().toUpperCase();
     const minas=[...new Set(todos.map(x=>P(x).mina))].sort(orden);if(EP.mina&&!minas.includes(EP.mina))EP.mina='';
     const deMina=todos.filter(x=>!EP.mina||P(x).mina===EP.mina),bancos=[...new Set(deMina.map(x=>P(x).banco))].sort(orden);if(EP.banco&&!bancos.includes(EP.banco))EP.banco='';
-    const base=deMina.filter(x=>(!EP.banco||P(x).banco===EP.banco)&&(!q||x.proy.toUpperCase().includes(q)||x.modelo.toUpperCase().includes(q)));
+    const base=deMina.filter(x=>(!EP.banco||P(x).banco===EP.banco)&&(!q||x.proy.toUpperCase().includes(q)||proy3(x.proy).includes(q)||x.modelo.toUpperCase().includes(q)));
     const cuenta=k=>base.filter(x=>x.est===k).length;
     const L=base.filter(x=>EP.est?x.est===EP.est:x.est!=='sinmod').sort((a,b)=>{const u=valor(a,EP.orden),v=valor(b,EP.orden),d=typeof u==='string'?orden(u,v):u-v;return (EP.asc?d:-d)||orden(a.proy,b.proy);});
     EP.pag=Math.min(EP.pag,Math.max(1,Math.ceil(L.length/EP_POR)));
@@ -4895,7 +4899,7 @@ function bloqueSeguimiento(repintar) {
   function pintarBuscador() {
     if (!segAgregar) { reemplazar(buscador); return; }
     const q = segQ.trim().toUpperCase();
-    const cand = PROYECTOS.filter(p => !q || p.includes(q)).map(p => ({ p, x: G.get(p) }))
+    const cand = PROYECTOS.filter(p => !q || p.includes(q) || proy3(p).includes(q)).map(p => ({ p, x: G.get(p) }))
       .sort((a, b) => ((b.x?.max || 0) - (a.x?.max || 0)) || ((b.x?.ton || 0) - (a.x?.ton || 0))).slice(0, 60);
     const fila = ({ p, x }) => { const en = SEG.has(p), mod = MODELOS.find(m => m.proy === p), c = mod ? concilia(mod) : null;
       return h('tr', {}, h('td', {}, h('button', { class: 'estrella' + (en ? ' on' : ''), 'aria-pressed': String(en), 'aria-label': (en ? 'Quitar ' : 'Agregar ') + p, title: en ? 'Quitar del seguimiento' : 'Agregar al seguimiento', disabled: segGuardando || null,
@@ -6035,7 +6039,7 @@ function spEvolucion(periodos) {
   const dibujar = (tipo, attrs, texto, padre = svg) => {
     const e = document.createElementNS(svg.namespaceURI, tipo);
     for (const [k,v] of Object.entries(attrs)) e.setAttribute(k, v);
-    if (texto != null) e.textContent = texto;
+    if (texto != null) e.textContent = proy3(texto);
     padre.append(e);
     return e;
   };
