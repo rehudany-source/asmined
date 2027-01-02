@@ -1533,8 +1533,10 @@ function mdResumen(x,impreso){
   const cupo=impreso?11:14,L=x.proy.slice(0,x.proy.length===cupo+1?cupo+1:cupo),R=x.proy.slice(L.length),mp_=Math.max(1,...x.proy.map(q=>q.pl)),w=q=>(q/mp_*100).toFixed(1)+'%';
   /* Aporte: qué parte de lo que recibió cada planta en el período vino de ese origen. */
   const ap=(d,p,k='hoy')=>{const t0=x['p'+p][k];return d[k]>0&&t0>0?f(d[k]/t0*100)+' % / P'+p:'—';},apT=(k='hoy')=>T[k]>0?[['P3',x.p3],['P4',x.p4]].filter(q=>q[1][k]>0).map(([nm,q])=>nm+' '+f(q[k]/T[k]*100)+' %').join(' · '):'—';
-  const corta=[['Mina 14',m14,3],['Mina 14A',m14a,3],['Mina 5',m5,4],['Cancha C-101',s1,3],['Stock Planta 4',s4,4]],td=(v,cl='')=>h('td',{class:'num '+cl},v),TR=(nm,d,p,cl)=>h('tr',{class:cl||''},h('td',{},nm),td(h('strong',{},c(d.hoy)),'md-sep'),td(p?ap(d,p):apT()),td(f(d.l.fe)),td(f(d.l.sfes,2)),td(c(d.ayer),'md-sep md-ay'),conMes?[td(c(d.mes),'md-sep'),td(p?ap(d,p,'mes'):apT('mes')),td(f(d.l.feMes)),td(f(d.l.sfesMes,2))]:null);
-  const cab=[['Toneladas','md-sep'],['Aporte por planta'],['Fe %'],['S/FeS %'],...(conMes?[['Toneladas','md-sep'],['Aporte por planta'],['Fe %'],['S/FeS %']]:[])];
+  /* % chancado: qué parte de todo lo chancado (Planta 3 + Planta 4) vino de ese origen. */
+  const ch=(d,k='hoy')=>d[k]>0&&T[k]>0?f(d[k]/T[k]*100)+' %':'—';
+  const corta=[['Mina 14',m14,3],['Mina 14A',m14a,3],['Mina 5',m5,4],['Cancha C-101',s1,3],['Stock Planta 4',s4,4]],td=(v,cl='')=>h('td',{class:'num '+cl},v),TR=(nm,d,p,cl)=>h('tr',{class:cl||''},h('td',{},nm),td(h('strong',{},c(d.hoy)),'md-sep'),td(p?ap(d,p):apT()),td(f(d.l.fe)),td(f(d.l.sfes,2)),td(ch(d)),td(c(d.ayer),'md-sep md-ay'),conMes?[td(c(d.mes),'md-sep'),td(p?ap(d,p,'mes'):apT('mes')),td(f(d.l.feMes)),td(f(d.l.sfesMes,2)),td(ch(d,'mes'))]:null);
+  const cab=[['Toneladas','md-sep'],['Aporte por planta'],['Fe %'],['S/FeS %'],['% chancado'],...(conMes?[['Toneladas','md-sep'],['Aporte por planta'],['Fe %'],['S/FeS %'],['% chancado']]:[])];
   return h('article',{class:'rp ap mp md mdr'+(L.length>8?' md-prieto':'')+(impreso?' ccm-informe rp-print':' panel')},impreso?h('style',{},'@page{size:A4 portrait;margin:9mm}'):null,
     h('header',{class:'md-cab'},h('div',{},h('h2',{},'Mineral a planta'),h('p',{},W.rep)),h('strong',{},W.fecha)),
     x.falta||x.sinCCM.length?h('p',{class:'amb'},'Falta cargar el CCM '+(D1?'de este día':'del '+(x.sinCCM.length>6?x.sinCCM.length+' días':x.sinCCM.join(', ')))+': el mineral a planta está incompleto.'):null,
@@ -1546,7 +1548,7 @@ function mdResumen(x,impreso){
     h('div',{class:'md-3 md-par'},ca('A planta por día',[...B('mp-c3','Planta 3'),...B('mp-c4','Planta 4'),mt?'┄ meta del día':W.prom],mdGrDias(x)),ca(W.ca,[h('b',{class:'md-cv'},'▲ +'),' subió   ',h('b',{class:'md-cr'},'▼ −'),' bajó'],mdGrCambio(x))),
     h('div',{class:'rp-cols md-2'},h('section',{},h('h3',{},W.py),L.length?h('div',{class:'md-pys'},h('div',{class:'md-py md-pyh'},h('span'),h('span'),...['t','Fe %','S/FeS %'].map(q=>h('small',{},q))),L.map(q=>h('div',{class:'md-py'},h('span',{},q.n),h('div',{class:'md-barra'},h('i',{class:'md-b'+q.p,style:{width:w(q.pl)}})),h('b',{},n(q.pl)),h('small',{},f(q.fe)),h('small',{},adLeyValida(q.sfes)?Number(q.sfes).toFixed(2):'—'))),R.length?h('p',{class:'nota'},'Y '+R.length+' más con '+n(R.reduce((a,q)=>a+q.pl,0))+' t.'):null,h('p',{class:'nota mp-ley'},...B('mp-c3','a Planta 3'),...B('mp-c4','a Planta 4'))):h('p',{class:'nota'},'No hubo envíos directos de mina.')),
       h('div',{class:'md-3 md-col'},ca('Fe a planta (%)',[...B('mp-c3','Planta 3'),...B('mp-c4','Planta 4'),x.meta.fe?'┄ meta':''],mdGrLey(x,'f')),ca('S/FeS a planta (%)',[...B('mp-c3','Planta 3'),...B('mp-c4','Planta 4')],mdGrLey(x,'s')))),
-    h('section',{class:'md-num'},h('h3',{},'Resumen'),h('div',{class:'tabla-caja'},h('table',{class:'ap-t'},h('thead',{},h('tr',{},h('th',{rowspan:2},'Origen'),h('th',{colspan:4,class:'md-gr md-sep'},W.col),h('th',{rowspan:2,class:'num md-sep md-ay'},W.ant+' (t)'),conMes?h('th',{colspan:4,class:'md-gr md-sep'},'Mes'):null),h('tr',{},cab.map(([q,k])=>h('th',{class:'num '+(k||'')},q)))),h('tbody',{},corta.map(q=>TR(...q)),TR('Total a planta',T,0,'mp-tot'))))));
+    h('section',{class:'md-num'},h('h3',{},'Resumen'),h('div',{class:'tabla-caja'},h('table',{class:'ap-t'},h('thead',{},h('tr',{},h('th',{rowspan:2},'Origen'),h('th',{colspan:5,class:'md-gr md-sep'},W.col),h('th',{rowspan:2,class:'num md-sep md-ay'},W.ant+' (t)'),conMes?h('th',{colspan:5,class:'md-gr md-sep'},'Mes'):null),h('tr',{},cab.map(([q,k])=>h('th',{class:'num '+(k||'')},q)))),h('tbody',{},corta.map(q=>TR(...q)),TR('Total a planta',T,0,'mp-tot'))))));
 }
 /* ---------- Hoja 2 del PDF diario: dónde están los proyectos que enviaron mineral a planta ----------
    Un plano por mina, sobre su topografía. Límites del modelo o, si aún no hay modelo, el límite preliminar. Solo lectura. */
@@ -4637,7 +4639,7 @@ async function huellaSHA256(buffer) {
 /* Versión de ESTA página. El programa instalado en cada PC compara este número con el que hay
    publicado en Supabase y, si allá hay uno mayor, se baja la página nueva y la carga sola.
    Al publicar una versión hay que subir los dos: el número y la etiqueta. */
-const APP_VERSION = 198, APP_ETIQUETA = '12.78';
+const APP_VERSION = 199, APP_ETIQUETA = '12.79';
 
 const SUPA = { url: 'https://brzznlqndfoklaiaylns.supabase.co', clave: 'sb_publishable_xMiwal1KxBvTA4s1dcwd5A_oC76Vm5M', proyecto: 'brzznlqndfoklaiaylns' };
 let TRANS = null, SESION = null, USUARIO = null, MCP_OK = null, ESTADO = { tipo: 'instantanea' };
